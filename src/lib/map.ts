@@ -94,7 +94,7 @@ export interface DistrictDef extends AreaDef {
   /** Frozen pond outline (lake district), drawn in code. */
   pond: Array<[number, number]> | null;
 }
-type RawFacility = { sprite: string; at: number[]; z: number; tiles: number };
+type RawFacility = { id?: string; sprite: string; at: number[]; z: number; tiles: number };
 const pair = (p: number[]) => [p[0], p[1]] as [number, number];
 export const DISTRICTS: readonly DistrictDef[] = (
   geo.districts as Array<{ index: number; id: string; name: LocalizedName; at: number[]; z: number; outline: number[][];
@@ -109,7 +109,7 @@ export const DISTRICTS: readonly DistrictDef[] = (
   path: d.path.map((p) => [p[0], p[1], p[2]] as [number, number, number]),
   pond: d.pond ? d.pond.map(pair) : null,
   facility: d.facility ? { id: `d${d.index}`, sprite: d.facility.sprite, at: pair(d.facility.at), z: d.facility.z, tiles: d.facility.tiles } : null,
-  decor: d.decor.map((x, k) => ({ id: `d${d.index}-decor${k}`, sprite: x.sprite, at: pair(x.at), z: x.z, tiles: x.tiles })),
+  decor: d.decor.map((x, k) => ({ id: x.id ?? `d${d.index}-decor${k}`, sprite: x.sprite, at: pair(x.at), z: x.z, tiles: x.tiles })),
 }));
 /** District name in `locale` (fallback English). */
 export function districtName(index: number, locale: Locale): string {

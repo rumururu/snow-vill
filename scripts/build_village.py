@@ -263,6 +263,8 @@ def districts_and_lots() -> tuple[list[dict], list[dict], list[dict], dict]:
         bend = (1.2 if d % 2 else -1.2) * (1.6 if R > 20 else 1)
         line = path_line((start[0], start[1], PLAZA_Z), (end[0], end[1], z), bend)
         decor = [clear_of_path(x, line) for x in decor]
+        # Stable ids (saved moves refer to them): fixed here, so leaving one out later never renumbers the rest.
+        decor = [{"id": f"d{d}-decor{k}", **x} for k, x in enumerate(decor)]
         districts.append({
             "index": d, "id": key, "name": {"ko": ko, "en": en, **NAMES_I18N[key]}, "at": [round(ci, 3), round(cj, 3)], "z": z,
             "radius": DISTRICT_RADIUS, "outline": blob(ci, cj, DISTRICT_RADIUS, d + 1),
@@ -355,6 +357,78 @@ def measure(name: str, kind: str, size: int) -> dict:
     }
 
 
+TILE_PX = 100                        # src/lib/map.ts TILE
+HOUSE_TILES = 1.7                    # src/lib/map.ts HOUSE_TILES
+FREE_DECOR = {"prop_bush"}           # placed per clearing where its drawn box clears every house (owner 2026-11-15:
+                                     # a bush pressed against a house looked like the house was covering it)
+
+
+def sprite_box(g: dict, tiles: float, mirrorable: bool) -> tuple[float, float, float, float]:
+    """Opaque box of a sprite drawn at ground (0, 0), screen px (left, top, right, bottom); same maths as placeSprite."""
+    w = TILE_PX * tiles / g["tileWidth"]
+    h = w * g.get("aspect", 1)
+    l, r = (g["bbox"][0] - g["anchor"][0]) * w, (g["bbox"][2] - g["anchor"][0]) * w
+    if mirrorable:
+        l, r = min(l, -r), max(r, -l)
+    return l, (g["bbox"][1] - g["anchor"][1]) * h, r, (g["bbox"][3] - g["anchor"][1]) * h
+
+
+def box_gap(a, pa, b, pb) -> float:
+    """Separation of two boxes placed at screen points pa, pb (negative = overlap)."""
+    ax0, ay0, ax1, ay1 = a[0] + pa[0], a[1] + pa[1], a[2] + pa[0], a[3] + pa[1]
+    bx0, by0, bx1, by1 = b[0] + pb[0], b[1] + pb[1], b[2] + pb[0], b[3] + pb[1]
+    return max(bx0 - ax1, ax0 - bx1, by0 - ay1, ay0 - by1)
+
+
+def screen(i: float, j: float) -> tuple[float, float]:
+    return (i - j) * TILE_PX / 2, (i + j) * TILE_PX / 4
+
+
+def path_distance(p: tuple[float, float], line: list) -> float:
+    best = 1e9
+    for a, b in zip(line, line[1:]):
+        di, dj = b[0] - a[0], b[1] - a[1]
+        L2 = di * di + dj * dj or 1e-9
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * di + (p[1] - a[1]) * dj) / L2))
+        best = min(best, math.hypot(p[0] - a[0] - di * t, p[1] - a[1] - dj * t))
+    return best
+
+
+def place_free_decor(geo: dict) -> None:
+    """Move each FREE_DECOR item to the spot in its clearing whose drawn box is farthest from every house's box
+    (any house type, any direction), other decorations and the landmark, and off the path."""
+    sp = geo["sprites"]
+    house = [sprite_box(sp[n], HOUSE_TILES, True) for h in geo["houses"].values() for n in (h["a"], h["b"])]
+    house = (min(b[0] for b in house), min(b[1] for b in house), max(b[2] for b in house), max(b[3] for b in house))
+    for d in geo["districts"]:
+        ci, cj = d["at"]
+        entrance = math.degrees(math.atan2(-cj, -ci))
+        lots = [screen(*l["at"]) for l in geo["lots"] if l["district"] == d["index"]]
+        fixed = [x for x in d["decor"] if x["sprite"] not in FREE_DECOR] + ([d["facility"]] if d.get("facility") else [])
+        fixed = [(sprite_box(sp[x["sprite"]], x["tiles"], True), screen(*x["at"])) for x in fixed if x["sprite"] in sp]
+        drop = []
+        for x in d["decor"]:
+            if x["sprite"] not in FREE_DECOR:
+                continue
+            box, best = sprite_box(sp[x["sprite"]], x["tiles"], True), None
+            for da in range(0, 360, 5):
+                for r in [2.0 + k * 0.2 for k in range(14)]:   # ≤ 4.6: inside the free village's fence (≈5.4)
+                    i, j = polar(ci, cj, entrance + da, r)
+                    if d.get("path") and path_distance((i, j), d["path"]) < PATH_CLEARANCE:
+                        continue
+                    p = screen(i, j)
+                    gap = min([box_gap(house, q, box, p) for q in lots] + [box_gap(fb, fq, box, p) for fb, fq in fixed])
+                    if best is None or gap > best[0] + 1e-6:
+                        best = (gap, i, j)
+            if best[0] < 0:                       # no spot clears every house: leave it out rather than overlap
+                drop.append(x)
+                print(f"  {d['id']:10s} {x['sprite']} left out (best gap {best[0]:.0f}px)")
+                continue
+            x["at"] = [round(best[1], 3), round(best[2], 3)]
+            print(f"  {d['id']:10s} {x['sprite']} gap {best[0]:.0f}px")
+        d["decor"] = [x for x in d["decor"] if x not in drop]
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -394,6 +468,7 @@ def main() -> None:
         for fpath in frames:
             m = measure(fpath.stem, "facility", BIG_SIZE)
             geo["rinkFrames"].append(m["src"])
+    place_free_decor(geo)
     for name, g in geo["sprites"].items():
         print(f"{name:22s} {g['bytes'] // 1024:4d} KB  anchor={g['anchor']} tile={g['tileWidth']}")
         del g["bytes"]

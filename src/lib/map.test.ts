@@ -124,6 +124,10 @@ describe("village look (owner moves decorations, picks one path style)", () => {
     expect(ids).not.toContain("cathedral");
     expect(ids).not.toContain("tree");
     expect(ids.some((id) => /^d\d$/.test(id))).toBe(false);
+    // Same count as the app; the free village's bush is left out (no spot clears every house) without
+    // renumbering the rest, because saved moves refer to these ids.
+    expect(ids).toHaveLength(35);
+    expect(DISTRICTS[0].decor.map((f) => f.id)).toEqual(["d0-decor0", "d0-decor2"]);
   });
   it("a moved decoration is drawn at its new spot", () => {
     const f = facilitiesFor({ openHalves: openNextHalf(FREE_OPEN_HALVES, 1)!, decor: { "plaza-bench": [1, 2.4], cathedral: [5, 5] } });

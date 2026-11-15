@@ -96,8 +96,11 @@ void main() {
         expect(g.decorSpotOk(open, const {}, f.id, Offset(f.i, f.j)), isTrue, reason: f.id);
       }
     }
-    // Same count as the web's movableDecor for an all-open village (36 since the 2026-11-14 decor trim).
-    expect(g.movableDecor((1 << 20) - 1), hasLength(36));
+    // Same count as the web's movableDecor for an all-open village (36 since the 2026-11-14 decor trim; 35 since
+    // 2026-11-15: the free village's bush is left out because no spot clears every house).
+    expect(g.movableDecor((1 << 20) - 1), hasLength(35));
+    // Ids stay put when one is left out (saved moves refer to them).
+    expect(g.districts[0].decor.map((f) => f.id), ['d0-decor0', 'd0-decor2']);
   });
 
   test('village look: blocked spots and moved decorations', () {

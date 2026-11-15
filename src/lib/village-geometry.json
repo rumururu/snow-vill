@@ -598,6 +598,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d0-decor0",
      "sprite": "prop_lamp",
      "at": [
       7.129,
@@ -607,15 +608,7 @@
      "tiles": 0.36
     },
     {
-     "sprite": "prop_bush",
-     "at": [
-      13.901,
-      8.217
-     ],
-     "z": 0.0,
-     "tiles": 0.55
-    },
-    {
+     "id": "d0-decor2",
      "sprite": "prop_pines",
      "at": [
       12.445,
@@ -886,6 +879,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d1-decor0",
      "sprite": "prop_lamp",
      "at": [
       -7.129,
@@ -895,15 +889,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d1-decor1",
      "sprite": "prop_bush",
      "at": [
-      -13.901,
-      -8.217
+      -5.882,
+      -5.315
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d1-decor2",
      "sprite": "prop_pines",
      "at": [
       -12.445,
@@ -1174,6 +1170,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d2-decor0",
      "sprite": "prop_lamp",
      "at": [
       -0.021,
@@ -1183,15 +1180,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d2-decor1",
      "sprite": "prop_bush",
      "at": [
-      -0.166,
-      16.147
+      -4.034,
+      7.544
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d2-decor2",
      "sprite": "prop_pines",
      "at": [
       -4.555,
@@ -1462,6 +1461,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d3-decor0",
      "sprite": "prop_lamp",
      "at": [
       7.15,
@@ -1471,15 +1471,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d3-decor1",
      "sprite": "prop_bush",
      "at": [
-      14.067,
-      -7.93
+      7.751,
+      -4.808
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d3-decor2",
      "sprite": "prop_pines",
      "at": [
       17.0,
@@ -1750,6 +1752,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d4-decor0",
      "sprite": "prop_lamp",
      "at": [
       -7.15,
@@ -1759,15 +1762,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d4-decor1",
      "sprite": "prop_bush",
      "at": [
-      -14.067,
-      7.93
+      -8.726,
+      3.825
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d4-decor2",
      "sprite": "prop_pines",
      "at": [
       -17.0,
@@ -2038,6 +2043,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d5-decor0",
      "sprite": "prop_lamp",
      "at": [
       0.021,
@@ -2047,15 +2053,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d5-decor1",
      "sprite": "prop_bush",
      "at": [
-      0.166,
-      -16.147
+      3.636,
+      -7.492
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d5-decor2",
      "sprite": "prop_pines",
      "at": [
       4.555,
@@ -2326,6 +2334,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d6-decor0",
      "sprite": "prop_lamp",
      "at": [
       6.562,
@@ -2335,15 +2344,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d6-decor1",
      "sprite": "prop_bush",
      "at": [
-      10.389,
-      23.243
+      3.75,
+      17.081
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d6-decor2",
      "sprite": "prop_pines",
      "at": [
       7.014,
@@ -2353,6 +2364,7 @@
      "tiles": 1.0
     },
     {
+     "id": "d6-decor3",
      "sprite": "prop_lamp",
      "at": [
       6.472,
@@ -2362,6 +2374,7 @@
      "tiles": 0.36
     },
     {
+     "id": "d6-decor4",
      "sprite": "prop_lamp",
      "at": [
       5.979,
@@ -2371,6 +2384,7 @@
      "tiles": 0.36
     },
     {
+     "id": "d6-decor5",
      "sprite": "prop_lamp",
      "at": [
       4.632,
@@ -2641,6 +2655,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d7-decor0",
      "sprite": "prop_lamp",
      "at": [
       17.42,
@@ -2650,15 +2665,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d7-decor1",
      "sprite": "prop_bush",
      "at": [
-      25.323,
-      2.625
+      17.081,
+      3.75
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d7-decor2",
      "sprite": "prop_pines",
      "at": [
       26.177,
@@ -2929,6 +2946,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d8-decor0",
      "sprite": "prop_lamp",
      "at": [
       -10.858,
@@ -2938,15 +2956,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d8-decor1",
      "sprite": "prop_bush",
      "at": [
-      -14.935,
-      20.618
+      -14.757,
+      11.026
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d8-decor2",
      "sprite": "prop_pines",
      "at": [
       -19.163,
@@ -3217,6 +3237,7 @@
    "pond": null,
    "decor": [
     {
+     "id": "d9-decor0",
      "sprite": "prop_lamp",
      "at": [
       10.858,
@@ -3226,15 +3247,17 @@
      "tiles": 0.36
     },
     {
+     "id": "d9-decor1",
      "sprite": "prop_bush",
      "at": [
-      14.935,
-      -20.618
+      13.612,
+      -11.387
      ],
      "z": 0.0,
      "tiles": 0.55
     },
     {
+     "id": "d9-decor2",
      "sprite": "prop_pines",
      "at": [
       19.163,

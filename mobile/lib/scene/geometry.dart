@@ -320,7 +320,7 @@ class VillageGeometry {
               : fac('d${d['index']}', d['facility'] as Map),
           decor: [
             for (final (k, x) in (d['decor'] as List).indexed)
-              fac('d${d['index']}-decor$k', x as Map),
+              fac((x as Map)['id'] as String? ?? 'd${d['index']}-decor$k', x),
           ],
         ),
     ];

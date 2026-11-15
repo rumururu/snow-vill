@@ -353,3 +353,14 @@ Owner: the village looked busy. All 18 house views were redrawn with the same sh
 
 #### p33_gingerbread_b
 방금 진저브레드 집 방향 B는 디자인은 완벽한데, 배경에 회색·흰색 체크무늬가 그림으로 그려져 버렸어. 똑같은 그림을 배경만 진짜 투명(알파 채널 0)으로 다시 출력해 줘. 체크무늬·흰색·단색 배경 없이, 집과 눈 받침 타일만 남게. 집 디자인·크기·위치는 방금 것과 동일하게.
+
+### Timber house, fewer beams (Codex CLI image generation, 2026-11-15)
+Owner: the timber house still looked like the old busy style next to the plain-walled houses. Both views were redrawn from the
+previous simplified masters (passed as reference images) keeping shape, camera, tile and position; only the half-timber pattern
+changed. Generated with `codex exec` (image_generation) because the ChatGPT web chat was behind a Cloudflare check.
+
+#### timber_a (reference: previous house_timber_a)
+첨부한 그림은 게임에 쓰는 '반목조 집' 스프라이트(방향 A)야. 이미지 생성 도구로 이 집을 다시 그려서 결과 PNG를 이 폴더에 timber_a_new.png 로 저장해 줘. 규칙: 건물 모양·지붕·굴뚝·창문과 문 위치·색·카메라 각도(2:1 아이소메트릭)·조명(왼쪽 위 부드러운 빛)·크기·받침 타일 크기·캔버스 안 위치는 첨부 그림과 똑같이. 바꿀 것은 벽의 나무 골조 무늬뿐: 대각선·X자·잔 격자 없이, 모서리 기둥과 1층/2층 사이 가로보 하나, 창문 양옆 세로 기둥 몇 개만 굵고 단순하게, 나머지 벽은 깨끗한 흰 회벽 면. 작게 보여도 차분해 보이게. 장식은 현관문 리스 하나만, 받침 타일 위엔 눈만. 진짜 투명 배경(알파) PNG, 체크무늬 그림 없이, 정사각형, 글자·워터마크 없음. 파일 저장 후 경로만 답해.
+
+#### timber_b (references: new timber_a, previous house_timber_b)
+첫 번째 첨부 그림은 새로 그린 '반목조 집' 방향 A(정면), 두 번째는 같은 집의 기존 방향 B(뒷면, 180도 돌린 모습) 스프라이트야. 이미지 생성 도구로 방향 B를 다시 그려서 이 폴더에 timber_b_new.png 로 저장해 줘. 규칙: 시점·구도·건물 모양·지붕·굴뚝·창문 위치·크기·받침 타일 크기·캔버스 안 위치는 두 번째 그림(기존 B)과 똑같이 — 현관문은 안 보이고 뒷면과 왼쪽 옆면이 보이는 모습. 벽의 나무 골조 무늬만 첫 번째 그림(새 A)과 같은 방식으로 단순하게: 대각선·X자·잔 격자 없이, 모서리 기둥과 1층/2층 사이 가로보 하나, 창문 양옆 세로 기둥 몇 개만, 나머지는 깨끗한 흰 회벽. 색·조명(왼쪽 위 부드러운 빛)·질감은 새 A와 같게. 뒷면엔 리스 없이 창문 불빛과 지붕 눈만. 진짜 투명 배경(알파) PNG, 체크무늬 그림 없이, 정사각형, 글자·워터마크 없음. 파일 저장 후 경로만 답해.

@@ -67,13 +67,34 @@ localizations:
 
       링크를 가진 사람은 마을을 볼 수 있으니 믿을 수 있는 친구에게만 보내 주세요.
     review_notes: |
-      Sign-in is optional: everything works without an account. Sign in with Apple or Google (account button at the
-      top right of the home screen) keeps your villages across devices, and lets an owner make a village private
-      (⋮ → 비공개 마을; others then send a join request the owner approves under ⋮ → 멤버). Account deletion:
-      account button → 계정 삭제. Create a village on the home screen (새 마을 만들기), then move into a lot. To see the in-app purchase:
-      open the village → top-right menu (⋮) → 마을 넓히기 (Grow the village) → pick a district → buy.
-      Each purchase is consumable and opens 3 more lots in the chosen district. Content: user names, a one-line
-      message and one photo per house; report (집 신고) and delete (내 집 비우기 / 마을 삭제) are in the house and village menus.
+      SCREEN RECORDING: attached under App Review Information > Attachment (recorded on a physical iPad, latest iPadOS,
+      starting from launch: create a village, move in with a photo, report and block, sign in, private village and join
+      request, in-app purchase, account deletion).
+
+      1. PURPOSE AND AUDIENCE: Snow Village is a small, invitation-only space for friends and families. One person creates a
+      winter village and shares its link; each friend moves into a house and leaves a nickname, a one-line message and
+      optionally one photo. It gives a group a shared keepsake of the year without needing a social network. For friends
+      and families (not directed at children).
+
+      2. HOW TO USE (no demo account needed; everything works without signing in):
+      - Home > 새 마을 만들기 (New village) > name > 마을 생성하기, then move into a lot (nickname, house type, door, optional photo).
+      - Tap a house to open its photo frame. Invite friends with 친구 초대 (copies the link).
+      - Report: open another person's house > 부적절한 내용 신고하기. Block: same sheet > 차단하기 (hides that house's name,
+        message and photo on this device; 차단 해제 undoes it). Village owners can remove any house; reports reach the operator
+        within 15 minutes and are handled within 24 hours.
+      - Optional sign-in: account button at the top right of Home > Google or Apple. Signed in, villages follow you across
+        devices and an owner can make a village private (village ⋮ > 비공개 마을); others then send a join request that the
+        owner approves under ⋮ > 멤버.
+      - Account deletion: account button > 계정 삭제 (deletes the account, its villages, houses and photos).
+      - Paid feature: village ⋮ > 마을 넓히기 > pick a district > buy. Each purchase is a consumable that opens 3 more lots.
+
+      3. EXTERNAL SERVICES: Supabase (database, private photo storage, authentication), Sign in with Apple, Google Sign-In,
+      RevenueCat (validates App Store purchases), Cloudflare (hosts the invite links and the privacy policy). No ads, no
+      analytics, no AI services.
+
+      4. REGIONS: the app works the same in every region (10 languages).
+
+      5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: not applicable; all artwork is original to this app.
   en:
     google_play_locale: en-US
     app_store_locale: en-US

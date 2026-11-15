@@ -42,6 +42,7 @@ const FRIEND_STYLES = HOUSE_STYLES.filter((x) => x !== "sage" && x !== "indigo")
 
 export const STORAGE_KEY = "snow-village:m0-mock";
 export const IDENTITY_KEY = "snow-village:identity:v1";
+export const BLOCKED_KEY = "snow-village:blocked:v1";
 
 export type VillageStatus = "loading" | "ready" | "missing" | "error";
 
@@ -54,6 +55,8 @@ export interface VillageState {
   myHouses: Record<string, string>;
   /** Villages created from this browser (owner secret held) or owned by the signed-in account. */
   ownedVillages: string[];
+  /** Houses blocked in this browser: their name, message and photo are hidden here (Apple 1.2). */
+  blocked: string[];
   persistWarning: string | null;
   /** Signed-in user, null for guests. */
   account: AuthUser | null;
@@ -122,6 +125,7 @@ function initialState(hydrated: boolean): VillageState {
     status: { [SAMPLE_VILLAGE_ID]: "ready" },
     myHouses: {},
     ownedVillages: [],
+    blocked: [],
     persistWarning: null,
     account: null,
     myVillages: null,
@@ -212,6 +216,14 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
   }
 
   if (auth) state = { ...state, account: auth.getUser() };
+
+  try {
+    const raw = identityStorage?.getItem(BLOCKED_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    if (Array.isArray(list)) state = { ...state, blocked: list.filter((x): x is string => typeof x === "string") };
+  } catch {
+    /* unreadable: nothing blocked */
+  }
 
   // ---- persistence ----
   function persist() {
@@ -488,6 +500,17 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       if (myHouses[villageId] === houseId) delete myHouses[villageId];
       set({ ...withVillage(removeHouseRule(village, houseId)), myHouses });
       return { ok: true };
+    },
+
+    /** Block or unblock a house in this browser. */
+    setBlocked(houseId: string, blocked: boolean) {
+      const next = blocked ? Array.from(new Set([...state.blocked, houseId])) : state.blocked.filter((id) => id !== houseId);
+      try {
+        identityStorage?.setItem(BLOCKED_KEY, JSON.stringify(next));
+      } catch {
+        /* stays for this page only */
+      }
+      set({ blocked: next });
     },
 
     /** May this browser change the village's look? Owner (secret held) or a simulated village. */

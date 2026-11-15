@@ -276,6 +276,7 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
           <VillageMap
             village={village}
             myHouseId={myHouseId}
+            blocked={state.blocked}
             igniteSlot={igniteSlot}
             onSelectSlot={openSlot}
             onSelectDistrict={(d) => setUpgradeOpen(true, d)}

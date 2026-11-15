@@ -7,7 +7,7 @@ import { INTL_LOCALE, type Locale } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { houseStyleLabel } from "@/lib/map";
 import type { House } from "@/lib/village";
-import { useVillageStore } from "@/store/VillageStoreProvider";
+import { useVillageState, useVillageStore } from "@/store/VillageStoreProvider";
 import { FallbackAvatar } from "./Avatar";
 
 interface PhotoFrameSheetProps {
@@ -32,6 +32,7 @@ type PhotoState = { key: string; status: "loading" | "ready" | "error"; url: str
 /** S05 — occupied house: private photo frame, shown only after tapping the house. */
 export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onClose, onRemove }: PhotoFrameSheetProps) {
   const store = useVillageStore();
+  const { blocked: blockedIds } = useVillageState();
   const t = useT();
   const [photo, setPhoto] = useState<PhotoState | null>(null);
   const [reload, setReload] = useState(0);
@@ -43,9 +44,10 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
   const fileRef = useRef<HTMLInputElement>(null);
 
   const photoKey = house ? `${house.id}:${house.hasPhoto}:${reload}` : "";
+  const blocked = Boolean(house && !isMine && blockedIds.includes(house.id));
 
   useEffect(() => {
-    if (!house?.hasPhoto) return;
+    if (!house?.hasPhoto || blocked) return;
     let cancelled = false;
     store
       .photoUrl(villageId, house)
@@ -56,7 +58,7 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
     };
     // photoKey captures house id / hasPhoto / retry count.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [photoKey, store, villageId]);
+  }, [photoKey, store, villageId, blocked]);
 
   function close() {
     setConfirmRemove(false);
@@ -99,6 +101,23 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
     }
+  }
+
+  if (blocked) {
+    return (
+      <BottomSheet open onClose={close} title={t("frame.blocked")}>
+        <p className="py-6 text-center text-7xl" aria-hidden>
+          ⛄
+        </p>
+        <button
+          type="button"
+          onClick={() => store.setBlocked(house.id, false)}
+          className="min-h-11 w-full rounded-xl border border-night/20 bg-white px-3 text-sm font-semibold text-night"
+        >
+          {t("frame.unblock")}
+        </button>
+      </BottomSheet>
+    );
   }
 
   return (
@@ -182,6 +201,15 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
               {t("frame.report")}
             </button>
           )
+        )}
+        {!isMine && (
+          <button
+            type="button"
+            onClick={() => store.setBlocked(house.id, true)}
+            className="min-h-11 w-full rounded-xl px-3 text-sm font-medium text-night/70 underline-offset-4 hover:underline"
+          >
+            {t("frame.block")}
+          </button>
         )}
         {canRemove &&
           (confirmRemove ? (

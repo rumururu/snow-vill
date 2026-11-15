@@ -52,6 +52,21 @@ describe("VillageView (sample village)", () => {
     expect(slotButton(0)).toHaveFocus();
   });
 
+  it("blocking a house hides its name, message and photo until unblocked", async () => {
+    const user = userEvent.setup();
+    const { store } = renderWithStore(<VillageView villageId="demo" />);
+    await user.click(slotButton(0));
+    await user.click(within(screen.getByRole("dialog", { name: /하늘의/ })).getByRole("button", { name: "차단하기" }));
+    const blocked = screen.getByRole("dialog", { name: "차단한 집" });
+    expect(within(blocked).queryByText(/올해도 고마웠어/)).toBeNull();
+    expect(slotButton(0)).toHaveAccessibleName(/차단한 집/);
+    const id = store.getState().villages.demo.houses.find((h) => h.slot === 0)!.id;
+    expect(store.getState().blocked).toContain(id);
+    await user.click(within(blocked).getByRole("button", { name: "차단 해제" }));
+    expect(within(screen.getByRole("dialog", { name: /하늘의/ })).getByText(/올해도 고마웠어/)).toBeInTheDocument();
+    expect(store.getState().blocked).not.toContain(id);
+  });
+
   it("backdrop click closes the sheet", async () => {
     const user = userEvent.setup();
     renderWithStore(<VillageView villageId="demo" />);

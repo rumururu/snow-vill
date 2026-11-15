@@ -14,6 +14,8 @@ import { Snowfall } from "./Snowfall";
 interface Props {
   village: Village;
   myHouseId?: string | null;
+  /** Houses blocked in this browser: no name tag. */
+  blocked?: string[];
   igniteSlot?: number | null;
   onSelectSlot?: (slot: number, trigger: Element) => void;
   /** Tap on a closed district (or the closed half of one): offer to open it. */
@@ -31,7 +33,7 @@ interface Props {
 type View = [number, number, number, number];
 const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
 
-export function VillageMap({ village, myHouseId, igniteSlot = null, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
+export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
   const t = useT();
   const base = useMemo(() => defaultView(village.openHalves), [village.openHalves]);
   // Container aspect (h / w), measured; the camera grows the short side so the map fills the box.
@@ -170,7 +172,7 @@ export function VillageMap({ village, myHouseId, igniteSlot = null, onSelectSlot
     slot: h.slot,
     style: h.style,
     direction: h.direction,
-    name: h.nickname,
+    name: blocked?.includes(h.id) ? "" : h.nickname,
     mine: Boolean(myHouseId && h.id === myHouseId),
   }));
   const lots = visibleLots(village);
@@ -303,7 +305,7 @@ export function VillageMap({ village, myHouseId, igniteSlot = null, onSelectSlot
                   })()
                 : tileDiamond(lot.at[0], lot.at[1], HOUSE_TILES * 0.9, lot.z);
               const label = house
-                ? t(mine ? "map.houseMine" : "map.house", { n: lot.slot + 1, name: house.nickname, style: houseStyleLabel(house.style, t.locale) })
+                ? t(mine ? "map.houseMine" : "map.house", { n: lot.slot + 1, name: blocked?.includes(house.id) ? t("frame.blocked") : house.nickname, style: houseStyleLabel(house.style, t.locale) })
                 : locked
                   ? t("map.lockedLot", { n: lot.slot + 1, district: districtName(lot.district, t.locale) })
                   : t("map.emptyLot", { n: lot.slot + 1 });

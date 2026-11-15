@@ -947,6 +947,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'아직 없어요'**
   String get noMembers;
+
+  /// Hide another person's house content on this device
+  ///
+  /// In ko, this message translates to:
+  /// **'차단하기'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단 해제'**
+  String get unblock;
+
+  /// No description provided for @blockedHouse.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단한 집'**
+  String get blockedHouse;
 }
 
 class _AppLocalizationsDelegate

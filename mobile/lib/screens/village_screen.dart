@@ -524,13 +524,23 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
               child: VillageMapView(
                 key: const ValueKey('village-scene'),
                 geometry: geometry,
-                village: village,
+                // Blocked houses keep their house but lose name, message and photo on this device.
+                village: village.copyWith(
+                  houses: [
+                    for (final h in village.houses)
+                      identity.blocked.contains(h.id)
+                          ? h.copyWith(nickname: '', message: '', hasPhoto: false)
+                          : h,
+                  ],
+                ),
                 myHouseId: myHouseId,
                 igniteSlot: _ignite,
                 onSlotTap: (slot) => _onSlot(village, slot),
                 onDistrictTap: (d) => _openUpgrade(village, district: d),
                 slotLabel: (slot, h) => h != null
-                    ? l.frameTitle(h.nickname)
+                    ? (h.nickname.isEmpty
+                          ? l.blockedHouse
+                          : l.frameTitle(h.nickname))
                     : '${slot + 1} · ${l.makeMyHouse}',
                 districtLabel: (d) =>
                     l.lockedDistrict(geometry.districts[d].name(lang)),
@@ -1379,6 +1389,37 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final h = widget.house;
+    final blocked =
+        !widget.isMine && ref.watch(identityProvider).blocked.contains(h.id);
+    if (blocked) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.blockedHouse,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: SvColors.night,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Center(child: Text('⛄', style: TextStyle(fontSize: 72))),
+            const SizedBox(height: 24),
+            OutlinedButton(
+              key: const ValueKey('unblock'),
+              onPressed: () => ref
+                  .read(identityProvider.notifier)
+                  .setBlocked(h.id, false),
+              child: Text(l.unblock),
+            ),
+          ],
+        ),
+      );
+    }
     final date = DateFormat.yMMMd(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(h.createdAt.toLocal());
@@ -1493,6 +1534,15 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
                       });
                     },
               child: Text(l.report),
+            ),
+          if (!widget.isMine)
+            TextButton(
+              key: const ValueKey('block'),
+              onPressed: () {
+                ref.read(identityProvider.notifier).setBlocked(h.id, true);
+                setState(() => _notice = null);
+              },
+              child: Text(l.block),
             ),
           if (widget.isMine || widget.isOwner)
             _confirm

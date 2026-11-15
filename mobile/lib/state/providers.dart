@@ -160,6 +160,15 @@ class IdentityNotifier extends Notifier<Identity> {
     ),
   );
 
+  /// Block or unblock a house on this device (Apple 1.2: users can block abusive content).
+  void setBlocked(String houseId, bool blocked) => _set(
+    state.copyWith(
+      blocked: blocked
+          ? {...state.blocked, houseId}
+          : (Set.of(state.blocked)..remove(houseId)),
+    ),
+  );
+
   void clearHouse(String villageId) =>
       _set(state.copyWith(houses: Map.of(state.houses)..remove(villageId)));
 }

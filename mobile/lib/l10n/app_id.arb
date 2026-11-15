@@ -138,5 +138,8 @@
   "approve": "Setujui",
   "decline": "Tolak",
   "removeMember": "Keluarkan",
-  "noMembers": "Belum ada"
+  "noMembers": "Belum ada",
+  "block": "Blokir",
+  "unblock": "Buka blokir",
+  "blockedHouse": "Rumah diblokir"
 }

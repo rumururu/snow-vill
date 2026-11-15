@@ -459,4 +459,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noMembers => '아직 없어요';
+
+  @override
+  String get block => '차단하기';
+
+  @override
+  String get unblock => '차단 해제';
+
+  @override
+  String get blockedHouse => '차단한 집';
 }

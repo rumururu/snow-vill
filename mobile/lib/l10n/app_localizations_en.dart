@@ -468,4 +468,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMembers => 'No one yet';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get blockedHouse => 'Blocked house';
 }

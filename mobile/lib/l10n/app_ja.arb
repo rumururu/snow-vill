@@ -138,5 +138,8 @@
   "approve": "承認",
   "decline": "断る",
   "removeMember": "退去させる",
-  "noMembers": "まだいません"
+  "noMembers": "まだいません",
+  "block": "ブロック",
+  "unblock": "ブロック解除",
+  "blockedHouse": "ブロックした家"
 }

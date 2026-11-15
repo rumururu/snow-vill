@@ -456,4 +456,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noMembers => '还没有人';
+
+  @override
+  String get block => '屏蔽';
+
+  @override
+  String get unblock => '取消屏蔽';
+
+  @override
+  String get blockedHouse => '已屏蔽的房子';
 }

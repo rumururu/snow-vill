@@ -138,5 +138,8 @@
   "approve": "Aprobar",
   "decline": "Rechazar",
   "removeMember": "Quitar",
-  "noMembers": "Nadie todavía"
+  "noMembers": "Nadie todavía",
+  "block": "Bloquear",
+  "unblock": "Desbloquear",
+  "blockedHouse": "Casa bloqueada"
 }

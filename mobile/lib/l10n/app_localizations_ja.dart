@@ -459,4 +459,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noMembers => 'まだいません';
+
+  @override
+  String get block => 'ブロック';
+
+  @override
+  String get unblock => 'ブロック解除';
+
+  @override
+  String get blockedHouse => 'ブロックした家';
 }

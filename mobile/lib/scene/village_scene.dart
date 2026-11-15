@@ -665,6 +665,7 @@ class _VillageMapViewState extends State<VillageMapView> {
 
     // Name chips over roofs (interactive maps only).
     for (final h in widget.interactive ? v.houses : const <House>[]) {
+      if (h.nickname.isEmpty) continue; // blocked by this person
       final lot = g.lots[h.slot];
       final c = w(project(lot.i, lot.j, lot.z));
       final mine = h.id == widget.myHouseId;

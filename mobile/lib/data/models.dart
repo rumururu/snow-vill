@@ -140,13 +140,13 @@ class House {
     );
   }
 
-  House copyWith({bool? hasPhoto}) => House(
+  House copyWith({bool? hasPhoto, String? nickname, String? message}) => House(
     id: id,
     slot: slot,
-    nickname: nickname,
+    nickname: nickname ?? this.nickname,
     style: style,
     direction: direction,
-    message: message,
+    message: message ?? this.message,
     hasPhoto: hasPhoto ?? this.hasPhoto,
     createdAt: createdAt,
   );

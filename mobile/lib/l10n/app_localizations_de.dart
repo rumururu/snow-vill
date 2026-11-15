@@ -473,4 +473,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noMembers => 'Noch niemand';
+
+  @override
+  String get block => 'Blockieren';
+
+  @override
+  String get unblock => 'Blockierung aufheben';
+
+  @override
+  String get blockedHouse => 'Blockiertes Haus';
 }

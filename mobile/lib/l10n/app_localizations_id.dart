@@ -467,4 +467,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noMembers => 'Belum ada';
+
+  @override
+  String get block => 'Blokir';
+
+  @override
+  String get unblock => 'Buka blokir';
+
+  @override
+  String get blockedHouse => 'Rumah diblokir';
 }

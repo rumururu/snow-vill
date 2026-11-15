@@ -35,9 +35,13 @@ class Identity {
     required this.owners,
     required this.houses,
     required this.villages,
+    this.blocked = const {},
   });
 
   final String installId;
+
+  /// Houses this person blocked (their name, message and photo are hidden on this device).
+  final Set<String> blocked;
 
   /// villageId → owner secret.
   final Map<String, String> owners;
@@ -52,11 +56,13 @@ class Identity {
     Map<String, String>? owners,
     Map<String, ({String houseId, String secret})>? houses,
     List<KnownVillage>? villages,
+    Set<String>? blocked,
   }) => Identity(
     installId: installId,
     owners: owners ?? this.owners,
     houses: houses ?? this.houses,
     villages: villages ?? this.villages,
+    blocked: blocked ?? this.blocked,
   );
 }
 
@@ -94,6 +100,7 @@ class IdentityStore {
                     KnownVillage.fromJson(Map<String, dynamic>.from(v as Map)),
               )
               .toList(),
+          blocked: ((j['blocked'] as List?) ?? []).cast<String>().toSet(),
         );
       } catch (_) {
         // Corrupt data: start fresh rather than crash.
@@ -119,6 +126,7 @@ class IdentityStore {
           (k, v) => MapEntry(k, {'houseId': v.houseId, 'secret': v.secret}),
         ),
         'villages': id.villages.map((v) => v.toJson()).toList(),
+        'blocked': id.blocked.toList(),
       }),
     );
   }

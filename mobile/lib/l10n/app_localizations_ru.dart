@@ -465,4 +465,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noMembers => 'Пока никого';
+
+  @override
+  String get block => 'Заблокировать';
+
+  @override
+  String get unblock => 'Разблокировать';
+
+  @override
+  String get blockedHouse => 'Заблокированный дом';
 }

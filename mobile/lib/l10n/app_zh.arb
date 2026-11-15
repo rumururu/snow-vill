@@ -138,5 +138,8 @@
   "approve": "批准",
   "decline": "拒绝",
   "removeMember": "移出",
-  "noMembers": "还没有人"
+  "noMembers": "还没有人",
+  "block": "屏蔽",
+  "unblock": "取消屏蔽",
+  "blockedHouse": "已屏蔽的房子"
 }

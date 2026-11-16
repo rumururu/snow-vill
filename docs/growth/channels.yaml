@@ -1,0 +1,79 @@
+# 진척 정본. 규격은 growth-playbook/pipeline/state-schema.md
+updated: 2026-11-16
+# 0단계(DECIDE) 건너뜀: 크리스마스 시즌 상품이라 기회가 12-25에 닫힌다(이벤트성 예외).
+# 대신 알고 한다: 친구 입주 0/10, 채널별 유입 측정 불가(BASELINE.md). 선행 작업 P0 를 먼저 한다.
+# 근거 조사: docs/growth/SCOUT_2026-11-16.md
+
+channels:
+  - id: own_share_loop
+    name: 제품 안 공유 고리 (단톡방·인스타 스토리로 링크 돌리기)
+    url: https://snow.mkideabox.com
+    step: 3_draft
+    verdict: GO
+    verdict_reason: 내 트리를 꾸며줘는 커뮤니티 글이 아니라 단톡·스토리 링크로 4일 182만 명(경향 2021-12-23)
+    next_action: "src 서버 기록 → 친구 입주 후 '나도 만들기' 흐름·스토리 크기 카드 점검"
+    blocked_by:
+    posts: []
+
+  - id: naver_blog
+    name: 네이버 블로그 (사용법 글로 검색 선점)
+    url: https://blog.naver.com
+    step: 3_draft
+    verdict: GO
+    verdict_reason: 2025-12-01~03 '내 트리를 꾸며줘 사용법 링크' 글이 몰림. 11월 말까지 올려야 함
+    survey: {barrier: 블로그 계정, demand_3mo: high, promo_allowed: 자기 블로그, scale: 시즌 검색, checked_at: 2026-11-16}
+    next_action: "사용법 글 1편 초안 (샘플 마을 스크린샷) — 계정 정해야 함"
+    blocked_by: "게시할 블로그 계정 미정 (사람)"
+    posts: []
+
+  - id: ruliweb_300034
+    name: 루리웹 앱/인디 추천 홍보 게시판
+    url: https://bbs.ruliweb.com/etcs/board/300034
+    step: 3_draft
+    verdict: GO
+    verdict_reason: 출시 홍보 게시판. 글당 조회 30~80으로 작다
+    next_action: "[1인개발/무료] 출시글 1건 초안"
+    blocked_by: "루리웹 계정 없음 (accounts.yaml)"
+    posts: []
+
+  - id: x_instagram_own
+    name: X·인스타그램 자체 계정 (짧은 영상·이미지)
+    url:
+    step: 1_survey
+    verdict: 조건부
+    verdict_reason: 2023 트리트리가 트위터에서 시작. 2025~26 실제 반응은 로그인 벽으로 미확인
+    next_action: "계정 유무 확인 후 마을이 채워지는 15초 영상 1편"
+    blocked_by: "계정 없음 (사람)"
+    posts: []
+
+  - id: reddit_longdistance
+    name: r/LongDistance (App/Software 플레어)
+    url: https://www.reddit.com/r/LongDistance/
+    step: 2_select
+    verdict: 조건부
+    verdict_reason: 하루 124글, 앱 글 64일 57건 생존(점수 0~7). 규칙 원문 미확인. 카르마 1
+    next_action: "규칙 원문 확인 → 12월 초 1회"
+    blocked_by: "레딧 카르마 1 — 자동화로 채우지 않음"
+    posts: []
+
+  - id: producthunt
+    name: Product Hunt
+    url: https://www.producthunt.com
+    step: 1_survey
+    verdict: 조건부
+    verdict_reason: Wishfultree 2024-12-07 189표 일간 5위, 같은 형식 다른 출시는 0~4표
+    next_action: "12월 첫 주 화~목 1회. 계정 확인"
+    blocked_by: "계정 미확인 (사람)"
+    posts: []
+
+  - id: reddit_sideproject
+    name: r/SideProject
+    step: 1_survey
+    verdict: 조건부
+    verdict_reason: 2025-12 크리스마스 글 68건 점수 중앙값 1. 개발자 피드백 용도만
+    next_action: 보류
+    blocked_by: "레딧 카르마"
+    posts: []
+
+  # 제외 (사유는 SCOUT_2026-11-16.md): r/Christmas(자기 것 홍보 금지, 실제 삭제), r/InternetIsBeautiful,
+  # r/WebGames, r/AppHookup, HN Show HN, 더쿠(규칙 9), 에펨코리아, 디시 크리스마스/성탄절 갤, 네이버 맘·연애·지역 카페, 네이트판

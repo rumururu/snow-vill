@@ -136,6 +136,7 @@ function fakeApi(over: Partial<RemoteApi> = {}): RemoteApi {
     removeHouse: vi.fn(async () => undefined),
     deleteVillage: vi.fn(async () => undefined),
     setVillageLook: vi.fn(async () => ({ ok: true as const })),
+    noteSource: vi.fn(async () => undefined),
     ...over,
   } as RemoteApi;
 }
@@ -161,6 +162,32 @@ describe("remote village store", () => {
     // A new page load restores ownership from local storage.
     const again = createVillageStore({ remote: fakeApi(), identityStorage });
     expect(again.getState().ownedVillages).toContain("abcdefghjk");
+  });
+
+  it("records the first channel a browser came from, once, and retries an unsent one on the next load", async () => {
+    const identityStorage = memoryStorage();
+    const failing = fakeApi({ noteSource: vi.fn(async () => Promise.reject(new RemoteError("NETWORK"))) });
+    const store = createVillageStore({ remote: failing, identityStorage });
+    store.noteSource("Naver_Blog");
+    store.noteSource("ruliweb_300034"); // later link: first touch wins
+    store.noteSource("bad src!");
+    await Promise.resolve();
+    const saved = JSON.parse(identityStorage.getItem(IDENTITY_KEY)!);
+    expect(saved).toMatchObject({ src: "naver_blog", srcSent: false });
+    expect(failing.noteSource).toHaveBeenCalledWith(saved.installId, "naver_blog");
+    const api = fakeApi();
+    const again = createVillageStore({ remote: api, identityStorage });
+    again.noteSource(null);
+    await vi.waitFor(() => expect(JSON.parse(identityStorage.getItem(IDENTITY_KEY)!).srcSent).toBe(true));
+    expect(api.noteSource).toHaveBeenCalledTimes(1);
+    again.noteSource(null);
+    expect(api.noteSource).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not record a source in simulation mode", () => {
+    const identityStorage = memoryStorage();
+    createVillageStore({ identityStorage }).noteSource("naver_blog");
+    expect(identityStorage.getItem(IDENTITY_KEY)).toBeNull();
   });
 
   it("village look: only the owner (secret held) may change it; the secret goes to the server", async () => {

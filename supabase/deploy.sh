@@ -48,6 +48,7 @@ case "$(q "select count(*) as n from pg_tables where schemaname='public' and tab
   *) echo "moderation migration already applied" ;;
 esac
 
+R=$(q "$(cat migrations/20261116100000_snowvill_sources.sql)"); echo "sources migration: $R"
 AFTER=$(q "$HASH")
 # Accounts + private villages need Supabase Auth: dedicated project only (docs/12). Re-runnable.
 if [ "$SHARED_PROJECT" = 0 ]; then

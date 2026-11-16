@@ -303,6 +303,15 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
               {state.persistWarning}
             </p>
           )}
+          {(village.isSample || (myHouse && !isOwner)) && !look && (
+            <Link
+              href="/create"
+              data-testid="own-village-cta"
+              className="mx-4 mt-2 flex min-h-11 items-center justify-center rounded-2xl border border-night/15 bg-white/80 px-3 text-sm font-semibold text-night"
+            >
+              {village.isSample ? t("landing.cta") : t("share.newVillage")}
+            </Link>
+          )}
         </main>
 
         {look ? (

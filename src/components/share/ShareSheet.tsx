@@ -14,6 +14,7 @@ export function ShareSheet({ village, open, onClose }: { village: Village; open:
   const cardRef = useRef<SVGSVGElement>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [story, setStory] = useState(false);
   const data = toShareCardData(village);
 
   async function save() {
@@ -25,7 +26,7 @@ export function ShareSheet({ village, open, onClose }: { village: Village; open:
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "snow-village-card.png";
+      a.download = story ? "snow-village-story.png" : "snow-village-card.png";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatus(t("share.saved"));
@@ -68,8 +69,22 @@ export function ShareSheet({ village, open, onClose }: { village: Village; open:
         </div>
       }
     >
-      <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl shadow-md">
-        <ShareCard ref={cardRef} data={data} className="block h-auto w-full" />
+      <div role="radiogroup" aria-label={t("share.title")} className="mx-auto mb-3 flex w-fit gap-1 rounded-full bg-night/10 p-1">
+        {[false, true].map((s) => (
+          <button
+            key={String(s)}
+            type="button"
+            role="radio"
+            aria-checked={story === s}
+            onClick={() => setStory(s)}
+            className={`min-h-9 min-w-16 rounded-full px-3 text-sm font-semibold ${story === s ? "bg-white text-night shadow-sm" : "text-night/60"}`}
+          >
+            {s ? "9:16" : "4:5"}
+          </button>
+        ))}
+      </div>
+      <div className={`mx-auto w-full overflow-hidden rounded-2xl shadow-md ${story ? "max-w-[220px]" : "max-w-[300px]"}`}>
+        <ShareCard ref={cardRef} data={data} story={story} className="block h-auto w-full" />
       </div>
       <p className="mt-3 text-center text-sm text-night/70">{t("share.privacyNote")}</p>
       {status && (

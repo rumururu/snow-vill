@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { RemoteApi } from "@/lib/remote";
 import { routerMock, renderWithStore } from "@/test/render";
 import { createVillageStore } from "@/store/villageStore";
 import { VillageView } from "./VillageView";
@@ -20,6 +21,11 @@ describe("VillageView (sample village)", () => {
     expect(document.querySelectorAll('polygon[data-state="empty"]')).toHaveLength(8);
     expect(screen.getByText("7/15")).toBeInTheDocument();
     expect(screen.getAllByText("시뮬레이션 데이터").length).toBeGreaterThan(0);
+  });
+
+  it("invites a sample-village visitor to make their own village", () => {
+    renderWithStore(<VillageView villageId="demo" />);
+    expect(screen.getByTestId("own-village-cta")).toHaveAttribute("href", "/create");
   });
 
   it("empty house opens the claim sheet; Esc closes it and returns focus", async () => {
@@ -141,6 +147,7 @@ describe("VillageView (sample village)", () => {
     renderWithStore(<VillageView villageId={r.id} />, store);
     expect(document.querySelectorAll('polygon[data-state="empty"]')).toHaveLength(6);
     expect(document.querySelectorAll('polygon[data-state="closed"]')).toHaveLength(9);
+    expect(screen.queryByTestId("own-village-cta")).toBeNull(); // the owner already has one
     for (let i = 0; i < 6; i++) act(() => void store.simulateFriendClaim(r.id));
     expect(screen.getByText("6/6")).toBeInTheDocument();
     // Tap the closed Santa district on the map → the sheet opens with it selected.
@@ -190,5 +197,23 @@ describe("VillageView (sample village)", () => {
     expect(within(dialog).getByLabelText("초대 링크")).toHaveValue("http://localhost:3000/v/?id=demo&src=invite_copy");
     await user.click(within(dialog).getByRole("button", { name: "복사" }));
     expect(await within(dialog).findByRole("status")).toHaveTextContent(/복사/);
+  });
+});
+
+describe("VillageView (friend who moved in)", () => {
+  it("offers a friend their own village after moving into someone else's", async () => {
+    const village = { id: "abcdefghjk", name: "친구 마을", createdAt: "2026-12-01T00:00:00Z", houses: [], capacity: 6, openHalves: 3 };
+    const house = { id: "h1", slot: 0, nickname: "하늘", style: "wood" as const, direction: 0 as const, photo: null, hasPhoto: false, message: "", createdAt: "2026-12-01T00:00:00Z" };
+    const remote = {
+      getVillage: vi.fn(async () => village),
+      claimHouse: vi.fn(async () => ({ ok: true as const, house, claimSecret: "s" })),
+      noteSource: vi.fn(async () => undefined),
+    } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.loadVillage(village.id);
+    renderWithStore(<VillageView villageId={village.id} />, store);
+    expect(screen.queryByTestId("own-village-cta")).toBeNull();
+    await act(async () => void (await store.claimHouse(village.id, 0, { nickname: "하늘", style: "wood", message: "", direction: 0 })));
+    expect(screen.getByTestId("own-village-cta")).toHaveTextContent("다른 친구들과 새 마을 만들기");
   });
 });

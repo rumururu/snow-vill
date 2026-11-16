@@ -3,6 +3,8 @@ import { isFull, type DecorSpots, type PathStyle, type Village } from "@/lib/vil
 
 export const SHARE_CARD_WIDTH = 1080;
 export const SHARE_CARD_HEIGHT = 1350;
+/** Story/reels format (9:16): the same card centred on a taller background. */
+export const STORY_CARD_HEIGHT = 1920;
 
 /**
  * Data allowed on the public share card: village size, house types/directions and completion only.

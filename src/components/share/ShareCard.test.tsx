@@ -54,6 +54,10 @@ describe("photo-free share card", () => {
     expect(Array.from(dialog.querySelectorAll("image")).every((n) => n.getAttribute("href")?.startsWith("/assets/"))).toBe(true);
     expect(dialog.innerHTML).not.toContain("data:image");
     expect(within(dialog).getByText(/사진·이름·메시지가 들어가지 않아요/)).toBeInTheDocument();
+    // Story format: same photo-free card, 9:16.
+    await user.click(within(dialog).getByRole("radio", { name: "9:16" }));
+    expect(within(dialog).getByTestId("share-card").getAttribute("viewBox")).toBe("0 0 1080 1920");
+    expect(within(dialog).getByTestId("share-card").innerHTML).not.toContain("data:image");
 
     // The photo itself is only visible after tapping the house.
     await user.click(within(dialog).getByRole("button", { name: "닫기" }));

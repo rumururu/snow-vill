@@ -28,3 +28,19 @@ status: draft
 | 2026-11-16 | 10 | 0 | 출시일 |
 
 > **1주 미만 변화는 노이즈다.** 유입 지표로 판단하지 않는다.
+
+## 채널별로 세는 법 (2026-11-16부터)
+
+게시 링크에 `?src=<channels.yaml id>` 를 붙인다 (예: `https://snow.mkideabox.com/v/?id=demo&src=naver_blog`).
+웹이 그 브라우저가 **처음** 들고 온 값을 `snowvill_sources` 에 남긴다. 웹 초대 링크는 `invite_copy`/`invite_share` 를 이미 붙인다.
+앱 설치는 스토어를 거치므로 채널로 셀 수 없다.
+
+```sql
+select s.src,
+       count(distinct v.id) as villages,
+       count(distinct h.id) filter (where h.village_id not in (select id from snowvill_villages where created_by = h.created_by)) as moved_in_elsewhere
+from snowvill_sources s
+left join snowvill_villages v on v.created_by = s.install_id
+left join snowvill_houses h on h.created_by = s.install_id
+group by 1 order by 2 desc;
+```

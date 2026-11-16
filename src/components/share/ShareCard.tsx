@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import { VillageMapArt } from "@/components/scene/VillageMapArt";
 import { PALETTE } from "@/lib/assets";
-import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, type ShareCardData } from "@/lib/share";
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, STORY_CARD_HEIGHT, type ShareCardData } from "@/lib/share";
 import { useT } from "@/lib/i18n/I18nProvider";
 
 const FONT = "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif";
@@ -13,23 +13,24 @@ function fitFont(text: string, max: number, width: number): number {
 }
 
 /**
- * 1080×1350 photo-free share card. Accepts only ShareCardData (styles +
+ * 1080×1350 (or 1080×1920 with `story`) photo-free share card. Accepts only ShareCardData (styles +
  * completion) so participant photos/names cannot reach it by construction.
  */
-export const ShareCard = forwardRef<SVGSVGElement, { data: ShareCardData; className?: string }>(function ShareCard(
-  { data, className },
+export const ShareCard = forwardRef<SVGSVGElement, { data: ShareCardData; story?: boolean; className?: string }>(function ShareCard(
+  { data, story = false, className },
   ref,
 ) {
   const t = useT();
   const headline = data.complete ? t("common.villageComplete") : t("card.inProgress");
   const tagline = t("card.tagline");
+  const height = story ? STORY_CARD_HEIGHT : SHARE_CARD_HEIGHT;
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${SHARE_CARD_WIDTH} ${SHARE_CARD_HEIGHT}`}
+      viewBox={`0 0 ${SHARE_CARD_WIDTH} ${height}`}
       width={SHARE_CARD_WIDTH}
-      height={SHARE_CARD_HEIGHT}
+      height={height}
       className={className}
       role="img"
       aria-label={t("card.aria")}
@@ -41,7 +42,8 @@ export const ShareCard = forwardRef<SVGSVGElement, { data: ShareCardData; classN
           <stop offset="1" stopColor={PALETTE.ivory} />
         </linearGradient>
       </defs>
-      <rect width={SHARE_CARD_WIDTH} height={SHARE_CARD_HEIGHT} fill="url(#card-bg)" />
+      <rect width={SHARE_CARD_WIDTH} height={height} fill="url(#card-bg)" />
+      <g transform={`translate(0 ${(height - SHARE_CARD_HEIGHT) / 2})`}>
       <text x="540" y="120" textAnchor="middle" fontFamily={FONT} fontSize="40" fontWeight="600" fill={PALETTE.sage} letterSpacing="6">
         SNOW VILLAGE
       </text>
@@ -52,6 +54,7 @@ export const ShareCard = forwardRef<SVGSVGElement, { data: ShareCardData; classN
       <text x="540" y="1290" textAnchor="middle" fontFamily={FONT} fontSize={fitFont(tagline, 34, 980)} fill={PALETTE.indigo} opacity=".75">
         {tagline}
       </text>
+      </g>
     </svg>
   );
 });
@@ -86,11 +89,13 @@ export async function rasterizeShareCard(svg: SVGSVGElement): Promise<Blob> {
       img.src = url;
     });
     const canvas = document.createElement("canvas");
-    canvas.width = SHARE_CARD_WIDTH;
-    canvas.height = SHARE_CARD_HEIGHT;
+    const w = Number(svg.getAttribute("width")) || SHARE_CARD_WIDTH;
+    const h = Number(svg.getAttribute("height")) || SHARE_CARD_HEIGHT;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("no 2d context");
-    ctx.drawImage(img, 0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
+    ctx.drawImage(img, 0, 0, w, h);
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"),
     );

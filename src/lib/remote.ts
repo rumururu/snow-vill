@@ -216,6 +216,11 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
       return r.ok ? { ok: true } : { ok: false, reason: r.reason };
     },
 
+    /** First-touch channel label (`src` link parameter); the server keeps the first one per install. */
+    async noteSource(installId: string, src: string) {
+      await rpc("snowvill_note_source", { p_install_id: installId, p_src: src });
+    },
+
     async report(installId: string, houseId: string, reason: string) {
       await rpc("snowvill_report", { p_install_id: installId, p_house_id: houseId, p_reason: reason });
     },

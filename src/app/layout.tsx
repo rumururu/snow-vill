@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { LocaleProvider } from "@/lib/i18n/I18nProvider";
+import { SourceTag } from "@/components/ui/SourceTag";
 import { VillageStoreProvider } from "@/store/VillageStoreProvider";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <LocaleProvider>
           <VillageStoreProvider>
+            <SourceTag />
             <div id="app-root" className="min-h-dvh">
               {children}
             </div>

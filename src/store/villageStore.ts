@@ -92,6 +92,9 @@ interface Identity {
   houses: Record<string, { houseId: string; secret: string }>;
   /** Secrets already moved to this account (`user:key` entries), so they are not sent again. */
   linked?: string[];
+  /** First channel this browser arrived from (`?src=`), and whether the server has it. */
+  src?: string;
+  srcSent?: boolean;
 }
 
 export interface VillageStoreOptions {
@@ -245,6 +248,18 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
     } catch {
       /* ignore: secrets stay in memory */
     }
+  }
+
+  /** Sends the stored first-touch source once; retried on the next page load if it fails. */
+  function sendSource() {
+    if (!remote || !identity.src || identity.srcSent) return;
+    remote.noteSource(identity.installId, identity.src).then(
+      () => {
+        identity = { ...identity, srcSent: true };
+        saveIdentity();
+      },
+      () => undefined,
+    );
   }
 
   function set(patch: Partial<VillageState>) {
@@ -751,6 +766,17 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
         return { ok: false, message: remoteErrorMessage(err) };
       }
       return api.loadMembers(villageId);
+    },
+
+    /** Records where this browser first came from (`?src=` on any link). First touch wins. */
+    noteSource(src: string | null) {
+      if (!remote) return;
+      const clean = (src ?? "").trim().toLowerCase();
+      if (!identity.src && /^[a-z0-9_]{1,32}$/.test(clean)) {
+        identity = { ...identity, src: clean, srcSent: false };
+        saveIdentity();
+      }
+      sendSource();
     },
 
     resetSample() {

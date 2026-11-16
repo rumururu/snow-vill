@@ -7,6 +7,9 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Villages are private: keep them out of search (the landing page and policies may be indexed).
+/v/*
   X-Robots-Tag: noindex
 
 /_next/static/*

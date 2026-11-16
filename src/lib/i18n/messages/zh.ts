@@ -21,15 +21,21 @@ export const zh: Messages = {
   "common.villageComplete": "我们的小镇建成啦！",
 
   // Landing (S01)
-  "landing.beta": "测试版",
   "landing.simulation": "模拟",
   "landing.titleLine1": "和朋友们一起打造",
   "landing.titleLine2": "我们专属的冬日小镇",
   "landing.cta": "免费创建小镇",
   "landing.noSignup": "无需注册，立即开始",
-  "landing.footerOnline": "这是测试版服务。",
   "landing.footerOffline": "这是无需服务器的模拟模式。数据只临时保存在当前浏览器标签页中。",
   "landing.heroAlt": "白雪覆盖的冬日小镇",
+  "landing.step1": "创建村庄",
+  "landing.step2": "把邀请链接发到群聊",
+  "landing.step3": "朋友们一人住进一栋房子",
+  "landing.alsoApp": "也可以使用 App",
+  "view.newNeighbors": { other: "有 {count} 位新邻居搬来了！" },
+  "inapp.notice": "在 Instagram 等 App 内置浏览器中可能无法登录。请用手机浏览器（Safari 或 Chrome）打开此页面。",
+  "inapp.open": "用浏览器打开",
+  "inapp.copied": "链接已复制。请粘贴到 Safari 或 Chrome。",
 
   // Create village (S02)
   "create.title": "我们的小镇叫什么？",

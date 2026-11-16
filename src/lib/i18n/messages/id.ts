@@ -21,15 +21,21 @@ export const id: Messages = {
   "common.villageComplete": "Desa kita sudah lengkap!",
 
   // Landing (S01)
-  "landing.beta": "Beta",
   "landing.simulation": "Simulasi",
   "landing.titleLine1": "Desa musim dingin",
   "landing.titleLine2": "yang kamu bangun bersama teman",
   "landing.cta": "Buat desa gratis",
   "landing.noSignup": "Langsung mulai tanpa daftar",
-  "landing.footerOnline": "Layanan ini masih beta.",
   "landing.footerOffline": "Mode simulasi tanpa server. Data hanya disimpan sementara di tab browser ini.",
   "landing.heroAlt": "Desa musim dingin kecil yang bersalju",
+  "landing.step1": "Buat desa",
+  "landing.step2": "Kirim tautan undangan ke grup chat",
+  "landing.step3": "Setiap teman pindah ke satu rumah",
+  "landing.alsoApp": "Juga tersedia sebagai aplikasi",
+  "view.newNeighbors": { other: "{count} tetangga baru pindah ke sini!" },
+  "inapp.notice": "Login mungkin tidak berfungsi di dalam aplikasi seperti Instagram. Buka halaman ini di browser ponselmu (Safari atau Chrome).",
+  "inapp.open": "Buka di browser",
+  "inapp.copied": "Tautan disalin. Tempel di Safari atau Chrome.",
 
   // Create village (S02)
   "create.title": "Apa nama desa kita?",

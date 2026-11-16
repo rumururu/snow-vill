@@ -13,6 +13,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SimulatedBadge } from "@/components/ui/SimulatedBadge";
 import { villagePath } from "@/lib/share";
 import { nextMilestone } from "@/lib/milestones";
+import { markSeen, takeNewNeighbors } from "@/lib/neighbors";
 import { canUpgrade, freeSlots, houseAt, isFull, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
 import { UpgradeSheet } from "./UpgradeSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
@@ -102,6 +103,23 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [state.hydrated, refresh, simulated]);
+
+  // Returning owner/neighbor: say how many friends moved in since this browser last looked.
+  const seenChecked = useRef<string | null>(null);
+  const houseCount = village?.houses.length ?? 0;
+  const involved = isOwner || Boolean(myHouse);
+  useEffect(() => {
+    if (!village || simulated || village.isSample || !involved || status !== "ready") return;
+    const storage = typeof window === "undefined" ? null : window.localStorage;
+    if (seenChecked.current !== villageId) {
+      seenChecked.current = villageId;
+      const n = takeNewNeighbors(storage, village, myHouseId, new Date());
+      if (n > 0) setTimeout(() => notify(t("view.newNeighbors", { count: n })), 600); // after the scene settles
+    } else {
+      markSeen(storage, villageId, new Date()); // houses that arrive while looking count as seen
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run on load and when the house count changes
+  }, [villageId, status, houseCount, involved, simulated]);
 
   // Drop ?new=1 so a reload does not re-open the first-claim prompt.
   useEffect(() => {

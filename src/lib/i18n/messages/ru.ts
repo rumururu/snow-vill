@@ -21,15 +21,21 @@ export const ru: Messages = {
   "common.villageComplete": "Наша деревня готова!",
 
   // Landing (S01)
-  "landing.beta": "Бета",
   "landing.simulation": "Симуляция",
   "landing.titleLine1": "Зимняя деревня,",
   "landing.titleLine2": "которую строим с друзьями",
   "landing.cta": "Создать деревню бесплатно",
   "landing.noSignup": "Без регистрации",
-  "landing.footerOnline": "Это бета-версия.",
   "landing.footerOffline": "Режим симуляции без сервера. Данные временно хранятся только в этой вкладке браузера.",
   "landing.heroAlt": "Маленькая заснеженная зимняя деревня",
+  "landing.step1": "Создайте деревню",
+  "landing.step2": "Отправьте ссылку-приглашение в групповой чат",
+  "landing.step3": "Каждый друг заселяется в свой дом",
+  "landing.alsoApp": "Есть и приложение",
+  "view.newNeighbors": { one: "Заселился {count} новый сосед!", few: "Заселились {count} новых соседа!", many: "Заселились {count} новых соседей!", other: "Заселились {count} новых соседей!" },
+  "inapp.notice": "Во встроенном браузере приложений вроде Instagram вход может не работать. Откройте страницу в браузере телефона (Safari или Chrome).",
+  "inapp.open": "Открыть в браузере",
+  "inapp.copied": "Ссылка скопирована. Вставьте её в Safari или Chrome.",
 
   // Create village (S02)
   "create.title": "Как назовём нашу деревню?",

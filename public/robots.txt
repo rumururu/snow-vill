@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Village pages (/v/) stay crawlable so chat apps can build link previews; they carry noindex instead.
+Sitemap: https://snow.mkideabox.com/sitemap.xml

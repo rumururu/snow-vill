@@ -21,15 +21,21 @@ export const es: Messages = {
   "common.villageComplete": "¡Nuestro pueblo está completo!",
 
   // Landing (S01)
-  "landing.beta": "Beta",
   "landing.simulation": "Simulación",
   "landing.titleLine1": "Un pueblo de invierno",
   "landing.titleLine2": "hecho con tus amigos",
   "landing.cta": "Crear un pueblo gratis",
   "landing.noSignup": "Empieza ya, sin registrarte",
-  "landing.footerOnline": "Servicio en beta.",
   "landing.footerOffline": "Modo de simulación sin servidor. Los datos se guardan temporalmente solo en esta pestaña del navegador.",
   "landing.heroAlt": "Un pequeño pueblo nevado de invierno",
+  "landing.step1": "Crea un pueblo",
+  "landing.step2": "Envía el enlace de invitación a tu chat de grupo",
+  "landing.step3": "Cada amigo se muda a una casa",
+  "landing.alsoApp": "También disponible como app",
+  "view.newNeighbors": { one: "¡Se mudó un nuevo vecino!", other: "¡Se mudaron {count} vecinos nuevos!" },
+  "inapp.notice": "Es posible que el inicio de sesión no funcione dentro de apps como Instagram. Abre esta página en el navegador de tu teléfono (Safari o Chrome).",
+  "inapp.open": "Abrir en el navegador",
+  "inapp.copied": "Enlace copiado. Pégalo en Safari o Chrome.",
 
   // Create village (S02)
   "create.title": "¿Cómo se llama tu pueblo?",

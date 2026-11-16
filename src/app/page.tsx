@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/I18nProvider";
 import { AccountButton } from "@/components/account/AccountButton";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { MyVillages } from "@/components/landing/MyVillages";
+import { StoreLinks } from "@/components/ui/StoreLinks";
 import { remoteConfig } from "@/lib/remote";
 import { villagePath } from "@/lib/share";
 import { SAMPLE_VILLAGE_ID } from "@/lib/village";
@@ -18,9 +19,13 @@ export default function LandingPage() {
       <header className="flex items-center gap-2">
         <span aria-hidden className="text-2xl">❄️</span>
         <span className="text-lg font-extrabold tracking-tight text-night">Snow Village</span>
-        <span className="ml-auto rounded-full border border-dashed border-night/40 px-2.5 py-1 text-[11px] font-semibold text-night/70">
-          {online ? t("landing.beta") : t("landing.simulation")}
-        </span>
+        {online ? (
+          <span className="ml-auto" />
+        ) : (
+          <span className="ml-auto rounded-full border border-dashed border-night/40 px-2.5 py-1 text-[11px] font-semibold text-night/70">
+            {t("landing.simulation")}
+          </span>
+        )}
         <AccountButton />
       </header>
 
@@ -33,6 +38,15 @@ export default function LandingPage() {
       </section>
 
       <LandingHero />
+
+      <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[13px] leading-snug text-night/80" data-testid="how-it-works">
+        {(["landing.step1", "landing.step2", "landing.step3"] as const).map((k, i) => (
+          <li key={k} className="rounded-xl bg-white/60 px-2 py-2.5">
+            <span className="mb-1 block text-xs font-bold text-sage">{i + 1}</span>
+            {t(k)}
+          </li>
+        ))}
+      </ol>
 
       <div className="mt-6 space-y-3">
         <Link
@@ -52,15 +66,21 @@ export default function LandingPage() {
 
       <MyVillages />
 
+      {online && (
+        <section className="mt-7 text-center" aria-labelledby="also-app">
+          <p id="also-app" className="mb-2 text-sm font-semibold text-night/70">
+            {t("landing.alsoApp")}
+          </p>
+          <StoreLinks />
+        </section>
+      )}
+
       <div className="mt-6">
         <p className="text-center text-[11px] leading-relaxed text-night/55">
           <Link href="/privacy/" className="underline underline-offset-2">
             {t("common.privacy")}
           </Link>
-          {" · "}
-          {online
-            ? t("landing.footerOnline")
-            : t("landing.footerOffline")}
+          {!online && ` · ${t("landing.footerOffline")}`}
         </p>
       </div>
     </main>

@@ -21,15 +21,21 @@ export const en: Messages = {
   "common.villageComplete": "Our village is complete!",
 
   // Landing (S01)
-  "landing.beta": "Beta",
   "landing.simulation": "Simulation",
   "landing.titleLine1": "A winter village",
   "landing.titleLine2": "built with your friends",
   "landing.cta": "Create a village for free",
   "landing.noSignup": "Start right away, no sign-up",
-  "landing.footerOnline": "This is a beta service.",
   "landing.footerOffline": "Simulation mode with no server. Data is kept only temporarily in this browser tab.",
   "landing.heroAlt": "A small snowy winter village",
+  "landing.step1": "Create a village",
+  "landing.step2": "Send the invite link to your group chat",
+  "landing.step3": "Each friend moves into a house",
+  "landing.alsoApp": "Also available as an app",
+  "view.newNeighbors": { one: "A new neighbor moved in!", other: "{count} new neighbors moved in!" },
+  "inapp.notice": "Sign-in may not work inside apps like KakaoTalk or Instagram. Please open this page in your phone's browser (Safari or Chrome).",
+  "inapp.open": "Open in browser",
+  "inapp.copied": "Link copied. Paste it into Safari or Chrome.",
 
   // Create village (S02)
   "create.title": "What's your village called?",

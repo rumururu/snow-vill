@@ -25,15 +25,21 @@ export const ko = {
   "common.villageComplete": "우리 마을이 완성됐어요!",
 
   // Landing (S01)
-  "landing.beta": "베타",
   "landing.simulation": "시뮬레이션",
   "landing.titleLine1": "친구들과 만드는",
   "landing.titleLine2": "우리만의 겨울 마을",
   "landing.cta": "무료로 마을 만들기",
   "landing.noSignup": "회원가입 없이 바로 시작",
-  "landing.footerOnline": "베타 서비스예요.",
   "landing.footerOffline": "서버 없이 동작하는 시뮬레이션 모드예요. 데이터는 이 브라우저 탭에만 임시 저장돼요.",
   "landing.heroAlt": "눈 덮인 작은 겨울 마을 그림",
+  "landing.step1": "마을을 만들어요",
+  "landing.step2": "초대 링크를 단톡방에 보내요",
+  "landing.step3": "친구들이 한 집씩 들어와 살아요",
+  "landing.alsoApp": "앱으로도 할 수 있어요",
+  "view.newNeighbors": { other: "새 이웃 {count}명이 입주했어요!" },
+  "inapp.notice": "카톡 같은 앱 안에서 열면 로그인이 안 될 수 있어요. 휴대폰 브라우저(사파리·크롬)에서 열어 주세요.",
+  "inapp.open": "브라우저로 열기",
+  "inapp.copied": "링크를 복사했어요. 사파리나 크롬 주소창에 붙여 넣어 주세요.",
 
   // Create village (S02)
   "create.title": "우리 마을의 이름은?",

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { RemoteApi } from "@/lib/remote";
+import { SEEN_KEY } from "@/lib/neighbors";
 import { routerMock, renderWithStore } from "@/test/render";
 import { createVillageStore } from "@/store/villageStore";
 import { VillageView } from "./VillageView";
@@ -215,5 +216,23 @@ describe("VillageView (friend who moved in)", () => {
     expect(screen.queryByTestId("own-village-cta")).toBeNull();
     await act(async () => void (await store.claimHouse(village.id, 0, { nickname: "하늘", style: "wood", message: "", direction: 0 })));
     expect(screen.getByTestId("own-village-cta")).toHaveTextContent("다른 친구들과 새 마을 만들기");
+  });
+
+  it("tells a returning neighbor how many friends moved in since the last visit", async () => {
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ zzzzzzzzzz: "2026-11-30T00:00:00Z" }));
+    const friend = { id: "f1", slot: 1, nickname: "별", style: "sage" as const, direction: 0 as const, photo: null, hasPhoto: false, message: "", createdAt: "2026-12-01T05:00:00Z" };
+    const village = { id: "zzzzzzzzzz", name: "다시 온 마을", createdAt: "2026-11-29T00:00:00Z", houses: [friend], capacity: 6, openHalves: 3 };
+    const mine = { ...friend, id: "m1", slot: 0, nickname: "하늘", createdAt: "2026-11-29T01:00:00Z" };
+    const remote = {
+      getVillage: vi.fn(async () => village),
+      claimHouse: vi.fn(async () => ({ ok: true as const, house: mine, claimSecret: "s" })),
+      noteSource: vi.fn(async () => undefined),
+    } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.loadVillage(village.id);
+    renderWithStore(<VillageView villageId={village.id} />, store);
+    await act(async () => void (await store.claimHouse(village.id, 0, { nickname: "하늘", style: "wood", message: "", direction: 0 })));
+    expect(await screen.findByText("새 이웃 1명이 입주했어요!", undefined, { timeout: 2000 })).toBeInTheDocument();
+    localStorage.removeItem(SEEN_KEY);
   });
 });

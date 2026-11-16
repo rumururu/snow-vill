@@ -21,15 +21,21 @@ export const ja: Messages = {
   "common.villageComplete": "わたしたちの村が完成しました！",
 
   // Landing (S01)
-  "landing.beta": "ベータ",
   "landing.simulation": "シミュレーション",
   "landing.titleLine1": "友だちとつくる",
   "landing.titleLine2": "わたしたちの冬の村",
   "landing.cta": "無料で村をつくる",
   "landing.noSignup": "会員登録なしですぐ始められます",
-  "landing.footerOnline": "ベータ版サービスです。",
   "landing.footerOffline": "サーバーなしで動くシミュレーションモードです。データはこのブラウザタブに一時的に保存されるだけです。",
   "landing.heroAlt": "雪におおわれた小さな冬の村",
+  "landing.step1": "村をつくる",
+  "landing.step2": "招待リンクをグループトークに送る",
+  "landing.step3": "友だちが一軒ずつ住みはじめる",
+  "landing.alsoApp": "アプリでも使えます",
+  "view.newNeighbors": { other: "新しいご近所さんが{count}人引っ越してきました！" },
+  "inapp.notice": "LINEやInstagramなどのアプリ内ではログインできないことがあります。スマホのブラウザ（SafariやChrome）で開いてください。",
+  "inapp.open": "ブラウザで開く",
+  "inapp.copied": "リンクをコピーしました。SafariやChromeに貼り付けてください。",
 
   // Create village (S02)
   "create.title": "村の名前は？",

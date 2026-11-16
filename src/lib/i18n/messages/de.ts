@@ -21,15 +21,21 @@ export const de: Messages = {
   "common.villageComplete": "Unser Dorf ist komplett!",
 
   // Landing (S01)
-  "landing.beta": "Beta",
   "landing.simulation": "Simulation",
   "landing.titleLine1": "Ein Winterdorf,",
   "landing.titleLine2": "gebaut mit deinen Freunden",
   "landing.cta": "Kostenlos ein Dorf erstellen",
   "landing.noSignup": "Sofort loslegen, ohne Anmeldung",
-  "landing.footerOnline": "Beta-Dienst.",
   "landing.footerOffline": "Simulationsmodus ohne Server. Die Daten werden nur vorübergehend in diesem Browser-Tab gespeichert.",
   "landing.heroAlt": "Ein kleines verschneites Winterdorf",
+  "landing.step1": "Dorf erstellen",
+  "landing.step2": "Einladungslink in den Gruppenchat schicken",
+  "landing.step3": "Jede Freundin, jeder Freund zieht in ein Haus",
+  "landing.alsoApp": "Auch als App erhältlich",
+  "view.newNeighbors": { one: "Ein neuer Nachbar ist eingezogen!", other: "{count} neue Nachbarn sind eingezogen!" },
+  "inapp.notice": "In Apps wie Instagram funktioniert die Anmeldung eventuell nicht. Öffne die Seite bitte im Browser deines Handys (Safari oder Chrome).",
+  "inapp.open": "Im Browser öffnen",
+  "inapp.copied": "Link kopiert. Füge ihn in Safari oder Chrome ein.",
 
   // Create village (S02)
   "create.title": "Wie heißt euer Dorf?",

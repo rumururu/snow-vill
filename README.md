@@ -71,7 +71,7 @@ It walks the full flow (sample → claim with a generated test image → frame �
 
 **Deployed (beta, 2026-11-10):** **https://snow.mkideabox.com** (custom domain on the `mkideabox.com` zone; fallback https://snow-village.myappmanage.workers.dev) — Cloudflare account `Rumururu@gmail.com's Account`, Worker `snow-village`. Privacy policy: https://snow.mkideabox.com/privacy/ (`src/app/privacy/page.tsx`, linked from the landing page and the claim sheet). CORS: Supabase secret `SNOWVILL_ALLOWED_ORIGINS` lists both production origins + localhost.
 
-The site is a **static export** (`output: "export"`) served by **Cloudflare Workers static assets** (`wrangler.jsonc`, no Worker script) — free and not metered per request. Village pages are `/v/?id=<id>` because static exports cannot serve arbitrary dynamic path segments. `public/_headers` sets the CSP (only this site + the Supabase project), `nosniff`, referrer/permissions policies, `noindex`, and immutable caching for hashed assets.
+The site is a **static export** (`output: "export"`) served by **Cloudflare Workers static assets** (`wrangler.jsonc`, no Worker script) — free and not metered per request. Village pages are `/v/?id=<id>` because static exports cannot serve arbitrary dynamic path segments. `public/_headers` sets the CSP (only this site + the Supabase project), `nosniff`, referrer/permissions policies, `noindex` on village pages only (`/v/*`; the landing page is searchable, `public/robots.txt` + `sitemap.xml`), and immutable caching for hashed assets.
 
 Deploy checklist:
 1. `npx wrangler login` (Cloudflare account that owns `mkideabox.com`).
@@ -137,7 +137,7 @@ scripts/e2e-remote.*       multi-device E2E against the live backend
 supabase/                  migrations, Edge Function, deploy + local/live tests
 ```
 
-With the backend configured, persistence, cross-device invites, atomic slot claims, private photos, reports, owner removal/deletion and rate limits are **real**. Still simulated or missing: the `/v/demo` sample, owner recovery on another device, analytics events, OG image, hosting. See [docs/06-codex-handoff.md](docs/06-codex-handoff.md#m1-implementation-status).
+With the backend configured, persistence, cross-device invites, atomic slot claims, private photos, reports, owner removal/deletion and rate limits are **real**. Still simulated or missing: the `/v/demo` sample, owner recovery on another device, analytics events beyond the first-touch `?src=` channel (`snowvill_sources`). Link previews use `public/og.jpg` (the landing illustration, never participant photos). See [docs/06-codex-handoff.md](docs/06-codex-handoff.md#m1-implementation-status).
 
 ## Start here (Codex)
 1. Read [AGENTS.md](AGENTS.md) and [docs/06-codex-handoff.md](docs/06-codex-handoff.md).

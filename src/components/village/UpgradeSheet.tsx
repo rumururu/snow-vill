@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StoreLinks } from "@/components/ui/StoreLinks";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { districtName, DISTRICTS, SPRITES } from "@/lib/map";
@@ -52,10 +53,13 @@ export function UpgradeSheet({
             {t("upgrade.simOpen", { district: districtName(sel.index, t.locale) })}
           </button>
         ) : (
-          <p className="rounded-2xl bg-sky px-4 py-3 text-center text-sm font-semibold text-night">
-            {/* KRW list prices only in Korean; other languages see the local store price in the app. */}
-            {t("upgrade.inApp", { price: won(TIER_PRICE_KRW[tier]), district: districtName(sel.index, t.locale) })}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p className="rounded-2xl bg-sky px-4 py-3 text-center text-sm font-semibold text-night">
+              {/* KRW list prices only in Korean; other languages see the local store price in the app. */}
+              {t("upgrade.inApp", { price: won(TIER_PRICE_KRW[tier]), district: districtName(sel.index, t.locale) })}
+            </p>
+            <StoreLinks />
+          </div>
         )
       }
     >

@@ -21,15 +21,21 @@ export const pt: Messages = {
   "common.villageComplete": "Nossa vila está completa!",
 
   // Landing (S01)
-  "landing.beta": "Beta",
   "landing.simulation": "Simulação",
   "landing.titleLine1": "Uma vila de inverno",
   "landing.titleLine2": "feita com seus amigos",
   "landing.cta": "Criar vila grátis",
   "landing.noSignup": "Comece já, sem cadastro",
-  "landing.footerOnline": "Serviço em beta.",
   "landing.footerOffline": "Modo de simulação, sem servidor. Os dados ficam salvos só temporariamente nesta aba do navegador.",
   "landing.heroAlt": "Uma pequena vila de inverno coberta de neve",
+  "landing.step1": "Crie uma vila",
+  "landing.step2": "Envie o link de convite no grupo",
+  "landing.step3": "Cada amigo se muda para uma casa",
+  "landing.alsoApp": "Também disponível como app",
+  "view.newNeighbors": { one: "Um novo vizinho se mudou!", other: "{count} novos vizinhos se mudaram!" },
+  "inapp.notice": "O login pode não funcionar dentro de apps como o Instagram. Abra esta página no navegador do celular (Safari ou Chrome).",
+  "inapp.open": "Abrir no navegador",
+  "inapp.copied": "Link copiado. Cole no Safari ou no Chrome.",
 
   // Create village (S02)
   "create.title": "Qual é o nome da nossa vila?",

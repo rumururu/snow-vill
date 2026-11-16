@@ -56,6 +56,9 @@ export default function PolicyEs() {
             automáticamente después de un día.
           </li>
           <li>
+            <b>Token del dispositivo para notificaciones</b> (si quien creó un pueblo permite las notificaciones en la app): para avisarte cuando un amigo se muda a tu pueblo. Se guarda con el ID de instalación, la cuenta con la que iniciaste sesión y el idioma de la app; se elimina cuando deja de funcionar o cuando eliminas tu cuenta.
+          </li>
+          <li>
             <b>Registro de compras dentro de la app</b> (al comprar una ampliación del pueblo en la app Snow Village): ID de
             instalación (usado como cuenta de compra), número de transacción, producto, importe y moneda del pago, tienda (App Store /
             Google Play), hora de compra y de reembolso, y el pueblo en el que se usó el pase. Se usa para verificar la compra,
@@ -162,6 +165,9 @@ export default function PolicyEs() {
             <b>Apple Inc. / Google LLC</b> — Procesamiento de los pagos de compras dentro de la app y, si así lo eliges, inicio de
             sesión con la cuenta (verificación de identidad y envío de la dirección de correo electrónico y del identificador de la
             cuenta). Según los términos y la política de privacidad de cada empresa.
+          </li>
+          <li>
+            <b>Google LLC (Firebase Cloud Messaging) / Apple Inc. (servicio de notificaciones push de Apple)</b> — Tarea: entregar notificaciones de la app. Datos: token del dispositivo, nombre del pueblo y apodo del amigo que se mudó. Según los términos y la política de privacidad de cada empresa.
           </li>
           <li>
             <b>Cloudflare, Inc.</b> (EE. UU., red global) — Tarea encargada: entrega y seguridad del sitio web (incluida la capa

@@ -61,6 +61,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   bool _firstPromptShown = false;
   String? _seenChecked; // village whose new-neighbor count was already told
   int _seenHouses = -1;
+  bool _pushChecked = false;
 
   /// Village look being edited (owner): draft path style + moved decorations; null = not editing.
   ({PathStyle pathStyle, Map<String, Offset> decor})? _look;
@@ -168,6 +169,21 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
     }
   }
 
+  /// Owner only: register for "a friend moved in" notifications. The system prompt is shown once,
+  /// right after the owner closes the invite sheet; otherwise only an already-allowed token is refreshed.
+  Future<void> _registerPush(Village v, {required bool ask}) async {
+    final api = ref.read(remoteApiProvider);
+    if (api == null || !isOwnerOf(ref.read(identityProvider), v)) return;
+    await ref
+        .read(pushServiceProvider)
+        .register(
+          api: api,
+          installId: ref.read(identityProvider).installId,
+          lang: Localizations.localeOf(context).languageCode,
+          ask: ask,
+        );
+  }
+
   Future<void> _openInvite(Village v) async {
     final l = AppLocalizations.of(context);
     final url = inviteUrl(v.id);
@@ -226,6 +242,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
         ),
       ),
     );
+    if (mounted) await _registerPush(v, ask: true);
   }
 
   Future<void> _openUpgrade(Village v, {int? district}) async {
@@ -390,6 +407,13 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   .length ??
               0)
         : 0;
+
+    if (village != null && owner && !_pushChecked) {
+      _pushChecked = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => mounted ? _registerPush(village, ask: false) : null,
+      );
+    }
 
     // Returning owner/neighbor: say how many friends moved in since this device last looked.
     if (village != null &&

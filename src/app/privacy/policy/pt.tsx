@@ -55,6 +55,9 @@ export default function PolicyPt() {
             automaticamente após um dia.
           </li>
           <li>
+            <b>Token do dispositivo para notificações</b> (se quem criou uma vila permitir notificações no app): para avisar quando um amigo se muda para a sua vila. Guardado com o ID de instalação, a conta conectada e o idioma do app; apagado quando deixa de funcionar ou quando você exclui sua conta.
+          </li>
+          <li>
             <b>Registros de compras no app</b> (quando você compra a ampliação da vila no app Snow Village): ID de instalação (usado
             como conta de compra), número da transação, produto, valor e moeda pagos, loja (App Store / Google Play), horário da compra
             e do reembolso, e a vila em que o passe foi usado. Usados para confirmar a compra, aplicá-la à vila e processar
@@ -160,6 +163,9 @@ export default function PolicyPt() {
             <b>Apple Inc. / Google LLC</b> — Processamento de pagamentos de compras no app e, se você escolher, login com a conta
             (verificação de identidade e envio do endereço de e-mail e do identificador da conta). Conforme os termos e a política
             de privacidade de cada empresa.
+          </li>
+          <li>
+            <b>Google LLC (Firebase Cloud Messaging) / Apple Inc. (serviço de notificações push da Apple)</b> — Tarefa: entrega de notificações do app. Dados: token do dispositivo, nome da vila e apelido do amigo que se mudou. Conforme os termos e a política de privacidade de cada empresa.
           </li>
           <li>
             <b>Cloudflare, Inc.</b> (EUA, rede global) — Serviço contratado: entrega e segurança do site (inclusive na frente do

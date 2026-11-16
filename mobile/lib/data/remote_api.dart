@@ -167,6 +167,21 @@ class RemoteApi {
     return RemoteErrorCode.server;
   }
 
+  /// Registers this device for "a friend moved in" notifications (owner's villages).
+  Future<void> setPushToken(
+    String installId,
+    String platform,
+    String token,
+    String lang,
+  ) async {
+    await _rpc('snowvill_set_push_token', {
+      'p_install_id': installId,
+      'p_platform': platform,
+      'p_token': token,
+      'p_lang': lang,
+    });
+  }
+
   Future<dynamic> _rpc(String fn, Map<String, dynamic> args) async {
     final headers = await _headers();
     final res = await _send(

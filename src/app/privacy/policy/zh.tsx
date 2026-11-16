@@ -39,6 +39,9 @@ export default function PolicyZh() {
             <b>请求记录</b>（安装ID、请求类型、时间）：用于防止滥用，一天后自动删除。
           </li>
           <li>
+            <b>通知设备令牌</b> （在 App 中创建村庄的人允许通知时）：用于在朋友搬进村庄时通知你。与安装 ID、登录账号和 App 语言一起保存；无法再接收通知或删除账号时删除。
+          </li>
+          <li>
             <b>应用内购买记录</b>（在Snow Village应用中购买小镇扩建时）：安装ID（用作购买账户）、交易编号、商品、支付金额和币种、商店（App Store / Google Play）、购买和退款时间，以及使用该权益的小镇。用于确认购买、应用到小镇以及处理退款。银行卡号等支付方式信息由Apple和Google处理，本服务不会接收。
           </li>
           <li>
@@ -103,6 +106,9 @@ export default function PolicyZh() {
           </li>
           <li>
             <b>Apple Inc. / Google LLC</b> — 处理应用内购买的支付，以及在用户选择时提供账号登录（验证身份后传递电子邮箱地址和账号标识符）。依照各公司的条款和隐私政策。
+          </li>
+          <li>
+            <b>Google LLC（Firebase Cloud Messaging）/ Apple Inc.（Apple 推送通知服务）</b> — 业务：发送 App 通知。数据：设备令牌、村庄名称、搬入朋友的昵称。依照各公司的条款和隐私政策。
           </li>
           <li>
             <b>Cloudflare, Inc.</b>（美国，全球网络）— 委托业务：网站传输与安全（包括Supabase服务器前端）。处理项目：IP地址、浏览器信息等访问信息。传输时间和方式：每次访问网站时通过互联网传输。保存期限：依照Cloudflare的政策。联系方式：

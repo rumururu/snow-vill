@@ -56,6 +56,9 @@ export default function PolicyId() {
             satu hari.
           </li>
           <li>
+            <b>Token perangkat untuk notifikasi</b> (jika pembuat desa mengizinkan notifikasi di aplikasi): untuk memberi tahu saat teman pindah ke desamu. Disimpan bersama ID instalasi, akun yang masuk, dan bahasa aplikasi; dihapus saat tidak berfungsi lagi atau saat kamu menghapus akun.
+          </li>
+          <li>
             <b>Catatan pembelian dalam aplikasi</b> (saat Anda membeli perluasan desa di aplikasi Snow Village): ID instalasi
             (digunakan sebagai akun pembelian), nomor transaksi, produk, jumlah dan mata uang pembayaran, toko (App Store / Google
             Play), waktu pembelian dan pengembalian dana, serta desa tempat tiket perluasan tersebut digunakan. Digunakan untuk memverifikasi
@@ -161,6 +164,9 @@ export default function PolicyId() {
             <b>Apple Inc. / Google LLC</b> — Pemrosesan pembayaran pembelian dalam aplikasi dan, jika Anda memilihnya, masuk dengan
             akun (verifikasi identitas serta penerusan alamat email dan pengenal akun). Sesuai ketentuan dan kebijakan privasi
             masing-masing perusahaan.
+          </li>
+          <li>
+            <b>Google LLC (Firebase Cloud Messaging) / Apple Inc. (layanan notifikasi push Apple)</b> — Tugas: mengirim notifikasi aplikasi. Data: token perangkat, nama desa, dan nama panggilan teman yang pindah. Sesuai ketentuan dan kebijakan privasi masing-masing perusahaan.
           </li>
           <li>
             <b>Cloudflare, Inc.</b> (Amerika Serikat, jaringan global) — Tugas: pengiriman dan keamanan situs (termasuk di depan server

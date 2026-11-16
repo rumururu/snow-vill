@@ -75,6 +75,21 @@ if [ "$SHARED_PROJECT" = 0 ]; then
     "$(security find-generic-password -a snow-village-apple-signin-key -s apple-signin -w)" \
     | curl -s -m 30 -o /dev/null -w 'apple key secrets HTTP%{http_code}\n' -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" -d @- "$API/secrets"
 fi
+# Push: migration (Vault hook secret shared with the function), FCM sender + APNs key secrets from the keychain.
+if [ "$SHARED_PROJECT" = 0 ]; then
+  R=$(q "$(cat migrations/20261117100000_snowvill_push.sql)"); echo "push migration: $R"
+  security find-generic-password -a snowvill-push-hook -s supabase >/dev/null 2>&1 \
+    || security add-generic-password -a snowvill-push-hook -s supabase -w "$(python3 -c 'import secrets;print(secrets.token_urlsafe(36))')"
+  HOOK=$(security find-generic-password -a snowvill-push-hook -s supabase -w)
+  echo "push hook secret: $(python3 set_push_hook.py "$REF")"
+  python3 -c "import json,sys,base64;print(json.dumps([{'name':'SNOWVILL_PUSH_HOOK','value':sys.argv[1]},{'name':'SNOWVILL_FCM_SA','value':base64.b64decode(sys.argv[2]).decode()},{'name':'SNOWVILL_APNS_KEY_P8','value':base64.b64decode(sys.argv[3]).decode()},{'name':'SNOWVILL_APNS_KEY_ID','value':'BN526JW5BV'}]))" \
+    "$HOOK" "$(security find-generic-password -a snowvill-fcm-sa -s firebase -w)" "$(security find-generic-password -a snow-village-apns-key -s apns -w)" \
+    | curl -s -m 30 -o /dev/null -w 'push secrets HTTP%{http_code}\n' -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" -d @- "$API/secrets"
+  curl -s -m 120 -o /dev/null -w 'push function deploy HTTP%{http_code}\n' -X POST "$API/functions/deploy?slug=snowvill-push" \
+    -H "Authorization: Bearer $TOK" \
+    -F 'metadata={"entrypoint_path":"index.ts","name":"snowvill-push","verify_jwt":false};type=application/json' \
+    -F "file=@functions/snowvill-push/index.ts;filename=index.ts;type=application/typescript"
+fi
 curl -s -m 120 -o /dev/null -w 'purchase webhook deploy HTTP%{http_code}\n' -X POST "$API/functions/deploy?slug=snowvill-purchase-webhook" \
   -H "Authorization: Bearer $TOK" \
   -F 'metadata={"entrypoint_path":"index.ts","name":"snowvill-purchase-webhook","verify_jwt":false};type=application/json' \

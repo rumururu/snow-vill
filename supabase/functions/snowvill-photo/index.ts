@@ -197,6 +197,7 @@ async function deleteAccount(body: Record<string, unknown>, user: string | null)
   }
   const paths = await rpc<string[]>("snowvill_delete_account", { p_user: user });
   await removeObjects(paths ?? []);
+  await rpc("snowvill_drop_push_install", { p_install_id: installId }); // this device stops hearing about villages
   return { ok: true };
 }
 

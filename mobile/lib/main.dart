@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data/auth_service.dart';
+import 'data/push_service.dart';
 import 'data/remote_api.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/create_screen.dart';
@@ -26,6 +27,9 @@ Future<void> main() async {
   }
   final prefs = await SharedPreferences.getInstance();
   final auth = await _initAuth();
+  await PushService.init();
+  // A tapped "friend moved in" notification opens that village.
+  PushService.opened.stream.listen((id) => _router.go('/v/$id'));
   runApp(
     ProviderScope(
       overrides: [

@@ -56,6 +56,9 @@ export default function PolicyFr() {
             supprimé automatiquement au bout d’un jour.
           </li>
           <li>
+            <b>Jeton d’appareil pour les notifications</b> (si la personne qui a créé un village autorise les notifications dans l’application) : pour te prévenir quand un ami emménage dans ton village. Conservé avec l’ID d’installation, le compte connecté et la langue de l’application ; supprimé lorsqu’il ne fonctionne plus ou lorsque tu supprimes ton compte.
+          </li>
+          <li>
             <b>Historique des achats intégrés</b> (lors de l’achat d’un agrandissement du village dans l’application Snow Village) :
             identifiant d’installation (utilisé comme compte d’achat), numéro de transaction, produit, montant et devise du paiement,
             boutique (App Store / Google Play), heure d’achat et de remboursement, et village sur lequel le pass a été utilisé. Il
@@ -165,6 +168,9 @@ export default function PolicyFr() {
             <b>Apple Inc. / Google LLC</b> — Traitement des paiements des achats intégrés et, si vous le choisissez, connexion au
             compte (vérification de l’identité et transmission de l’adresse e-mail et de l’identifiant du compte), selon les
             conditions et la politique de confidentialité de chaque entreprise.
+          </li>
+          <li>
+            <b>Google LLC (Firebase Cloud Messaging) / Apple Inc. (service de notifications push d’Apple)</b> — Tâche : envoi des notifications de l’application. Données : jeton d’appareil, nom du village et pseudo de l’ami qui a emménagé. Selon les conditions et la politique de confidentialité de chaque société.
           </li>
           <li>
             <b>Cloudflare, Inc.</b> (États-Unis, réseau mondial) — Tâches confiées : diffusion et sécurité du site web (y compris en

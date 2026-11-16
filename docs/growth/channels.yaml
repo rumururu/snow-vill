@@ -11,7 +11,7 @@ channels:
     step: 3_draft
     verdict: GO
     verdict_reason: 내 트리를 꾸며줘는 커뮤니티 글이 아니라 단톡·스토리 링크로 4일 182만 명(경향 2021-12-23)
-    next_action: "src 서버 기록 → 친구 입주 후 '나도 만들기' 흐름·스토리 크기 카드 점검"
+    next_action: "2026-11-16 웹 배포: src 서버 기록, 샘플·입주 친구에게 '새 마을 만들기', 9:16 카드. 주 1회 BASELINE 쿼리로 친구 입주 마을 수 확인"
     blocked_by:
     posts: []
 

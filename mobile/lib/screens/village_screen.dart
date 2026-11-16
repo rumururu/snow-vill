@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/models.dart';
+import '../data/neighbors.dart';
 import '../data/photo.dart';
 import '../data/purchase_service.dart';
 import '../data/validation.dart';
@@ -58,6 +59,8 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   final _draft = _Draft();
   int? _ignite;
   bool _firstPromptShown = false;
+  String? _seenChecked; // village whose new-neighbor count was already told
+  int _seenHouses = -1;
 
   /// Village look being edited (owner): draft path style + moved decorations; null = not editing.
   ({PathStyle pathStyle, Map<String, Offset> decor})? _look;
@@ -388,6 +391,23 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
               0)
         : 0;
 
+    // Returning owner/neighbor: say how many friends moved in since this device last looked.
+    if (village != null &&
+        (owner || myHouseIdIn(identity, village) != null) &&
+        _seenHouses != village.houses.length) {
+      final first = _seenChecked != village.id;
+      _seenChecked = village.id;
+      _seenHouses = village.houses.length;
+      final seen = SeenStore(ref.read(prefsProvider));
+      final myId = myHouseIdIn(identity, village);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (!first) return seen.markSeen(village.id, DateTime.now());
+        final n = seen.takeNewNeighbors(village, myId, DateTime.now());
+        if (n > 0) showToast(context, l.newNeighbors(n));
+      });
+    }
+
     if (village != null &&
         geometry != null &&
         widget.isNew &&
@@ -529,7 +549,11 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   houses: [
                     for (final h in village.houses)
                       identity.blocked.contains(h.id)
-                          ? h.copyWith(nickname: '', message: '', hasPhoto: false)
+                          ? h.copyWith(
+                              nickname: '',
+                              message: '',
+                              hasPhoto: false,
+                            )
                           : h,
                   ],
                 ),
@@ -631,6 +655,17 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   ],
                 ),
               ),
+              if (myHouse != null && !owner) ...[
+                const SizedBox(height: 6),
+                TextButton(
+                  key: const ValueKey('own-village'),
+                  onPressed: () => context.push('/create'),
+                  child: Text(
+                    l.newVillageWithFriends,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
             ],
           ],
         ),
@@ -1183,7 +1218,11 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
                 Text.rich(
                   TextSpan(
                     children: [
-                      if (ref.watch(villageProvider(widget.villageId)).value?.isPrivate != true)
+                      if (ref
+                              .watch(villageProvider(widget.villageId))
+                              .value
+                              ?.isPrivate !=
+                          true)
                         TextSpan(text: '${l.visibilityNote} '),
                       WidgetSpan(
                         child: GestureDetector(
@@ -1411,9 +1450,8 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
             const SizedBox(height: 24),
             OutlinedButton(
               key: const ValueKey('unblock'),
-              onPressed: () => ref
-                  .read(identityProvider.notifier)
-                  .setBlocked(h.id, false),
+              onPressed: () =>
+                  ref.read(identityProvider.notifier).setBlocked(h.id, false),
               child: Text(l.unblock),
             ),
           ],

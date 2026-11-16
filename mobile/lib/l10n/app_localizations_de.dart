@@ -482,4 +482,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blockedHouse => 'Blockiertes Haus';
+
+  @override
+  String get newVillageWithFriends =>
+      'Mit anderen Freunden ein neues Dorf erstellen';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Nachbarn sind eingezogen!',
+      one: 'Ein neuer Nachbar ist eingezogen!',
+    );
+    return '$_temp0';
+  }
 }

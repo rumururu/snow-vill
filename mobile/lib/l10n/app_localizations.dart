@@ -965,6 +965,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'차단한 집'**
   String get blockedHouse;
+
+  /// Link for a friend who moved into someone else's village to make their own
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 친구들과 새 마을 만들기'**
+  String get newVillageWithFriends;
+
+  /// Toast when a returning owner/neighbor opens a village and friends moved in since the last visit
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{새 이웃 {count}명이 입주했어요!}}'**
+  String newNeighbors(int count);
 }
 
 class _AppLocalizationsDelegate

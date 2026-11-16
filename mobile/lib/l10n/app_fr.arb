@@ -141,5 +141,7 @@
   "noMembers": "Personne pour l'instant",
   "block": "Bloquer",
   "unblock": "Débloquer",
-  "blockedHouse": "Maison bloquée"
+  "blockedHouse": "Maison bloquée",
+  "newVillageWithFriends": "Créer un nouveau village avec d’autres amis",
+  "newNeighbors": "{count, plural, =1{Un nouveau voisin a emménagé !} other{{count} nouveaux voisins ont emménagé !}}"
 }

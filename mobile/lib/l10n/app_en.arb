@@ -141,5 +141,7 @@
   "noMembers": "No one yet",
   "block": "Block",
   "unblock": "Unblock",
-  "blockedHouse": "Blocked house"
+  "blockedHouse": "Blocked house",
+  "newVillageWithFriends": "Make a new village with other friends",
+  "newNeighbors": "{count, plural, =1{A new neighbor moved in!} other{{count} new neighbors moved in!}}"
 }

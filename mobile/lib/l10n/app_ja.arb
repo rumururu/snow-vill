@@ -141,5 +141,7 @@
   "noMembers": "まだいません",
   "block": "ブロック",
   "unblock": "ブロック解除",
-  "blockedHouse": "ブロックした家"
+  "blockedHouse": "ブロックした家",
+  "newVillageWithFriends": "ほかの友だちと新しい村をつくる",
+  "newNeighbors": "{count, plural, other{新しいご近所さんが{count}人引っ越してきました！}}"
 }

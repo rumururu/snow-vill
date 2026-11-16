@@ -141,5 +141,7 @@
   "noMembers": "Ninguém ainda",
   "block": "Bloquear",
   "unblock": "Desbloquear",
-  "blockedHouse": "Casa bloqueada"
+  "blockedHouse": "Casa bloqueada",
+  "newVillageWithFriends": "Criar uma nova vila com outros amigos",
+  "newNeighbors": "{count, plural, =1{Um novo vizinho se mudou!} other{{count} novos vizinhos se mudaram!}}"
 }

@@ -468,4 +468,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get blockedHouse => 'ブロックした家';
+
+  @override
+  String get newVillageWithFriends => 'ほかの友だちと新しい村をつくる';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新しいご近所さんが$count人引っ越してきました！',
+    );
+    return '$_temp0';
+  }
 }

@@ -465,4 +465,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blockedHouse => '已屏蔽的房子';
+
+  @override
+  String get newVillageWithFriends => '和其他朋友创建新村庄';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 位新邻居搬来了！',
+    );
+    return '$_temp0';
+  }
 }

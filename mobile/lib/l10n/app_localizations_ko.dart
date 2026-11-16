@@ -468,4 +468,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get blockedHouse => '차단한 집';
+
+  @override
+  String get newVillageWithFriends => '다른 친구들과 새 마을 만들기';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '새 이웃 $count명이 입주했어요!',
+    );
+    return '$_temp0';
+  }
 }

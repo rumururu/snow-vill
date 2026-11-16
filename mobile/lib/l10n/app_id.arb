@@ -141,5 +141,7 @@
   "noMembers": "Belum ada",
   "block": "Blokir",
   "unblock": "Buka blokir",
-  "blockedHouse": "Rumah diblokir"
+  "blockedHouse": "Rumah diblokir",
+  "newVillageWithFriends": "Buat desa baru dengan teman lain",
+  "newNeighbors": "{count, plural, other{{count} tetangga baru pindah ke sini!}}"
 }

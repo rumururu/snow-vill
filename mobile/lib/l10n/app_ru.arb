@@ -141,5 +141,7 @@
   "noMembers": "Пока никого",
   "block": "Заблокировать",
   "unblock": "Разблокировать",
-  "blockedHouse": "Заблокированный дом"
+  "blockedHouse": "Заблокированный дом",
+  "newVillageWithFriends": "Создать новую деревню с другими друзьями",
+  "newNeighbors": "{count, plural, one{Заселился {count} новый сосед!} few{Заселились {count} новых соседа!} many{Заселились {count} новых соседей!} other{Заселились {count} новых соседей!}}"
 }

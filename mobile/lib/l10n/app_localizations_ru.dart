@@ -474,4 +474,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blockedHouse => 'Заблокированный дом';
+
+  @override
+  String get newVillageWithFriends =>
+      'Создать новую деревню с другими друзьями';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Заселились $count новых соседей!',
+      many: 'Заселились $count новых соседей!',
+      few: 'Заселились $count новых соседа!',
+      one: 'Заселился $count новый сосед!',
+    );
+    return '$_temp0';
+  }
 }

@@ -262,5 +262,18 @@
   "blockedHouse": "차단한 집",
   "@block": {
     "description": "Hide another person's house content on this device"
+  },
+  "newVillageWithFriends": "다른 친구들과 새 마을 만들기",
+  "newNeighbors": "{count, plural, other{새 이웃 {count}명이 입주했어요!}}",
+  "@newNeighbors": {
+    "description": "Toast when a returning owner/neighbor opens a village and friends moved in since the last visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@newVillageWithFriends": {
+    "description": "Link for a friend who moved into someone else's village to make their own"
   }
 }

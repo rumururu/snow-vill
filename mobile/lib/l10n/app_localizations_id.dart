@@ -476,4 +476,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get blockedHouse => 'Rumah diblokir';
+
+  @override
+  String get newVillageWithFriends => 'Buat desa baru dengan teman lain';
+
+  @override
+  String newNeighbors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tetangga baru pindah ke sini!',
+    );
+    return '$_temp0';
+  }
 }

@@ -141,5 +141,7 @@
   "noMembers": "还没有人",
   "block": "屏蔽",
   "unblock": "取消屏蔽",
-  "blockedHouse": "已屏蔽的房子"
+  "blockedHouse": "已屏蔽的房子",
+  "newVillageWithFriends": "和其他朋友创建新村庄",
+  "newNeighbors": "{count, plural, other{有 {count} 位新邻居搬来了！}}"
 }

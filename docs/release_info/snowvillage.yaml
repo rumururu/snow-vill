@@ -89,8 +89,9 @@ localizations:
       - Paid feature: village ⋮ > 마을 넓히기 > pick a district > buy. Each purchase is a consumable that opens 3 more lots.
 
       3. EXTERNAL SERVICES: Supabase (database, private photo storage, authentication), Sign in with Apple, Google Sign-In,
-      RevenueCat (validates App Store purchases), Cloudflare (hosts the invite links and the privacy policy). No ads, no
-      analytics, no AI services.
+      RevenueCat (validates App Store purchases), Cloudflare (hosts the invite links and the privacy policy), Apple Push
+      Notification service and Firebase Cloud Messaging (since 1.0.1: tells a village owner when a friend moves in; the
+      permission is asked once, after the owner closes the invite sheet). No ads, no analytics, no AI services.
 
       4. REGIONS: the app works the same in every region (10 languages).
 

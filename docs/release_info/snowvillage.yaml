@@ -90,8 +90,12 @@ localizations:
 
       3. EXTERNAL SERVICES: Supabase (database, private photo storage, authentication), Sign in with Apple, Google Sign-In,
       RevenueCat (validates App Store purchases), Cloudflare (hosts the invite links and the privacy policy), Apple Push
-      Notification service and Firebase Cloud Messaging (since 1.0.1: tells a village owner when a friend moves in; the
-      permission is asked once, after the owner closes the invite sheet). No ads, no analytics, no AI services.
+      Notification service and Firebase Cloud Messaging (since 1.0.1: tells a village owner when a friend moves in, and
+      since 1.0.2 tells a resident when a neighbor leaves a gift; the permission is asked once, after the owner closes the
+      invite sheet or after a friend moves in). No ads, no analytics, no AI services.
+
+      GIFTS (1.0.2): a resident can open another house in the same village and leave one of four fixed stickers (snowman,
+      present, cocoa, star). No text, no images; one per neighbor per house. Gifts from a blocked house are hidden.
 
       4. REGIONS: the app works the same in every region (10 languages).
 

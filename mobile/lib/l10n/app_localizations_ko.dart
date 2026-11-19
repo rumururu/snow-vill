@@ -490,4 +490,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get messagePrompt3 => '올해 나를 웃게 한 한 가지는?';
+
+  @override
+  String get giftsTitle => '받은 선물';
+
+  @override
+  String get giveGift => '이 집 앞에 선물 두기';
+
+  @override
+  String get giftSnowman => '눈사람';
+
+  @override
+  String get giftGift => '선물상자';
+
+  @override
+  String get giftCocoa => '코코아';
+
+  @override
+  String get giftStar => '별';
+
+  @override
+  String giftSent(String name) {
+    return '$name님 집 앞에 두고 왔어요!';
+  }
+
+  @override
+  String get giftNeedHouse => '내 집을 먼저 지으면 이웃에게 선물을 둘 수 있어요.';
 }

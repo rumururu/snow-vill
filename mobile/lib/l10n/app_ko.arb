@@ -281,5 +281,21 @@
   "messagePrompt3": "올해 나를 웃게 한 한 가지는?",
   "@messagePrompt1": {
     "description": "Year-end question shown as the message hint (lot number picks one of three)"
+  },
+  "giftsTitle": "받은 선물",
+  "giveGift": "이 집 앞에 선물 두기",
+  "giftSnowman": "눈사람",
+  "giftGift": "선물상자",
+  "giftCocoa": "코코아",
+  "giftStar": "별",
+  "giftSent": "{name}님 집 앞에 두고 왔어요!",
+  "giftNeedHouse": "내 집을 먼저 지으면 이웃에게 선물을 둘 수 있어요.",
+  "@giftSent": {
+    "description": "After leaving a gift at a neighbor's door",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

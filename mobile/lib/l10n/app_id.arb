@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, other{{count} tetangga baru pindah ke sini!}}",
   "messagePrompt1": "Momen terbaikmu tahun ini?",
   "messagePrompt2": "Hal yang ingin dilakukan bersama tahun depan?",
-  "messagePrompt3": "Satu hal yang membuatmu tersenyum tahun ini?"
+  "messagePrompt3": "Satu hal yang membuatmu tersenyum tahun ini?",
+  "giftsTitle": "Hadiah",
+  "giveGift": "Tinggalkan hadiah di pintu ini",
+  "giftSnowman": "Boneka salju",
+  "giftGift": "Hadiah",
+  "giftCocoa": "Cokelat",
+  "giftStar": "Bintang",
+  "giftSent": "Sudah ditaruh di pintu {name}!",
+  "giftNeedHouse": "Bangun rumahmu dulu untuk meninggalkan hadiah bagi tetangga."
 }

@@ -333,6 +333,25 @@ class RemoteApi {
     return r['ok'] == true ? null : r['reason'] as String?;
   }
 
+  /// Leaves a gift at [toHouse]; [secret] is the giver's own claim secret (null for a signed-in resident).
+  /// Returns null on success or the server's reason (NOT_RESIDENT, OWN_HOUSE, NOT_FOUND).
+  Future<String?> sendGift(
+    String installId,
+    String toHouse,
+    String kind,
+    String? secret,
+  ) async {
+    final r =
+        await _rpc('snowvill_send_gift', {
+              'p_install_id': installId,
+              'p_to_house': toHouse,
+              'p_kind': kind,
+              'p_secret': secret,
+            })
+            as Map;
+    return r['ok'] == true ? null : (r['reason'] as String? ?? 'SERVER');
+  }
+
   Future<void> report(String installId, String houseId, String reason) => _rpc(
     'snowvill_report',
     {'p_install_id': installId, 'p_house_id': houseId, 'p_reason': reason},

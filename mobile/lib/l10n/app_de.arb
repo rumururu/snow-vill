@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, =1{Ein neuer Nachbar ist eingezogen!} other{{count} neue Nachbarn sind eingezogen!}}",
   "messagePrompt1": "Dein schönster Moment in diesem Jahr?",
   "messagePrompt2": "Was möchtest du nächstes Jahr gemeinsam machen?",
-  "messagePrompt3": "Was hat dich dieses Jahr zum Lächeln gebracht?"
+  "messagePrompt3": "Was hat dich dieses Jahr zum Lächeln gebracht?",
+  "giftsTitle": "Geschenke",
+  "giveGift": "Ein Geschenk vor diese Tür legen",
+  "giftSnowman": "Schneemann",
+  "giftGift": "Geschenk",
+  "giftCocoa": "Kakao",
+  "giftStar": "Stern",
+  "giftSent": "Vor die Tür von {name} gelegt!",
+  "giftNeedHouse": "Bau zuerst dein eigenes Haus, dann kannst du Nachbarn Geschenke dalassen."
 }

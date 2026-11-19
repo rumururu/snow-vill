@@ -504,4 +504,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get messagePrompt3 => '¿Algo que te hizo sonreír este año?';
+
+  @override
+  String get giftsTitle => 'Regalos';
+
+  @override
+  String get giveGift => 'Dejar un regalo en esta puerta';
+
+  @override
+  String get giftSnowman => 'Muñeco de nieve';
+
+  @override
+  String get giftGift => 'Regalo';
+
+  @override
+  String get giftCocoa => 'Chocolate';
+
+  @override
+  String get giftStar => 'Estrella';
+
+  @override
+  String giftSent(String name) {
+    return '¡Lo dejaste en la puerta de $name!';
+  }
+
+  @override
+  String get giftNeedHouse =>
+      'Construye tu casa primero para dejar regalos a tus vecinos.';
 }

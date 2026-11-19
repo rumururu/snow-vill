@@ -77,7 +77,12 @@ class PushService {
       }
       final ios = defaultTargetPlatform == TargetPlatform.iOS;
       String? token;
-      for (var i = 0; i < 5 && token == null; i++) {
+      for (var i = 0; i < 12 && token == null; i++) {
+        // iOS: if notifications were allowed later (e.g. in Settings), APNs registration may not have
+        // been requested in this process; requesting permission again shows no prompt and re-registers.
+        if (ios && i == 4) {
+          await m.requestPermission(alert: true, sound: true, badge: false);
+        }
         // FCM registration token: what the server's FCM v1 `message.token` expects.
         // ignore: deprecated_member_use
         token = ios ? await m.getAPNSToken() : await m.getToken();

@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, other{有 {count} 位新邻居搬来了！}}",
   "messagePrompt1": "今年最感激的时刻是？",
   "messagePrompt2": "明年想一起做的事是？",
-  "messagePrompt3": "今年让你开心的一件事是？"
+  "messagePrompt3": "今年让你开心的一件事是？",
+  "giftsTitle": "收到的礼物",
+  "giveGift": "在这家门口放礼物",
+  "giftSnowman": "雪人",
+  "giftGift": "礼物",
+  "giftCocoa": "可可",
+  "giftStar": "星星",
+  "giftSent": "已放在 {name} 的门口！",
+  "giftNeedHouse": "先建好自己的房子，就能给邻居送礼物。"
 }

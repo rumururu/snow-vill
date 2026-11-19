@@ -113,6 +113,7 @@ class House {
     required this.message,
     required this.hasPhoto,
     required this.createdAt,
+    this.gifts = const [],
   });
 
   final String id;
@@ -126,6 +127,9 @@ class House {
   final bool hasPhoto;
   final DateTime createdAt;
 
+  /// Small gifts neighbors left at this door (fixed stickers, no text).
+  final List<Gift> gifts;
+
   factory House.fromJson(Map<String, dynamic> j) {
     final d = (j['direction'] as num?)?.toInt() ?? 0;
     return House(
@@ -137,6 +141,18 @@ class House {
       message: (j['message'] as String?) ?? '',
       hasPhoto: j['has_photo'] == true,
       createdAt: DateTime.parse(j['created_at'] as String),
+      gifts: [
+        for (final g in (j['gifts'] as List?) ?? const [])
+          if (g is Map &&
+              giftKinds.contains(g['kind']) &&
+              g['from'] is String &&
+              g['from_house'] is String)
+            Gift(
+              kind: g['kind'] as String,
+              from: g['from'] as String,
+              fromHouse: g['from_house'] as String,
+            ),
+      ],
     );
   }
 
@@ -149,7 +165,19 @@ class House {
     message: message ?? this.message,
     hasPhoto: hasPhoto ?? this.hasPhoto,
     createdAt: createdAt,
+    gifts: gifts,
   );
+}
+
+/// Gift stickers, same as `GIFT_KINDS` / `GIFT_EMOJI` in village.ts.
+const giftKinds = ['snowman', 'gift', 'cocoa', 'star'];
+const giftEmoji = {'snowman': '⛄', 'gift': '🎁', 'cocoa': '☕', 'star': '⭐'};
+
+class Gift {
+  const Gift({required this.kind, required this.from, required this.fromHouse});
+  final String kind;
+  final String from;
+  final String fromHouse;
 }
 
 /// Path styles the village owner can pick, one for the whole village. Mirrors `PATH_STYLES` in village.ts.

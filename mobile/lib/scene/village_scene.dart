@@ -677,7 +677,13 @@ class _VillageMapViewState extends State<VillageMapView> {
           height: 40,
           child: IgnorePointer(
             child: Center(
-              child: _NameChip(text: h.nickname, mine: mine),
+              // A small 🎁 next to the name when neighbors left gifts.
+              child: _NameChip(
+                text: h.gifts.isEmpty
+                    ? h.nickname
+                    : '${h.nickname} 🎁${h.gifts.length > 1 ? h.gifts.length : ''}',
+                mine: mine,
+              ),
             ),
           ),
         ),

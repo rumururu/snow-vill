@@ -27,7 +27,7 @@ const BODY: Record<string, (n: string) => string> = {
 
 // "{friend} left a {gift} at your door" — gift names per language.
 const GIFT: Record<string, Record<string, string>> = {
-  ko: { snowman: "눈사람", gift: "선물상자", cocoa: "따뜻한 코코아", star: "반짝이 별" },
+  ko: { snowman: "눈사람을", gift: "선물상자를", cocoa: "따뜻한 코코아를", star: "반짝이 별을" },
   en: { snowman: "a snowman", gift: "a present", cocoa: "a hot cocoa", star: "a twinkling star" },
   ja: { snowman: "雪だるま", gift: "プレゼント", cocoa: "あったかココア", star: "きらきら星" },
   zh: { snowman: "雪人", gift: "礼物", cocoa: "热可可", star: "闪亮的星星" },
@@ -39,7 +39,7 @@ const GIFT: Record<string, Record<string, string>> = {
   id: { snowman: "boneka salju", gift: "hadiah", cocoa: "cokelat panas", star: "bintang berkilau" },
 };
 const GIFT_BODY: Record<string, (n: string, g: string) => string> = {
-  ko: (n, g) => `${n}님이 내 집 앞에 ${g}을(를) 두고 갔어요 🎁`,
+  ko: (n, g) => `${n}님이 내 집 앞에 ${g} 두고 갔어요 🎁`, // object particle is part of the gift name
   en: (n, g) => `${n} left ${g} at your door 🎁`,
   ja: (n, g) => `${n}さんがあなたの家の前に${g}を置いていきました 🎁`,
   zh: (n, g) => `${n} 在你家门口放了${g} 🎁`,

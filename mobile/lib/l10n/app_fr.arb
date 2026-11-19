@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, =1{Un nouveau voisin a emménagé !} other{{count} nouveaux voisins ont emménagé !}}",
   "messagePrompt1": "Ton plus beau moment de l’année ?",
   "messagePrompt2": "Une chose à faire ensemble l’an prochain ?",
-  "messagePrompt3": "Une chose qui t’a fait sourire cette année ?"
+  "messagePrompt3": "Une chose qui t’a fait sourire cette année ?",
+  "giftsTitle": "Cadeaux",
+  "giveGift": "Déposer un cadeau devant cette porte",
+  "giftSnowman": "Bonhomme de neige",
+  "giftGift": "Cadeau",
+  "giftCocoa": "Chocolat",
+  "giftStar": "Étoile",
+  "giftSent": "Déposé devant la porte de {name} !",
+  "giftNeedHouse": "Construis d’abord ta maison pour laisser des cadeaux à tes voisins."
 }

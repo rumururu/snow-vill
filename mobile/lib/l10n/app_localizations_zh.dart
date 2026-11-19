@@ -487,4 +487,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messagePrompt3 => '今年让你开心的一件事是？';
+
+  @override
+  String get giftsTitle => '收到的礼物';
+
+  @override
+  String get giveGift => '在这家门口放礼物';
+
+  @override
+  String get giftSnowman => '雪人';
+
+  @override
+  String get giftGift => '礼物';
+
+  @override
+  String get giftCocoa => '可可';
+
+  @override
+  String get giftStar => '星星';
+
+  @override
+  String giftSent(String name) {
+    return '已放在 $name 的门口！';
+  }
+
+  @override
+  String get giftNeedHouse => '先建好自己的房子，就能给邻居送礼物。';
 }

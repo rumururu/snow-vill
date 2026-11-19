@@ -500,4 +500,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messagePrompt3 => 'Что порадовало тебя в этом году?';
+
+  @override
+  String get giftsTitle => 'Подарки';
+
+  @override
+  String get giveGift => 'Оставить подарок у этой двери';
+
+  @override
+  String get giftSnowman => 'Снеговик';
+
+  @override
+  String get giftGift => 'Подарок';
+
+  @override
+  String get giftCocoa => 'Какао';
+
+  @override
+  String get giftStar => 'Звезда';
+
+  @override
+  String giftSent(String name) {
+    return 'Оставлено у двери $name!';
+  }
+
+  @override
+  String get giftNeedHouse =>
+      'Сначала постройте свой дом, чтобы оставлять подарки соседям.';
 }

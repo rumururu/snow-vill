@@ -369,6 +369,27 @@ class VillageNotifier extends AsyncNotifier<Village?> {
     }
   }
 
+  /// Leaves (or changes) this person's gift at a neighbor's door. Returns ok or an l10n error key.
+  Future<ActionOutcome> sendGift(String toHouseId, String kind) async {
+    try {
+      final reason = await _api.sendGift(
+        _identity.installId,
+        toHouseId,
+        kind,
+        _identity.houses[villageId]?.secret,
+      );
+      if (reason != null) {
+        return ActionOutcome.fail(
+          reason == 'NOT_RESIDENT' ? 'giftNeedHouse' : 'errServer',
+        );
+      }
+      await refresh(silent: true);
+      return const ActionOutcome.ok();
+    } catch (e) {
+      return ActionOutcome.fail(errorKey(e));
+    }
+  }
+
   Future<ActionOutcome> report(String houseId) async {
     try {
       await _api.report(_identity.installId, houseId, 'inappropriate');

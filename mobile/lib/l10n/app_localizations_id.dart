@@ -498,4 +498,31 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get messagePrompt3 => 'Satu hal yang membuatmu tersenyum tahun ini?';
+
+  @override
+  String get giftsTitle => 'Hadiah';
+
+  @override
+  String get giveGift => 'Tinggalkan hadiah di pintu ini';
+
+  @override
+  String get giftSnowman => 'Boneka salju';
+
+  @override
+  String get giftGift => 'Hadiah';
+
+  @override
+  String get giftCocoa => 'Cokelat';
+
+  @override
+  String get giftStar => 'Bintang';
+
+  @override
+  String giftSent(String name) {
+    return 'Sudah ditaruh di pintu $name!';
+  }
+
+  @override
+  String get giftNeedHouse =>
+      'Bangun rumahmu dulu untuk meninggalkan hadiah bagi tetangga.';
 }

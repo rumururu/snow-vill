@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, =1{A new neighbor moved in!} other{{count} new neighbors moved in!}}",
   "messagePrompt1": "Your favorite moment of the year?",
   "messagePrompt2": "Something you'd love to do together next year?",
-  "messagePrompt3": "One thing that made you smile this year?"
+  "messagePrompt3": "One thing that made you smile this year?",
+  "giftsTitle": "Gifts",
+  "giveGift": "Leave a gift at this door",
+  "giftSnowman": "Snowman",
+  "giftGift": "Present",
+  "giftCocoa": "Cocoa",
+  "giftStar": "Star",
+  "giftSent": "Left at {name}'s door!",
+  "giftNeedHouse": "Build your own house first to leave gifts for neighbors."
 }

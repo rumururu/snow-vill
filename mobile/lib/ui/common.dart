@@ -78,6 +78,7 @@ String trKey(AppLocalizations l, String key) => switch (key) {
   'errPurchaseFailed' => l.errPurchaseFailed,
   'errPurchasePending' => l.errPurchasePending,
   'errSignIn' => l.errSignIn,
+  'giftNeedHouse' => l.giftNeedHouse,
   _ => l.errServer,
 };
 

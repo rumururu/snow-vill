@@ -146,5 +146,13 @@
   "newNeighbors": "{count, plural, other{新しいご近所さんが{count}人引っ越してきました！}}",
   "messagePrompt1": "今年いちばん感謝した瞬間は？",
   "messagePrompt2": "来年いっしょにやりたいことは？",
-  "messagePrompt3": "今年あなたを笑顔にしたことは？"
+  "messagePrompt3": "今年あなたを笑顔にしたことは？",
+  "giftsTitle": "もらったプレゼント",
+  "giveGift": "この家の前にプレゼントを置く",
+  "giftSnowman": "雪だるま",
+  "giftGift": "プレゼント",
+  "giftCocoa": "ココア",
+  "giftStar": "星",
+  "giftSent": "{name}さんの家の前に置いてきました！",
+  "giftNeedHouse": "自分の家を建てると、ご近所さんにプレゼントを置けます。"
 }

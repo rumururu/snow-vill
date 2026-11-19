@@ -145,6 +145,14 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
           ? l.photoFailedAfterClaim
           : l.litUp(r.house.nickname),
     );
+    // A friend who just moved in: ask once so neighbors' gifts can reach them.
+    final latest = ref.read(villageProvider(widget.villageId)).value;
+    if (latest != null && !isOwnerOf(ref.read(identityProvider), latest)) {
+      Timer(
+        const Duration(milliseconds: 1600),
+        () => mounted ? _registerPush(latest, ask: true) : null,
+      );
+    }
   }
 
   Future<void> _openFrame(Village v, House house) async {
@@ -158,6 +166,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
         house: house,
         isMine: myHouseIdIn(identity, v) == house.id,
         isOwner: isOwnerOf(identity, v),
+        myHouseId: myHouseIdIn(identity, v),
         styleLabel: _styleLabel,
       ),
     );
@@ -169,11 +178,15 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
     }
   }
 
-  /// Owner only: register for "a friend moved in" notifications. The system prompt is shown once,
+  /// Owner or resident: register for notifications (move-ins for owners, gifts for residents). The system prompt is shown once,
   /// right after the owner closes the invite sheet; otherwise only an already-allowed token is refreshed.
   Future<void> _registerPush(Village v, {required bool ask}) async {
     final api = ref.read(remoteApiProvider);
-    if (api == null || !isOwnerOf(ref.read(identityProvider), v)) return;
+    final id = ref.read(identityProvider);
+    // Owners hear about move-ins, residents about gifts left at their door.
+    if (api == null || !(isOwnerOf(id, v) || myHouseIdIn(id, v) != null)) {
+      return;
+    }
     await ref
         .read(pushServiceProvider)
         .register(
@@ -408,7 +421,9 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
               0)
         : 0;
 
-    if (village != null && owner && !_pushChecked) {
+    if (village != null &&
+        (owner || myHouseIdIn(identity, village) != null) &&
+        !_pushChecked) {
       _pushChecked = true;
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => mounted ? _registerPush(village, ask: false) : null,
@@ -1233,7 +1248,11 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
                   onChanged: (v) => setState(() => d.message = v),
                   decoration: InputDecoration(
                     labelText: '${l.message} ${l.optional}',
-                    hintText: [l.messagePrompt1, l.messagePrompt2, l.messagePrompt3][widget.slot % 3],
+                    hintText: [
+                      l.messagePrompt1,
+                      l.messagePrompt2,
+                      l.messagePrompt3,
+                    ][widget.slot % 3],
                     errorText: _msgError,
                     counterText: '${charLength(_msg.text)}/$messageMax',
                   ),
@@ -1383,12 +1402,16 @@ class _FrameSheet extends ConsumerStatefulWidget {
     required this.house,
     required this.isMine,
     required this.isOwner,
+    required this.myHouseId,
     required this.styleLabel,
   });
   final String villageId;
   final House house;
   final bool isMine;
   final bool isOwner;
+
+  /// The viewer's own house in this village (null: not moved in, so no gifts to give).
+  final String? myHouseId;
   final String Function(AppLocalizations, HouseStyle) styleLabel;
 
   @override
@@ -1402,6 +1425,8 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
   bool _busy = false;
   String? _notice;
   String? _error;
+  String? _giftNote;
+  bool _gifting = false;
 
   VillageNotifier get _n =>
       ref.read(villageProvider(widget.villageId).notifier);
@@ -1446,6 +1471,130 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  String _giftName(AppLocalizations l, String kind) => switch (kind) {
+    'snowman' => l.giftSnowman,
+    'cocoa' => l.giftCocoa,
+    'star' => l.giftStar,
+    _ => l.giftGift,
+  };
+
+  /// Received gifts (blocked givers hidden) and, for a neighbor who has moved in, four stickers to give.
+  List<Widget> _gifts(AppLocalizations l) {
+    final blockedIds = ref.watch(identityProvider).blocked;
+    final house =
+        ref
+            .watch(villageProvider(widget.villageId))
+            .value
+            ?.houses
+            .where((x) => x.id == widget.house.id)
+            .firstOrNull ??
+        widget.house;
+    final gifts = house.gifts
+        .where((g) => !blockedIds.contains(g.fromHouse))
+        .toList();
+    final mine = gifts
+        .where((g) => g.fromHouse == widget.myHouseId)
+        .firstOrNull
+        ?.kind;
+    final canGive = widget.myHouseId != null && !widget.isMine;
+    final small = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: SvColors.night.withValues(alpha: 0.6),
+    );
+    return [
+      if (gifts.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(l.giftsTitle, textAlign: TextAlign.center, style: small),
+        const SizedBox(height: 6),
+        Wrap(
+          key: const ValueKey('house-gifts'),
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final g in gifts)
+              Semantics(
+                label: '${g.from} · ${_giftName(l, g.kind)}',
+                excludeSemantics: true,
+                child: Chip(
+                  label: Text('${giftEmoji[g.kind]} ${g.from}'),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+          ],
+        ),
+      ],
+      if (canGive) ...[
+        const SizedBox(height: 14),
+        Text(l.giveGift, textAlign: TextAlign.center, style: small),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (final k in giftKinds)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: OutlinedButton(
+                    key: ValueKey('gift-$k'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 58),
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      side: BorderSide(
+                        color: mine == k
+                            ? SvColors.night
+                            : SvColors.night.withValues(alpha: 0.15),
+                        width: mine == k ? 2 : 1,
+                      ),
+                    ),
+                    onPressed: _gifting
+                        ? null
+                        : () async {
+                            setState(() => _gifting = true);
+                            final r = await _n.sendGift(widget.house.id, k);
+                            if (!mounted) return;
+                            setState(() {
+                              _gifting = false;
+                              _giftNote = r.ok
+                                  ? l.giftSent(widget.house.nickname)
+                                  : trKey(l, r.error!);
+                            });
+                          },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          giftEmoji[k]!,
+                          style: const TextStyle(fontSize: 22),
+                        ),
+                        Text(
+                          _giftName(l, k),
+                          style: const TextStyle(fontSize: 11),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (_giftNote != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _giftNote!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: SvColors.night,
+            ),
+          ),
+        ],
+      ],
+    ];
   }
 
   @override
@@ -1571,6 +1720,7 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
               color: SvColors.night.withValues(alpha: 0.6),
             ),
           ),
+          ..._gifts(l),
           const Divider(height: 32),
           if (widget.isMine)
             OutlinedButton(

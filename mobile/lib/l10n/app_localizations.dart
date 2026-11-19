@@ -995,6 +995,54 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'올해 나를 웃게 한 한 가지는?'**
   String get messagePrompt3;
+
+  /// No description provided for @giftsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'받은 선물'**
+  String get giftsTitle;
+
+  /// No description provided for @giveGift.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 집 앞에 선물 두기'**
+  String get giveGift;
+
+  /// No description provided for @giftSnowman.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈사람'**
+  String get giftSnowman;
+
+  /// No description provided for @giftGift.
+  ///
+  /// In ko, this message translates to:
+  /// **'선물상자'**
+  String get giftGift;
+
+  /// No description provided for @giftCocoa.
+  ///
+  /// In ko, this message translates to:
+  /// **'코코아'**
+  String get giftCocoa;
+
+  /// No description provided for @giftStar.
+  ///
+  /// In ko, this message translates to:
+  /// **'별'**
+  String get giftStar;
+
+  /// After leaving a gift at a neighbor's door
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님 집 앞에 두고 왔어요!'**
+  String giftSent(String name);
+
+  /// No description provided for @giftNeedHouse.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 집을 먼저 지으면 이웃에게 선물을 둘 수 있어요.'**
+  String get giftNeedHouse;
 }
 
 class _AppLocalizationsDelegate

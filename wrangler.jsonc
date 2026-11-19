@@ -1,14 +1,19 @@
-// Cloudflare Workers — static assets only (no Worker script): `next build` writes the static export to ./out.
+// Cloudflare Workers — static export in ./out (`next build`) plus worker/index.ts, which runs first only for /v/*
+// to give link-preview crawlers each village's own title and picture (secret SUPABASE_ANON_KEY: `npx wrangler secret put`).
 // Deploy: `npm run deploy` (requires `npx wrangler login` once). Local check: `npm run preview:cf`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "snow-village",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.ts",
+  "vars": { "SUPABASE_URL": "https://hbpazldzkmkcawfppiiq.supabase.co" },
   // Production domain (Cloudflare zone mkideabox.com). workers.dev stays on as a fallback.
   "routes": [{ "pattern": "snow.mkideabox.com", "custom_domain": true }],
   "workers_dev": true,
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/v/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

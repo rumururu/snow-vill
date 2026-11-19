@@ -319,7 +319,7 @@ export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlo
             aria-invalid={Boolean(errors.message) || messageLen > MESSAGE_MAX}
             aria-describedby="message-count"
             className="w-full resize-none rounded-xl border border-night/20 bg-white px-3 py-2 text-base text-night outline-none focus:border-night focus:ring-2 focus:ring-night/30 aria-[invalid=true]:border-[#B5523B]"
-            placeholder={t("claim.messagePlaceholder")}
+            placeholder={t((["claim.prompt1", "claim.prompt2", "claim.prompt3"] as const)[(slot ?? 0) % 3])}
           />
           <p
             id="message-count"

@@ -489,4 +489,13 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => 'Momen terbaikmu tahun ini?';
+
+  @override
+  String get messagePrompt2 => 'Hal yang ingin dilakukan bersama tahun depan?';
+
+  @override
+  String get messagePrompt3 => 'Satu hal yang membuatmu tersenyum tahun ini?';
 }

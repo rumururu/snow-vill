@@ -275,5 +275,11 @@
   },
   "@newVillageWithFriends": {
     "description": "Link for a friend who moved into someone else's village to make their own"
+  },
+  "messagePrompt1": "올해 가장 고마웠던 순간은?",
+  "messagePrompt2": "내년에 같이 하고 싶은 일은?",
+  "messagePrompt3": "올해 나를 웃게 한 한 가지는?",
+  "@messagePrompt1": {
+    "description": "Year-end question shown as the message hint (lot number picks one of three)"
   }
 }

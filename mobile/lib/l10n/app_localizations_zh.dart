@@ -478,4 +478,13 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => '今年最感激的时刻是？';
+
+  @override
+  String get messagePrompt2 => '明年想一起做的事是？';
+
+  @override
+  String get messagePrompt3 => '今年让你开心的一件事是？';
 }

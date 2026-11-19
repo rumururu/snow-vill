@@ -143,5 +143,8 @@
   "unblock": "ブロック解除",
   "blockedHouse": "ブロックした家",
   "newVillageWithFriends": "ほかの友だちと新しい村をつくる",
-  "newNeighbors": "{count, plural, other{新しいご近所さんが{count}人引っ越してきました！}}"
+  "newNeighbors": "{count, plural, other{新しいご近所さんが{count}人引っ越してきました！}}",
+  "messagePrompt1": "今年いちばん感謝した瞬間は？",
+  "messagePrompt2": "来年いっしょにやりたいことは？",
+  "messagePrompt3": "今年あなたを笑顔にしたことは？"
 }

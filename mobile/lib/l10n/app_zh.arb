@@ -143,5 +143,8 @@
   "unblock": "取消屏蔽",
   "blockedHouse": "已屏蔽的房子",
   "newVillageWithFriends": "和其他朋友创建新村庄",
-  "newNeighbors": "{count, plural, other{有 {count} 位新邻居搬来了！}}"
+  "newNeighbors": "{count, plural, other{有 {count} 位新邻居搬来了！}}",
+  "messagePrompt1": "今年最感激的时刻是？",
+  "messagePrompt2": "明年想一起做的事是？",
+  "messagePrompt3": "今年让你开心的一件事是？"
 }

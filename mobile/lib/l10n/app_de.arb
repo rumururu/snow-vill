@@ -143,5 +143,8 @@
   "unblock": "Blockierung aufheben",
   "blockedHouse": "Blockiertes Haus",
   "newVillageWithFriends": "Mit anderen Freunden ein neues Dorf erstellen",
-  "newNeighbors": "{count, plural, =1{Ein neuer Nachbar ist eingezogen!} other{{count} neue Nachbarn sind eingezogen!}}"
+  "newNeighbors": "{count, plural, =1{Ein neuer Nachbar ist eingezogen!} other{{count} neue Nachbarn sind eingezogen!}}",
+  "messagePrompt1": "Dein schönster Moment in diesem Jahr?",
+  "messagePrompt2": "Was möchtest du nächstes Jahr gemeinsam machen?",
+  "messagePrompt3": "Was hat dich dieses Jahr zum Lächeln gebracht?"
 }

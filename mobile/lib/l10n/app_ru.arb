@@ -143,5 +143,8 @@
   "unblock": "Разблокировать",
   "blockedHouse": "Заблокированный дом",
   "newVillageWithFriends": "Создать новую деревню с другими друзьями",
-  "newNeighbors": "{count, plural, one{Заселился {count} новый сосед!} few{Заселились {count} новых соседа!} many{Заселились {count} новых соседей!} other{Заселились {count} новых соседей!}}"
+  "newNeighbors": "{count, plural, one{Заселился {count} новый сосед!} few{Заселились {count} новых соседа!} many{Заселились {count} новых соседей!} other{Заселились {count} новых соседей!}}",
+  "messagePrompt1": "Самый тёплый момент этого года?",
+  "messagePrompt2": "Что хочется сделать вместе в следующем году?",
+  "messagePrompt3": "Что порадовало тебя в этом году?"
 }

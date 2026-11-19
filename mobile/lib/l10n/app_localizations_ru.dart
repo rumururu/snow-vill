@@ -491,4 +491,13 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => 'Самый тёплый момент этого года?';
+
+  @override
+  String get messagePrompt2 => 'Что хочется сделать вместе в следующем году?';
+
+  @override
+  String get messagePrompt3 => 'Что порадовало тебя в этом году?';
 }

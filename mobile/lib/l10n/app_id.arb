@@ -143,5 +143,8 @@
   "unblock": "Buka blokir",
   "blockedHouse": "Rumah diblokir",
   "newVillageWithFriends": "Buat desa baru dengan teman lain",
-  "newNeighbors": "{count, plural, other{{count} tetangga baru pindah ke sini!}}"
+  "newNeighbors": "{count, plural, other{{count} tetangga baru pindah ke sini!}}",
+  "messagePrompt1": "Momen terbaikmu tahun ini?",
+  "messagePrompt2": "Hal yang ingin dilakukan bersama tahun depan?",
+  "messagePrompt3": "Satu hal yang membuatmu tersenyum tahun ini?"
 }

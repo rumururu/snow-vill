@@ -143,5 +143,8 @@
   "unblock": "Unblock",
   "blockedHouse": "Blocked house",
   "newVillageWithFriends": "Make a new village with other friends",
-  "newNeighbors": "{count, plural, =1{A new neighbor moved in!} other{{count} new neighbors moved in!}}"
+  "newNeighbors": "{count, plural, =1{A new neighbor moved in!} other{{count} new neighbors moved in!}}",
+  "messagePrompt1": "Your favorite moment of the year?",
+  "messagePrompt2": "Something you'd love to do together next year?",
+  "messagePrompt3": "One thing that made you smile this year?"
 }

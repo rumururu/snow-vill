@@ -491,4 +491,14 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => 'Your favorite moment of the year?';
+
+  @override
+  String get messagePrompt2 =>
+      'Something you\'d love to do together next year?';
+
+  @override
+  String get messagePrompt3 => 'One thing that made you smile this year?';
 }

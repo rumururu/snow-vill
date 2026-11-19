@@ -497,4 +497,14 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => 'Dein schönster Moment in diesem Jahr?';
+
+  @override
+  String get messagePrompt2 =>
+      'Was möchtest du nächstes Jahr gemeinsam machen?';
+
+  @override
+  String get messagePrompt3 => 'Was hat dich dieses Jahr zum Lächeln gebracht?';
 }

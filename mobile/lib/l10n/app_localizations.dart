@@ -977,6 +977,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{count, plural, other{새 이웃 {count}명이 입주했어요!}}'**
   String newNeighbors(int count);
+
+  /// Year-end question shown as the message hint (lot number picks one of three)
+  ///
+  /// In ko, this message translates to:
+  /// **'올해 가장 고마웠던 순간은?'**
+  String get messagePrompt1;
+
+  /// No description provided for @messagePrompt2.
+  ///
+  /// In ko, this message translates to:
+  /// **'내년에 같이 하고 싶은 일은?'**
+  String get messagePrompt2;
+
+  /// No description provided for @messagePrompt3.
+  ///
+  /// In ko, this message translates to:
+  /// **'올해 나를 웃게 한 한 가지는?'**
+  String get messagePrompt3;
 }
 
 class _AppLocalizationsDelegate

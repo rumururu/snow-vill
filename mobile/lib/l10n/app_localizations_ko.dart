@@ -481,4 +481,13 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagePrompt1 => '올해 가장 고마웠던 순간은?';
+
+  @override
+  String get messagePrompt2 => '내년에 같이 하고 싶은 일은?';
+
+  @override
+  String get messagePrompt3 => '올해 나를 웃게 한 한 가지는?';
 }

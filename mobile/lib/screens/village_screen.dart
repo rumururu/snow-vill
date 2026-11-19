@@ -1233,7 +1233,7 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
                   onChanged: (v) => setState(() => d.message = v),
                   decoration: InputDecoration(
                     labelText: '${l.message} ${l.optional}',
-                    hintText: l.messageHint,
+                    hintText: [l.messagePrompt1, l.messagePrompt2, l.messagePrompt3][widget.slot % 3],
                     errorText: _msgError,
                     counterText: '${charLength(_msg.text)}/$messageMax',
                   ),

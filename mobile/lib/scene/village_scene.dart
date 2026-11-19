@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/models.dart';
 import 'geometry.dart';
+import 'weather.dart';
 
 /// Village map (port of the web's VillageMap/VillageMapArt, layout v5): a snowy fir forest; the cathedral
 /// plaza on a rise in the middle; the opened village as ONE rounded snow ground with paths to each opened
@@ -222,6 +223,8 @@ class _VillageMapViewState extends State<VillageMapView> {
                   ),
                 ),
               ),
+              // Today's snow, screen-fixed so it keeps falling the same way while the map is panned or zoomed.
+              const Positioned.fill(child: Snowfall()),
               // Dusk vignette over the scene (screen-fixed): keeps the eye on the village, as in the concept art.
               const Positioned.fill(
                 child: IgnorePointer(

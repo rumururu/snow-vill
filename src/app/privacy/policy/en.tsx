@@ -57,6 +57,9 @@ export default function PolicyEn() {
             <b>Notification device token</b> (if a village creator allows notifications in the app): used to tell you when a friend moves into your village. Kept with the install ID, the signed-in account and the app language; deleted when it stops working or when you delete your account.
           </li>
           <li>
+            <b>Neighbor gift records</b> (optional): the kind of sticker left at a neighbor&apos;s door, the giving and receiving houses, and the time. Shown inside the village; deleted with the house or village.
+          </li>
+          <li>
             <b>In-app purchase records</b> (when you buy a village expansion in the Snow Village app): install ID (used as the
             purchasing account), transaction number, product, amount and currency paid, store (App Store / Google Play), purchase and
             refund times, and the village the purchase was applied to. Used to verify purchases, apply them to the village and handle

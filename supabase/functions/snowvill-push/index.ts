@@ -1,4 +1,5 @@
-// "A friend moved in" push to the village owner (migrations/20261117100000_snowvill_push.sql).
+// "A friend moved in" push to the village owner (migrations/20261117100000_snowvill_push.sql) and
+// "a neighbor left a gift" push to the receiving house (migrations/20261119100000_snowvill_gifts.sql).
 // Called only by the snowvill_houses_push trigger through pg_net: Authorization must equal SNOWVILL_PUSH_HOOK
 // (same value as Vault secret snowvill_push_hook). verify_jwt off.
 //   Android: FCM HTTP v1 with the snowvill-push service account (SNOWVILL_FCM_SA, send-only role)
@@ -22,6 +23,32 @@ const BODY: Record<string, (n: string) => string> = {
   pt: (n) => `${n} se mudou para a sua vila! 🏠`,
   ru: (n) => `${n} заселился в вашу деревню! 🏠`,
   id: (n) => `${n} baru pindah ke desamu! 🏠`,
+};
+
+// "{friend} left a {gift} at your door" — gift names per language.
+const GIFT: Record<string, Record<string, string>> = {
+  ko: { snowman: "눈사람", gift: "선물상자", cocoa: "따뜻한 코코아", star: "반짝이 별" },
+  en: { snowman: "a snowman", gift: "a present", cocoa: "a hot cocoa", star: "a twinkling star" },
+  ja: { snowman: "雪だるま", gift: "プレゼント", cocoa: "あったかココア", star: "きらきら星" },
+  zh: { snowman: "雪人", gift: "礼物", cocoa: "热可可", star: "闪亮的星星" },
+  es: { snowman: "un muñeco de nieve", gift: "un regalo", cocoa: "un chocolate caliente", star: "una estrella brillante" },
+  fr: { snowman: "un bonhomme de neige", gift: "un cadeau", cocoa: "un chocolat chaud", star: "une étoile scintillante" },
+  de: { snowman: "einen Schneemann", gift: "ein Geschenk", cocoa: "einen heißen Kakao", star: "einen funkelnden Stern" },
+  pt: { snowman: "um boneco de neve", gift: "um presente", cocoa: "um chocolate quente", star: "uma estrela brilhante" },
+  ru: { snowman: "снеговика", gift: "подарок", cocoa: "горячее какао", star: "сияющую звезду" },
+  id: { snowman: "boneka salju", gift: "hadiah", cocoa: "cokelat panas", star: "bintang berkilau" },
+};
+const GIFT_BODY: Record<string, (n: string, g: string) => string> = {
+  ko: (n, g) => `${n}님이 내 집 앞에 ${g}을(를) 두고 갔어요 🎁`,
+  en: (n, g) => `${n} left ${g} at your door 🎁`,
+  ja: (n, g) => `${n}さんがあなたの家の前に${g}を置いていきました 🎁`,
+  zh: (n, g) => `${n} 在你家门口放了${g} 🎁`,
+  es: (n, g) => `${n} dejó ${g} en tu puerta 🎁`,
+  fr: (n, g) => `${n} a déposé ${g} devant ta porte 🎁`,
+  de: (n, g) => `${n} hat ${g} vor deine Tür gestellt 🎁`,
+  pt: (n, g) => `${n} deixou ${g} na sua porta 🎁`,
+  ru: (n, g) => `${n} оставил(а) ${g} у вашей двери 🎁`,
+  id: (n, g) => `${n} meninggalkan ${g} di depan rumahmu 🎁`,
 };
 
 const b64url = (b: Uint8Array | string) =>
@@ -112,17 +139,29 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method", { status: 405 });
   const expected = Deno.env.get("SNOWVILL_PUSH_HOOK");
   if (!expected || req.headers.get("authorization") !== expected) return new Response("unauthorized", { status: 401 });
-  const { house_id } = (await req.json().catch(() => ({}))) as { house_id?: string };
-  if (!house_id || !UUID.test(house_id)) return new Response("bad request", { status: 400 });
-
-  const t = await rpc<{ village_id: string; village: string; nickname: string; tokens: Target[] } | null>("snowvill_push_targets", { p_house_id: house_id });
+  const { house_id, gift_id } = (await req.json().catch(() => ({}))) as { house_id?: string; gift_id?: number };
+  type Targets = { village_id: string; village: string; nickname: string; kind?: string; tokens: Target[] };
+  let t: Targets | null;
+  let body: (x: Target, t: Targets) => string;
+  if (typeof gift_id === "number" && Number.isSafeInteger(gift_id)) {
+    t = await rpc<Targets | null>("snowvill_gift_push_targets", { p_gift_id: gift_id });
+    body = (x, t) => {
+      const lang = GIFT_BODY[x.lang] ? x.lang : "en";
+      return GIFT_BODY[lang](t.nickname, GIFT[lang][t.kind ?? "gift"] ?? GIFT[lang].gift);
+    };
+  } else if (house_id && UUID.test(house_id)) {
+    t = await rpc<Targets | null>("snowvill_push_targets", { p_house_id: house_id });
+    body = (x, t) => (BODY[x.lang] ?? BODY.en)(t.nickname);
+  } else {
+    return new Response("bad request", { status: 400 });
+  }
   if (!t || t.tokens.length === 0) return Response.json({ sent: 0 });
   const gone: string[] = [];
   let sent = 0;
   await Promise.all(
     t.tokens.map(async (x) => {
       try {
-        const r = await send(x, t.village, (BODY[x.lang] ?? BODY.en)(t.nickname), t.village_id);
+        const r = await send(x, t!.village, body(x, t!), t!.village_id);
         if (r === "gone") gone.push(x.token);
         if (r === "ok") sent++;
       } catch (e) {

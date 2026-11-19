@@ -59,6 +59,9 @@ export default function PolicyDe() {
             <b>Geräte-Token für Benachrichtigungen</b> (wenn die Person, die ein Dorf erstellt hat, in der App Benachrichtigungen erlaubt): um dir mitzuteilen, wenn jemand in dein Dorf einzieht. Gespeichert mit Installations-ID, angemeldetem Konto und App-Sprache; gelöscht, wenn es nicht mehr funktioniert oder du dein Konto löschst.
           </li>
           <li>
+            <b>Geschenke unter Nachbarn</b> (optional): Art des Stickers vor der Tür, gebendes und empfangendes Haus, Zeitpunkt. Im Dorf sichtbar; wird mit dem Haus oder Dorf gelöscht.
+          </li>
+          <li>
             <b>In-App-Kaufdaten</b> (beim Kauf einer Dorferweiterung in der Snow Village App): Installations-ID (als Kaufkonto
             verwendet), Transaktionsnummer, Produkt, Zahlungsbetrag und Währung, Store (App Store / Google Play), Kauf- und
             Erstattungszeitpunkt sowie das Dorf, für das der Kauf eingelöst wurde. Sie dienen der Kaufbestätigung, der Anwendung auf

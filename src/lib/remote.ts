@@ -5,7 +5,7 @@
  * user sends the access token (docs/12-accounts-and-private-villages.md, "Client contract").
  */
 import { tr } from "./i18n";
-import { capacityOf, cleanDecor, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Village } from "./village";
+import { isGiftKind, type GiftKind, capacityOf, cleanDecor, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Village } from "./village";
 
 /** Opened district halves from the server (falls back to halves in order for older responses). */
 function districtsOf(v: RemoteVillage): { capacity: number; openHalves: number } {
@@ -216,6 +216,11 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
       return r.ok ? { ok: true } : { ok: false, reason: r.reason };
     },
 
+    /** Leaves a gift at another house in the same village; `secret` is the giver's own claim secret. */
+    async sendGift(installId: string, toHouse: string, kind: GiftKind, secret: string | null): Promise<{ ok: true } | { ok: false; reason: string }> {
+      return rpc("snowvill_send_gift", { p_install_id: installId, p_to_house: toHouse, p_kind: kind, p_secret: secret });
+    },
+
     /** First-touch channel label (`src` link parameter); the server keeps the first one per install. */
     async noteSource(installId: string, src: string) {
       await rpc("snowvill_note_source", { p_install_id: installId, p_src: src });
@@ -322,6 +327,7 @@ interface RemoteHouse {
   message: string;
   has_photo: boolean;
   created_at: string;
+  gifts?: { kind?: string; from?: string; from_house?: string }[];
 }
 interface RemoteMyVillage {
   id: string;
@@ -364,6 +370,9 @@ function toHouse(h: RemoteHouse): House {
     photo: null,
     hasPhoto: Boolean(h.has_photo),
     createdAt: h.created_at,
+    gifts: (Array.isArray(h.gifts) ? h.gifts : [])
+      .filter((g) => isGiftKind(g?.kind) && typeof g.from === "string" && typeof g.from_house === "string")
+      .map((g) => ({ kind: g.kind as GiftKind, from: g.from!, fromHouse: g.from_house! })),
   };
 }
 

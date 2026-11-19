@@ -58,6 +58,9 @@ export default function PolicyPt() {
             <b>Token do dispositivo para notificações</b> (se quem criou uma vila permitir notificações no app): para avisar quando um amigo se muda para a sua vila. Guardado com o ID de instalação, a conta conectada e o idioma do app; apagado quando deixa de funcionar ou quando você exclui sua conta.
           </li>
           <li>
+            <b>Registro de presentes entre vizinhos</b> (opcional): o tipo de enfeite deixado na porta de um vizinho, as casas que dão e recebem e o horário. Exibido dentro da vila; apagado junto com a casa ou a vila.
+          </li>
+          <li>
             <b>Registros de compras no app</b> (quando você compra a ampliação da vila no app Snow Village): ID de instalação (usado
             como conta de compra), número da transação, produto, valor e moeda pagos, loja (App Store / Google Play), horário da compra
             e do reembolso, e a vila em que o passe foi usado. Usados para confirmar a compra, aplicá-la à vila e processar

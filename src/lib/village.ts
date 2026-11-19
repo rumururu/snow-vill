@@ -96,6 +96,18 @@ export interface House {
   hasPhoto: boolean;
   message: string;
   createdAt: string;
+  /** Small gifts neighbors left at this door (fixed stickers, no text). */
+  gifts?: Gift[];
+}
+
+export const GIFT_KINDS = ["snowman", "gift", "cocoa", "star"] as const;
+export type GiftKind = (typeof GIFT_KINDS)[number];
+export const GIFT_EMOJI: Record<GiftKind, string> = { snowman: "⛄", gift: "🎁", cocoa: "☕", star: "⭐" };
+export const isGiftKind = (k: unknown): k is GiftKind => GIFT_KINDS.includes(k as GiftKind);
+export interface Gift {
+  kind: GiftKind;
+  from: string;
+  fromHouse: string;
 }
 
 export interface Village {

@@ -59,6 +59,9 @@ export default function PolicyEs() {
             <b>Token del dispositivo para notificaciones</b> (si quien creó un pueblo permite las notificaciones en la app): para avisarte cuando un amigo se muda a tu pueblo. Se guarda con el ID de instalación, la cuenta con la que iniciaste sesión y el idioma de la app; se elimina cuando deja de funcionar o cuando eliminas tu cuenta.
           </li>
           <li>
+            <b>Registro de regalos entre vecinos</b> (opcional): el tipo de adorno dejado en la puerta de un vecino, las casas que lo dan y lo reciben, y la hora. Se muestra dentro del pueblo; se elimina con la casa o el pueblo.
+          </li>
+          <li>
             <b>Registro de compras dentro de la app</b> (al comprar una ampliación del pueblo en la app Snow Village): ID de
             instalación (usado como cuenta de compra), número de transacción, producto, importe y moneda del pago, tienda (App Store /
             Google Play), hora de compra y de reembolso, y el pueblo en el que se usó el pase. Se usa para verificar la compra,

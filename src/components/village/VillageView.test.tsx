@@ -74,6 +74,26 @@ describe("VillageView (sample village)", () => {
     expect(store.getState().blocked).not.toContain(id);
   });
 
+  it("a neighbor leaves a gift: shown on the house sheet and next to the name; changing it keeps one per neighbor", async () => {
+    const user = userEvent.setup();
+    const { store } = renderWithStore(<VillageView villageId="demo" />);
+    // Without a house of one's own there is nothing to give.
+    await user.click(slotButton(0));
+    expect(screen.queryByRole("button", { name: /눈사람/ })).toBeNull();
+    await user.keyboard("{Escape}");
+    await act(async () => void (await store.claimHouse("demo", 6, { nickname: "나", style: "wood" })));
+    await user.click(slotButton(0));
+    const dialog = screen.getByRole("dialog", { name: /하늘의/ });
+    await user.click(within(dialog).getByRole("button", { name: /눈사람/ }));
+    expect(within(dialog).getByText("하늘님 집 앞에 두고 왔어요!")).toBeInTheDocument();
+    expect(within(within(dialog).getByTestId("house-gifts")).getByText(/나/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: /코코아/ }));
+    const house = store.getState().villages.demo.houses.find((h) => h.slot === 0)!;
+    expect(house.gifts?.map((g) => g.kind)).toEqual(["cocoa"]);
+    expect(within(dialog).getByRole("button", { name: /코코아/ })).toHaveAttribute("aria-pressed", "true");
+    expect(document.body.textContent).toContain("하늘 🎁");
+  });
+
   it("backdrop click closes the sheet", async () => {
     const user = userEvent.setup();
     renderWithStore(<VillageView villageId="demo" />);

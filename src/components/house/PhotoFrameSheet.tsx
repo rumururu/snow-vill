@@ -6,7 +6,7 @@ import { PhotoError, preparePhoto } from "@/lib/image";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { houseStyleLabel } from "@/lib/map";
-import type { House } from "@/lib/village";
+import { GIFT_EMOJI, GIFT_KINDS, type GiftKind, type House } from "@/lib/village";
 import { useVillageState, useVillageStore } from "@/store/VillageStoreProvider";
 import { FallbackAvatar } from "./Avatar";
 
@@ -32,7 +32,9 @@ type PhotoState = { key: string; status: "loading" | "ready" | "error"; url: str
 /** S05 — occupied house: private photo frame, shown only after tapping the house. */
 export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onClose, onRemove }: PhotoFrameSheetProps) {
   const store = useVillageStore();
-  const { blocked: blockedIds } = useVillageState();
+  const { blocked: blockedIds, myHouses } = useVillageState();
+  const [gifting, setGifting] = useState<GiftKind | null>(null);
+  const [giftNote, setGiftNote] = useState<{ houseId: string; text: string } | null>(null);
   const t = useT();
   const [photo, setPhoto] = useState<PhotoState | null>(null);
   const [reload, setReload] = useState(0);
@@ -70,6 +72,19 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
   const canRemove = isMine || isVillageOwner;
   const current = photo && photo.key === photoKey ? photo : null;
   const photoStatus = !house.hasPhoto ? "none" : current?.status ?? "loading";
+
+  const myHouseId = myHouses[villageId] ?? null;
+  const canGift = Boolean(myHouseId) && !isMine;
+  const gifts = (house.gifts ?? []).filter((g) => !blockedIds.includes(g.fromHouse));
+  const myGift = gifts.find((g) => g.fromHouse === myHouseId)?.kind ?? null;
+
+  async function give(kind: GiftKind) {
+    if (!house) return;
+    setGifting(kind);
+    const r = await store.sendGift(villageId, house.id, kind);
+    setGifting(null);
+    setGiftNote({ houseId: house.id, text: r.ok ? t("gift.sent", { name: house.nickname }) : r.message });
+  }
 
   async function report() {
     if (!house) return;
@@ -166,6 +181,50 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
           </p>
         </figcaption>
       </figure>
+
+      {gifts.length > 0 && (
+        <section className="mt-4" aria-labelledby="gifts-title" data-testid="house-gifts">
+          <h3 id="gifts-title" className="mb-1.5 text-center text-xs font-semibold text-night/60">
+            {t("frame.gifts")}
+          </h3>
+          <ul className="flex flex-wrap justify-center gap-1.5">
+            {gifts.map((g) => (
+              <li key={g.fromHouse} className="rounded-full bg-white px-2.5 py-1 text-sm text-night shadow-sm">
+                <span aria-hidden>{GIFT_EMOJI[g.kind]}</span> {g.from}
+                <span className="sr-only"> · {t(`gift.${g.kind}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {canGift && (
+        <section className="mt-4" aria-labelledby="give-title">
+          <h3 id="give-title" className="mb-1.5 text-center text-xs font-semibold text-night/60">
+            {t("frame.giveGift")}
+          </h3>
+          <div className="grid grid-cols-4 gap-2">
+            {GIFT_KINDS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => give(k)}
+                disabled={gifting !== null}
+                aria-pressed={myGift === k}
+                className={`flex min-h-14 flex-col items-center justify-center rounded-xl border-2 bg-white text-[11px] font-semibold text-night disabled:opacity-60 ${myGift === k ? "border-night" : "border-transparent"}`}
+              >
+                <span aria-hidden className="text-2xl leading-none">{GIFT_EMOJI[k]}</span>
+                {t(`gift.${k}`)}
+              </button>
+            ))}
+          </div>
+          {giftNote?.houseId === house.id && (
+            <p role="status" className="mt-2 text-center text-sm font-medium text-night">
+              {giftNote.text}
+            </p>
+          )}
+        </section>
+      )}
 
       <div className="mt-5 space-y-2 border-t border-night/10 pt-4">
         {isMine && (

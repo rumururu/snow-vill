@@ -28,6 +28,7 @@ import {
   validateVillageName,
   type DecorSpots,
   type FieldErrors,
+  type GiftKind,
   type House,
   type MemberRole,
   type VillageVisibility,
@@ -550,6 +551,33 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       }
       set(withVillage({ ...state.villages[villageId]!, pathStyle, decor: spots }));
       return { ok: true };
+    },
+
+    /** Leaves (or changes) this person's gift at a neighbor's door. Needs a house of one's own in the village. */
+    async sendGift(villageId: string, toHouseId: string, kind: GiftKind): Promise<ActionResult> {
+      const village = state.villages[villageId];
+      const fromId = state.myHouses[villageId];
+      const from = village?.houses.find((h) => h.id === fromId);
+      if (!village || !from || from.id === toHouseId) return { ok: false, message: tr("gift.needHouse") };
+      if (isLocal(villageId)) {
+        set(withVillage({
+          ...village,
+          houses: village.houses.map((h) =>
+            h.id === toHouseId
+              ? { ...h, gifts: [...(h.gifts ?? []).filter((g) => g.fromHouse !== from.id), { kind, from: from.nickname, fromHouse: from.id }] }
+              : h,
+          ),
+        }));
+        return { ok: true };
+      }
+      try {
+        const r = await remote!.sendGift(identity.installId, toHouseId, kind, identity.houses[villageId]?.secret ?? null);
+        if (!r.ok) return { ok: false, message: tr(r.reason === "NOT_RESIDENT" ? "gift.needHouse" : "remote.server") };
+        await api.loadVillage(villageId).catch(() => undefined);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: remoteErrorMessage(err) };
+      }
     },
 
     async report(villageId: string, houseId: string, reason: string): Promise<ActionResult & { simulated?: boolean }> {

@@ -33,6 +33,8 @@ interface Props {
 type View = [number, number, number, number];
 const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
 
+const giftLabel = (name: string, n: number) => (n === 0 ? name : `${name} 🎁${n > 1 ? n : ""}`);
+
 export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
   const t = useT();
   const base = useMemo(() => defaultView(village.openHalves), [village.openHalves]);
@@ -172,7 +174,8 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onS
     slot: h.slot,
     style: h.style,
     direction: h.direction,
-    name: blocked?.includes(h.id) ? "" : h.nickname,
+    // A small 🎁 next to the name when neighbors left gifts (not counting blocked givers).
+    name: blocked?.includes(h.id) ? "" : giftLabel(h.nickname, (h.gifts ?? []).filter((g) => !blocked?.includes(g.fromHouse)).length),
     mine: Boolean(myHouseId && h.id === myHouseId),
   }));
   const lots = visibleLots(village);

@@ -59,6 +59,9 @@ export default function PolicyFr() {
             <b>Jeton d’appareil pour les notifications</b> (si la personne qui a créé un village autorise les notifications dans l’application) : pour te prévenir quand un ami emménage dans ton village. Conservé avec l’ID d’installation, le compte connecté et la langue de l’application ; supprimé lorsqu’il ne fonctionne plus ou lorsque tu supprimes ton compte.
           </li>
           <li>
+            <b>Cadeaux entre voisins</b> (facultatif) : le type d’autocollant déposé devant la porte d’un voisin, les maisons qui donnent et reçoivent, et l’heure. Visible dans le village ; supprimé avec la maison ou le village.
+          </li>
+          <li>
             <b>Historique des achats intégrés</b> (lors de l’achat d’un agrandissement du village dans l’application Snow Village) :
             identifiant d’installation (utilisé comme compte d’achat), numéro de transaction, produit, montant et devise du paiement,
             boutique (App Store / Google Play), heure d’achat et de remboursement, et village sur lequel le pass a été utilisé. Il

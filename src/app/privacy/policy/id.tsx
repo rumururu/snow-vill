@@ -59,6 +59,9 @@ export default function PolicyId() {
             <b>Token perangkat untuk notifikasi</b> (jika pembuat desa mengizinkan notifikasi di aplikasi): untuk memberi tahu saat teman pindah ke desamu. Disimpan bersama ID instalasi, akun yang masuk, dan bahasa aplikasi; dihapus saat tidak berfungsi lagi atau saat kamu menghapus akun.
           </li>
           <li>
+            <b>Catatan hadiah tetangga</b> (opsional): jenis stiker yang ditinggalkan di pintu tetangga, rumah pemberi dan penerima, serta waktunya. Ditampilkan di dalam desa; dihapus bersama rumah atau desa.
+          </li>
+          <li>
             <b>Catatan pembelian dalam aplikasi</b> (saat Anda membeli perluasan desa di aplikasi Snow Village): ID instalasi
             (digunakan sebagai akun pembelian), nomor transaksi, produk, jumlah dan mata uang pembayaran, toko (App Store / Google
             Play), waktu pembelian dan pengembalian dana, serta desa tempat tiket perluasan tersebut digunakan. Digunakan untuk memverifikasi

@@ -78,7 +78,7 @@ export interface MyVillageEntry {
 
 export type StoreClaimResult =
   | { ok: true; house: House; photoError?: string }
-  | { ok: false; reason: "INVALID_SLOT" | "SLOT_TAKEN" | "SLOT_LOCKED" | "VILLAGE_FULL" | "NOT_FOUND" | "ALREADY_JOINED" | "FORBIDDEN" }
+  | { ok: false; reason: "INVALID_SLOT" | "SLOT_TAKEN" | "SLOT_LOCKED" | "VILLAGE_FULL" | "NOT_FOUND" | "ALREADY_JOINED" | "FORBIDDEN" | "SEAT_RESERVED" | "SEAT_GONE" }
   | { ok: false; reason: "INVALID_INPUT"; errors: FieldErrors }
   | { ok: false; reason: "REMOTE_ERROR"; message: string };
 
@@ -434,13 +434,14 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       }
     },
 
-    async claimHouse(villageId: string, slot: number, input: HouseInput): Promise<StoreClaimResult> {
+    /** `seat`: the personal link's code when moving into the lot the owner kept for this friend. */
+    async claimHouse(villageId: string, slot: number, input: HouseInput, seat: string | null = null): Promise<StoreClaimResult> {
       if (isLocal(villageId)) return claimLocal(villageId, slot, input);
       const validated = validateHouseInput(input);
       if (!validated.ok) return { ok: false, reason: "INVALID_INPUT", errors: validated.errors };
       let claimed;
       try {
-        claimed = await remote!.claimHouse(identity.installId, villageId, slot, validated.value);
+        claimed = await remote!.claimHouse(identity.installId, villageId, slot, validated.value, seat);
       } catch (err) {
         return { ok: false, reason: "REMOTE_ERROR", message: remoteErrorMessage(err) };
       }
@@ -456,8 +457,10 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       saveIdentity();
       const village = state.villages[villageId];
       if (village) {
-        const houses = [...village.houses.filter((h) => h.slot !== slot), claimed.house].sort((a, b) => a.slot - b.slot);
-        set({ ...withVillage({ ...village, houses }), myHouses: { ...state.myHouses, [villageId]: claimed.house.id } });
+        const at = claimed.house.slot;
+        const houses = [...village.houses.filter((h) => h.slot !== at), claimed.house].sort((a, b) => a.slot - b.slot);
+        const seats = village.seats?.filter((x) => x.slot !== at);
+        set({ ...withVillage({ ...village, houses, seats }), myHouses: { ...state.myHouses, [villageId]: claimed.house.id } });
       }
       if (validated.value.photo) {
         const up = await api.uploadPhoto(villageId, claimed.house.id, validated.value.photo);
@@ -551,6 +554,51 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       }
       set(withVillage({ ...state.villages[villageId]!, pathStyle, decor: spots }));
       return { ok: true };
+    },
+
+    /** Owner: keep an empty lot for a named friend; returns the personal link's code. */
+    async setSeat(villageId: string, slot: number, name: string): Promise<{ ok: true; code: string } | { ok: false; message: string }> {
+      const village = state.villages[villageId];
+      if (!village || isLocal(villageId)) return { ok: false, message: tr("store.villageNotFound") };
+      const secret = identity.owners[villageId] ?? null;
+      if (!secret && !isServerOwner(villageId)) return { ok: false, message: tr("seat.ownerOnly") };
+      try {
+        const r = await remote!.setSeat(identity.installId, villageId, secret, slot, name);
+        if (!r.ok) {
+          await api.loadVillage(villageId).catch(() => undefined);
+          return { ok: false, message: r.reason === "FORBIDDEN" ? tr("seat.ownerOnly") : r.reason === "SLOT_TAKEN" ? tr("seat.slotTaken") : tr("seat.failed") };
+        }
+        const now = state.villages[villageId] ?? village;
+        const seats = [...(now.seats ?? []).filter((x) => x.slot !== r.slot), { slot: r.slot, name: r.name }].sort((a, b) => a.slot - b.slot);
+        set(withVillage({ ...now, seats }));
+        return { ok: true, code: r.code };
+      } catch (err) {
+        return { ok: false, message: remoteErrorMessage(err) };
+      }
+    },
+
+    async clearSeat(villageId: string, slot: number): Promise<ActionResult> {
+      const village = state.villages[villageId];
+      if (!village || isLocal(villageId)) return { ok: false, message: tr("store.villageNotFound") };
+      try {
+        const r = await remote!.clearSeat(identity.installId, villageId, identity.owners[villageId] ?? null, slot);
+        if (!r.ok) return { ok: false, message: tr("seat.ownerOnly") };
+      } catch (err) {
+        return { ok: false, message: remoteErrorMessage(err) };
+      }
+      const now = state.villages[villageId] ?? village;
+      set(withVillage({ ...now, seats: (now.seats ?? []).filter((x) => x.slot !== slot) }));
+      return { ok: true };
+    },
+
+    /** The lot and name behind a personal link (null when it is gone or the village is local). */
+    async lookupSeat(villageId: string, code: string): Promise<{ slot: number; name: string } | null> {
+      if (isLocal(villageId) || !/^[a-km-z2-9]{8}$/.test(code)) return null;
+      try {
+        return await remote!.seatLookup(villageId, code);
+      } catch {
+        return null;
+      }
     },
 
     /** Leaves (or changes) this person's gift at a neighbor's door. Needs a house of one's own in the village. */

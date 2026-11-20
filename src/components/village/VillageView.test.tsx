@@ -256,3 +256,70 @@ describe("VillageView (friend who moved in)", () => {
     localStorage.removeItem(SEEN_KEY);
   });
 });
+
+describe("VillageView (a spot kept for a friend)", () => {
+  const base = { id: "seatvillag", name: "자리 마을", createdAt: "2026-12-01T00:00:00Z", capacity: 6, openHalves: 3 };
+  const house = (slot: number, nickname: string) => ({ id: `h${slot}`, slot, nickname, style: "wood" as const, direction: 0 as const, photo: null, hasPhoto: false, message: "", createdAt: "2026-12-01T00:00:00Z" });
+
+  it("opens the friend's own lot from the personal link, with their name filled in, and moves in with the code", async () => {
+    const user = userEvent.setup();
+    const village = { ...base, houses: [house(0, "주인")], seats: [{ slot: 2, name: "하늘" }] };
+    const remote = {
+      getVillage: vi.fn(async () => village),
+      seatLookup: vi.fn(async () => ({ slot: 2, name: "하늘" })),
+      claimHouse: vi.fn(async () => ({ ok: true as const, house: house(2, "하늘"), claimSecret: "s" })),
+      noteSource: vi.fn(async () => undefined),
+    } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.loadVillage(village.id);
+    renderWithStore(<VillageView villageId={village.id} seatCode="abcdefgh" />, store);
+    const dialog = await screen.findByRole("dialog", { name: "3번 집터에 내 집 만들기" });
+    expect(within(dialog).getByText("하늘님 자리를 맡아 뒀어요! 이름은 바꿔도 돼요.")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/닉네임/)).toHaveValue("하늘");
+    await user.click(screen.getByRole("button", { name: "내 집 완성하기" }));
+    await waitFor(() => expect(remote.claimHouse).toHaveBeenCalled());
+    expect((vi.mocked(remote.claimHouse).mock.calls[0] as unknown[])[4]).toBe("abcdefgh");
+  });
+
+  it("shows the name tag to others, keeps them off the lot and skips it for 'move in'", async () => {
+    const user = userEvent.setup();
+    const village = { ...base, houses: [house(0, "주인")], seats: [{ slot: 1, name: "하늘" }] };
+    const remote = { getVillage: vi.fn(async () => village), noteSource: vi.fn(async () => undefined) } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.loadVillage(village.id);
+    renderWithStore(<VillageView villageId={village.id} />, store);
+    expect(screen.getByText("하늘 자리")).toBeInTheDocument();
+    expect(slotButton(1)).toHaveAccessibleName("2번 집터 — 하늘님 자리");
+    await user.click(slotButton(1));
+    expect(await screen.findByText("하늘님 자리로 맡아 둔 집터예요. 다른 빈 집터를 골라 주세요.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "내 집 만들기" }));
+    expect(await screen.findByRole("dialog", { name: "3번 집터에 내 집 만들기" })).toBeInTheDocument();
+  });
+
+  it("lets the owner keep a lot for a friend from the invite sheet and copies that friend's link", async () => {
+    const user = userEvent.setup();
+    const village = { ...base, houses: [house(0, "주인")], seats: [] as { slot: number; name: string }[] };
+    const remote = {
+      createVillage: vi.fn(async () => ({ id: base.id, ownerSecret: "owner" })),
+      getVillage: vi.fn(async () => village),
+      setSeat: vi.fn(async (_i: string, _v: string, _s: string, slot: number, name: string) => ({ ok: true as const, slot, name, code: "kkkkkkkk" })),
+      noteSource: vi.fn(async () => undefined),
+    } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.createVillage("자리 마을");
+    await store.loadVillage(village.id);
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderWithStore(<VillageView villageId={village.id} />, store);
+    await user.click(screen.getByRole("button", { name: "친구 초대" }));
+    const sheet = within(screen.getByTestId("keep-seats"));
+    await user.type(sheet.getByLabelText("친구 이름"), "하늘");
+    await user.click(sheet.getByRole("button", { name: "자리 맡기" }));
+    await waitFor(() => expect(remote.setSeat).toHaveBeenCalledWith(expect.any(String), base.id, "owner", 1, "하늘"));
+    expect(writeText.mock.calls[0][0]).toMatch(/하늘, 우리 겨울 마을에 네 자리를 맡아 뒀어[\s\S]*\/v\/\?id=seatvillag&seat=kkkkkkkk&src=invite_seat$/);
+    expect(await sheet.findByText("하늘님 링크를 복사했어요. 그 친구에게 보내 주세요.")).toBeInTheDocument();
+    expect(sheet.getByText("하늘 자리")).toBeInTheDocument();
+    expect(screen.getByTestId("weather-line")).toHaveTextContent(/오늘 우리 마을엔/);
+  });
+});

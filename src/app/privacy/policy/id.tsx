@@ -62,6 +62,9 @@ export default function PolicyId() {
             <b>Catatan hadiah tetangga</b> (opsional): jenis stiker yang ditinggalkan di pintu tetangga, rumah pemberi dan penerima, serta waktunya. Ditampilkan di dalam desa; dihapus bersama rumah atau desa.
           </li>
           <li>
+            <b>Tempat yang disimpan</b> (opsional): kavling yang disimpan pembuat desa untuk seorang teman, nama teman seperti yang diketik pembuat, dan kode tautan untuk teman itu. Nama ditampilkan di dalam desa dan di pratinjau tautan itu; dihapus saat teman pindah masuk, tempat dilepas, atau desa dihapus.
+          </li>
+          <li>
             <b>Catatan pembelian dalam aplikasi</b> (saat Anda membeli perluasan desa di aplikasi Snow Village): ID instalasi
             (digunakan sebagai akun pembelian), nomor transaksi, produk, jumlah dan mata uang pembayaran, toko (App Store / Google
             Play), waktu pembelian dan pengembalian dana, serta desa tempat tiket perluasan tersebut digunakan. Digunakan untuk memverifikasi

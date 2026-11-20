@@ -42,6 +42,11 @@ export function inviteUrl(origin: string, villageId: string, src: "copy" | "shar
   return new URL(villagePath(villageId, { src: `invite_${src}` }), origin).toString();
 }
 
+/** A friend's personal link: opens the village on the lot the owner kept for them. */
+export function seatUrl(origin: string, villageId: string, code: string): string {
+  return new URL(villagePath(villageId, { seat: code, src: "invite_seat" }), origin).toString();
+}
+
 export type ShareOutcome = "shared" | "copied" | "cancelled" | "failed";
 
 /** Web Share when available, otherwise clipboard copy. Outcome is an attempt, not delivery. */

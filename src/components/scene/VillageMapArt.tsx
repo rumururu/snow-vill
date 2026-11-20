@@ -76,6 +76,8 @@ interface Props {
   pathStyle?: PathStyle;
   /** Decorations the owner moved (id → ground spot). */
   decor?: DecorSpots;
+  /** Empty lots kept for a named friend: a dashed name tag on the lot (with `names`). */
+  seats?: { slot: number; name: string }[];
 }
 
 const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
@@ -400,7 +402,7 @@ function glows(order: ReturnType<typeof mapOrder>, bySlot: Map<number, MapHouseA
   return out;
 }
 
-export function VillageMapArt({ openHalves, houses, view, names = false, ghosts = true, chipArea, igniteSlot = null, className, title, frame, pathStyle = "dirt", decor }: Props) {
+export function VillageMapArt({ openHalves, houses, view, names = false, ghosts = true, chipArea, igniteSlot = null, className, title, frame, pathStyle = "dirt", decor, seats }: Props) {
   const rinkFrame = useRinkFrame();
   const t = useT();
   const bySlot = new Map(houses.map((h) => [h.slot, h]));
@@ -623,6 +625,22 @@ export function VillageMapArt({ openHalves, houses, view, names = false, ghosts 
             <g key={`n-${h.slot}`} transform={`translate(${c.x} ${c.y - TILE * HOUSE_TILES * 1.12})`} pointerEvents="none">
               <rect x={-w / 2} y={-19} width={w} height={38} rx={19} fill={h.mine ? "#1C284A" : "#F6F0E4"} opacity="0.95" />
               <text x={0} y={8} textAnchor="middle" fontSize={23} fontWeight={700} fill={h.mine ? "#F6F0E4" : "#1C284A"}>
+                {label}
+              </text>
+            </g>
+          );
+        })}
+      {names &&
+        seats?.map((st) => {
+          const lot = LOTS[st.slot];
+          if (!lot || houses.some((h) => h.slot === st.slot)) return null;
+          const c = project(lot.at[0], lot.at[1], lot.z);
+          const label = t("seat.chip", { name: st.name });
+          const w = Math.min(260, 40 + Array.from(label).reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e80 ? 21 : 12), 0));
+          return (
+            <g key={`seat-${st.slot}`} data-seat={st.slot} transform={`translate(${c.x} ${c.y - TILE * 0.35})`} pointerEvents="none">
+              <rect x={-w / 2} y={-19} width={w} height={38} rx={19} fill="#F6F0E4" fillOpacity="0.88" stroke="#E7B66B" strokeWidth={3} strokeDasharray="7 5" />
+              <text x={0} y={8} textAnchor="middle" fontSize={21} fontWeight={700} fill="#1C284A">
                 {label}
               </text>
             </g>

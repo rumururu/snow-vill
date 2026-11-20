@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { areaOutline, decorSpotOk, districtName, DISTRICTS, fullView, groundAt, HOUSE_TILES, houseStyleLabel, houseView, LOTS, movableDecor, project, spriteHull, tileDiamond, visibleLots, type Point, clampToLand } from "@/lib/map";
-import { districtState, houseAt, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
+import { districtState, houseAt, seatAt, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
 import { defaultView, VillageMapArt } from "./VillageMapArt";
 import { Snowfall } from "./Snowfall";
 
@@ -223,6 +223,7 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onS
         igniteSlot={igniteSlot}
         pathStyle={look.pathStyle}
         decor={look.decor}
+        seats={village.seats}
         className="absolute inset-0 h-full w-full"
         title={t("map.title", { name: village.name, capacity: village.capacity, count: village.houses.length })}
       />
@@ -311,7 +312,9 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onS
                 ? t(mine ? "map.houseMine" : "map.house", { n: lot.slot + 1, name: blocked?.includes(house.id) ? t("frame.blocked") : house.nickname, style: houseStyleLabel(house.style, t.locale) })
                 : locked
                   ? t("map.lockedLot", { n: lot.slot + 1, district: districtName(lot.district, t.locale) })
-                  : t("map.emptyLot", { n: lot.slot + 1 });
+                  : seatAt(village, lot.slot)
+                    ? t("map.seatLot", { n: lot.slot + 1, name: seatAt(village, lot.slot)!.name })
+                    : t("map.emptyLot", { n: lot.slot + 1 });
               return (
                 <polygon
                   key={lot.slot}

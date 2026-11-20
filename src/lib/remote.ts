@@ -105,7 +105,8 @@ export interface Member {
   createdAt: string;
 }
 
-type ClaimFailure = "SLOT_TAKEN" | "SLOT_LOCKED" | "VILLAGE_FULL" | "NOT_FOUND" | "ALREADY_JOINED" | "FORBIDDEN";
+type ClaimFailure = "SLOT_TAKEN" | "SLOT_LOCKED" | "VILLAGE_FULL" | "NOT_FOUND" | "ALREADY_JOINED" | "FORBIDDEN" | "SEAT_RESERVED" | "SEAT_GONE";
+export type SeatFailure = "NOT_FOUND" | "FORBIDDEN" | "PRIVATE" | "SLOT_LOCKED" | "SLOT_TAKEN";
 
 export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) => fetch(...a), token: TokenSource = async () => null) {
   async function authHeaders(): Promise<Record<string, string>> {
@@ -177,18 +178,22 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
       villageId: string,
       slot: number,
       input: { nickname: string; style: HouseStyle; direction: Direction; message: string },
+      /** Code of the lot the owner kept for this friend (personal link); the server takes the lot from it. */
+      seat: string | null = null,
     ): Promise<{ ok: true; house: House; claimSecret: string } | { ok: false; reason: ClaimFailure }> {
       let r: { ok: true; claim_secret: string; house: RemoteHouse } | { ok: false; reason: ClaimFailure };
-      try {
-        r = await rpc("snowvill_claim_house", {
+      const fields = {
         p_install_id: installId,
         p_village_id: villageId,
-        p_slot: slot,
         p_nickname: input.nickname,
         p_style: input.style,
         p_message: input.message,
         p_direction: input.direction,
-        });
+      };
+      try {
+        r = seat
+          ? await rpc("snowvill_claim_seat", { ...fields, p_seat: seat })
+          : await rpc("snowvill_claim_house", { ...fields, p_slot: slot });
       } catch (err) {
         // Private village and not owner / approved member → 403 (401 for guests); second house for the account → 409.
         if (err instanceof RemoteError && (err.status === 403 || err.status === 401)) return { ok: false, reason: "FORBIDDEN" };
@@ -214,6 +219,26 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
         p_decor: decor,
       });
       return r.ok ? { ok: true } : { ok: false, reason: r.reason };
+    },
+
+    /** Owner: keep an empty lot for a named friend. Returns the personal link's code (same code when kept again). */
+    async setSeat(
+      installId: string,
+      villageId: string,
+      ownerSecret: string | null,
+      slot: number,
+      name: string,
+    ): Promise<{ ok: true; slot: number; name: string; code: string } | { ok: false; reason: SeatFailure }> {
+      return rpc("snowvill_set_seat", { p_install_id: installId, p_village_id: villageId, p_owner_secret: ownerSecret, p_slot: slot, p_name: name });
+    },
+
+    async clearSeat(installId: string, villageId: string, ownerSecret: string | null, slot: number): Promise<{ ok: boolean; reason?: string }> {
+      return rpc("snowvill_clear_seat", { p_install_id: installId, p_village_id: villageId, p_owner_secret: ownerSecret, p_slot: slot });
+    },
+
+    /** Which lot and name a personal link stands for (null: no such seat any more). */
+    async seatLookup(villageId: string, code: string): Promise<{ slot: number; name: string } | null> {
+      return rpc("snowvill_seat_lookup", { p_village_id: villageId, p_seat: code });
     },
 
     /** Leaves a gift at another house in the same village; `secret` is the giver's own claim secret. */
@@ -357,6 +382,7 @@ interface RemoteVillage {
   path_style?: string;
   decor?: unknown;
   houses: RemoteHouse[];
+  seats?: { slot?: unknown; name?: unknown }[];
 }
 
 function toHouse(h: RemoteHouse): House {
@@ -392,6 +418,9 @@ function toVillage(v: RemoteVillage): Village {
     pathStyle: isPathStyle(v.path_style) ? v.path_style : "dirt",
     decor: cleanDecor(v.decor),
     houses: (v.houses ?? []).map(toHouse),
+    seats: (Array.isArray(v.seats) ? v.seats : [])
+      .filter((x) => Number.isInteger(x?.slot) && typeof x.name === "string" && x.name !== "")
+      .map((x) => ({ slot: x.slot as number, name: x.name as string })),
   };
 }
 

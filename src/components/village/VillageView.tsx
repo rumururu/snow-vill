@@ -14,7 +14,7 @@ import { SimulatedBadge } from "@/components/ui/SimulatedBadge";
 import { villagePath } from "@/lib/share";
 import { nextMilestone } from "@/lib/milestones";
 import { markSeen, takeNewNeighbors } from "@/lib/neighbors";
-import { canUpgrade, freeSlots, houseAt, isFull, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
+import { canUpgrade, claimableSlots, houseAt, isFull, seatAt, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
 import { UpgradeSheet } from "./UpgradeSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
 import { SignInSheet } from "@/components/account/SignInSheet";
@@ -25,7 +25,7 @@ function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function VillageView({ villageId, isNew = false }: { villageId: string; isNew?: boolean }) {
+export function VillageView({ villageId, isNew = false, seatCode = null }: { villageId: string; isNew?: boolean; seatCode?: string | null }) {
   const router = useRouter();
   const t = useT();
   const store = useVillageStore();
@@ -58,6 +58,9 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
   const [membersOpen, setMembersOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Personal link (?seat=): the lot the owner kept for this friend, looked up once the village is here.
+  const [seatInfo, setSeatInfo] = useState<{ code: string; slot: number; name: string } | null>(null);
+  const seatChecked = useRef(false);
 
   const myHouseId = state.myHouses[villageId] ?? null;
   const myHouse = village?.houses.find((h) => h.id === myHouseId) ?? null;
@@ -121,6 +124,23 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on load and when the house count changes
   }, [villageId, status, houseCount, involved, simulated]);
 
+  const ready = status === "ready" && Boolean(village) && !village?.locked;
+  useEffect(() => {
+    if (!seatCode || !ready || seatChecked.current || simulated) return;
+    seatChecked.current = true;
+    if (myHouseId) return; // already lives here
+    void store.lookupSeat(villageId, seatCode).then((found) => {
+      if (!found) {
+        notify(t("seat.gone"));
+        return;
+      }
+      setSeatInfo({ code: seatCode, ...found });
+      setClaimIntro(false);
+      setClaimSlot(found.slot);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit, when the village has loaded
+  }, [seatCode, ready, myHouseId, simulated]);
+
   // Drop ?new=1 so a reload does not re-open the first-claim prompt.
   useEffect(() => {
     if (isNew) router.replace(villagePath(villageId), { scroll: false });
@@ -169,7 +189,10 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
   if (village.locked) return <LockedVillage village={village} />;
 
   const full = isFull(village);
-  const free = freeSlots(village);
+  // The friend's own kept lot counts only while the village still has it (taken or released → plain visit).
+  const activeSeat = seatInfo && seatAt(village, seatInfo.slot) ? seatInfo : null;
+  const free = claimableSlots(village, activeSeat?.slot ?? null);
+  if (activeSeat) free.sort((a, b) => (a === activeSeat.slot ? -1 : b === activeSeat.slot ? 1 : a - b));
   const upgradable = full && canUpgrade(village);
   const milestone = nextMilestone(village.houses.length, village.capacity);
 
@@ -181,6 +204,13 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
     }
     if (lockedSlots(village!).includes(slot)) {
       setUpgradeOpen(true, LOTS[slot]?.district ?? null);
+      return;
+    }
+    const kept = seatAt(village!, slot);
+    if (kept && slot !== activeSeat?.slot) {
+      // The owner manages kept lots from the invite sheet; everyone else is told whose lot it is.
+      if (isOwner && !simulated) setInviteOpen(true);
+      else notify(t("seat.reservedFor", { name: kept.name }));
       return;
     }
     if (myHouse) {
@@ -381,7 +411,7 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
               ) : (
                 <button
                   type="button"
-                  onClick={() => openSlot(free[0])}
+                  onClick={() => (free.length > 0 ? openSlot(free[0]) : notify(t("view.noEmptyHouse")))}
                   className="min-h-12 rounded-2xl bg-night font-bold text-ivory shadow-sm"
                 >
                   {t("common.claim")}
@@ -413,7 +443,8 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
       <ClaimHouseSheet
         village={village}
         slot={claimSlot}
-        intro={claimIntro ? t("view.newIntro") : undefined}
+        intro={claimIntro ? t("view.newIntro") : activeSeat && claimSlot === activeSeat.slot ? t("seat.welcome", { name: activeSeat.name }) : undefined}
+        seat={activeSeat}
         onClose={() => setClaimSlot(null)}
         onClaimed={onClaimed}
         onChangeSlot={setClaimSlot}
@@ -441,7 +472,7 @@ export function VillageView({ villageId, isNew = false }: { villageId: string; i
           if (store.getState().ownedVillages.includes(villageId)) void togglePrivate();
         }}
       />
-      <InviteSheet village={village} open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <InviteSheet village={village} open={inviteOpen} onClose={() => setInviteOpen(false)} canKeepSeats={remoteOwner && !isPrivate} />
       <ShareSheet village={village} open={shareOpen} onClose={() => setShareOpen(false)} />
       <UpgradeSheet
         village={village}

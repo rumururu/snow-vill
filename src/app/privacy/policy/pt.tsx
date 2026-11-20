@@ -61,6 +61,9 @@ export default function PolicyPt() {
             <b>Registro de presentes entre vizinhos</b> (opcional): o tipo de enfeite deixado na porta de um vizinho, as casas que dão e recebem e o horário. Exibido dentro da vila; apagado junto com a casa ou a vila.
           </li>
           <li>
+            <b>Lugares guardados</b> (opcional): o terreno que quem criou a vila guardou para um amigo, o nome do amigo como foi digitado e o código do link desse amigo. O nome aparece dentro da vila e na prévia desse link; apagado quando o amigo se muda, o lugar é liberado ou a vila é apagada.
+          </li>
+          <li>
             <b>Registros de compras no app</b> (quando você compra a ampliação da vila no app Snow Village): ID de instalação (usado
             como conta de compra), número da transação, produto, valor e moeda pagos, loja (App Store / Google Play), horário da compra
             e do reembolso, e a vila em que o passe foi usado. Usados para confirmar a compra, aplicá-la à vila e processar

@@ -62,6 +62,9 @@ export default function PolicyFr() {
             <b>Cadeaux entre voisins</b> (facultatif) : le type d’autocollant déposé devant la porte d’un voisin, les maisons qui donnent et reçoivent, et l’heure. Visible dans le village ; supprimé avec la maison ou le village.
           </li>
           <li>
+            <b>Places gardées</b> (facultatif) : le terrain que le créateur du village a gardé pour un ami, le prénom de l’ami tel qu’il l’a saisi et le code du lien de cet ami. Le prénom est visible dans le village et dans l’aperçu de ce lien ; supprimé quand l’ami emménage, que la place est libérée ou que le village est supprimé.
+          </li>
+          <li>
             <b>Historique des achats intégrés</b> (lors de l’achat d’un agrandissement du village dans l’application Snow Village) :
             identifiant d’installation (utilisé comme compte d’achat), numéro de transaction, produit, montant et devise du paiement,
             boutique (App Store / Google Play), heure d’achat et de remboursement, et village sur lequel le pass a été utilisé. Il

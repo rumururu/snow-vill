@@ -1,8 +1,9 @@
 // Cloudflare Worker in front of the static export, for /v/* only (wrangler.jsonc run_worker_first).
 // People get the static page untouched; link-preview crawlers get the village's own title and picture
 // (worker/preview.ts). The village is read with the public anon key through snowvill_get_village, the same
-// call the page makes, so private villages stay generic. Any failure falls back to the static page.
-import { isCrawler, VILLAGE_ID, villagePreview, type PreviewVillage } from "./preview";
+// call the page makes, so private villages stay generic; a personal link (&seat=) adds the friend's name.
+// Any failure falls back to the static page.
+import { isCrawler, koreaSnowLevel, SEAT_CODE, VILLAGE_ID, villagePreview, type PreviewVillage } from "./preview";
 
 interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> };
@@ -16,17 +17,17 @@ declare class HTMLRewriter {
   transform(res: Response): Response;
 }
 
-async function readVillage(env: Env, id: string): Promise<PreviewVillage | null> {
+async function rpc<T>(env: Env, fn: string, body: object): Promise<T | null> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 2500);
   try {
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/snowvill_get_village`, {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_village_id: id }),
+      body: JSON.stringify(body),
       signal: ctl.signal,
     });
-    return res.ok ? ((await res.json()) as PreviewVillage | null) : null;
+    return res.ok ? ((await res.json()) as T | null) : null;
   } catch {
     return null;
   } finally {
@@ -41,8 +42,12 @@ export default {
     const id = url.searchParams.get("id") ?? "";
     if (!isCrawler(req.headers.get("user-agent")) || !VILLAGE_ID.test(id) || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return page;
     if (!(page.headers.get("content-type") ?? "").includes("text/html")) return page;
-    const village = await readVillage(env, id);
-    const p = village && villagePreview(village, url.origin);
+    const code = url.searchParams.get("seat") ?? "";
+    const [village, seat] = await Promise.all([
+      rpc<PreviewVillage>(env, "snowvill_get_village", { p_village_id: id }),
+      SEAT_CODE.test(code) ? rpc<{ name?: string }>(env, "snowvill_seat_lookup", { p_village_id: id, p_seat: code }) : null,
+    ]);
+    const p = village && villagePreview(village, url.origin, { seatName: seat?.name ?? null, level: koreaSnowLevel(Date.now()) });
     if (!p) return page;
     const set = (attr: string, value: string) => ({ element: (e: { setAttribute(n: string, v: string): void }) => e.setAttribute(attr, value) });
     const out = new HTMLRewriter()

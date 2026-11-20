@@ -131,6 +131,18 @@ export interface Village {
   locked?: boolean;
   /** The signed-in caller's relation to the village (server). */
   me?: { role: MemberRole; houseId: string | null };
+  /** Empty lots the owner keeps for a named friend (server; the personal link's code is never here). */
+  seats?: Seat[];
+}
+
+export interface Seat {
+  slot: number;
+  name: string;
+}
+
+/** The reserved spot on this lot, if any. */
+export function seatAt(village: Pick<Village, "seats">, slot: number): Seat | undefined {
+  return village.seats?.find((s) => s.slot === slot);
 }
 
 export type VillageVisibility = "public" | "private";
@@ -248,6 +260,11 @@ function emptySlots(village: Village): number[] {
 /** Lots that can be claimed now (lots 0…capacity-1 without a house; none once the village is full). */
 export function freeSlots(village: Village): number[] {
   return isFull(village) ? [] : emptySlots(village);
+}
+
+/** Free lots anyone may take: free lots minus the ones kept for a friend (`ownSeat`: the lot kept for this visitor). */
+export function claimableSlots(village: Village, ownSeat: number | null = null): number[] {
+  return freeSlots(village).filter((s) => s === ownSeat || !seatAt(village, s));
 }
 
 /** Lots not yet opened (closed districts or second halves). */

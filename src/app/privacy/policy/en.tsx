@@ -60,6 +60,9 @@ export default function PolicyEn() {
             <b>Neighbor gift records</b> (optional): the kind of sticker left at a neighbor&apos;s door, the giving and receiving houses, and the time. Shown inside the village; deleted with the house or village.
           </li>
           <li>
+            <b>Saved spots</b> (optional): the lot the village creator saved for a friend, the friend&apos;s name as the creator typed it, and the code of that friend&apos;s link. The name is shown inside the village and in that link&apos;s preview; deleted when the friend moves in, the spot is released, or the village is deleted.
+          </li>
+          <li>
             <b>In-app purchase records</b> (when you buy a village expansion in the Snow Village app): install ID (used as the
             purchasing account), transaction number, product, amount and currency paid, store (App Store / Google Play), purchase and
             refund times, and the village the purchase was applied to. Used to verify purchases, apply them to the village and handle

@@ -8,8 +8,8 @@ import { houseStyleLabel, LOTS } from "@/lib/map";
 import { useT } from "@/lib/i18n/I18nProvider";
 import {
   charLength,
+  claimableSlots,
   DIRECTIONS,
-  freeSlots,
   HOUSE_STYLES,
   MESSAGE_MAX,
   NICKNAME_MAX,
@@ -34,6 +34,8 @@ interface ClaimHouseSheetProps {
   intro?: string;
   /** Simulated network latency for the mock submit (ms). */
   latencyMs?: number;
+  /** The lot the owner kept for this visitor (personal link): its code, lot and the name to start with. */
+  seat?: { code: string; slot: number; name: string } | null;
 }
 
 type Draft = { nickname: string; style: HouseStyle; direction: Direction; message: string; photo: string | null };
@@ -42,7 +44,7 @@ const EMPTY_DRAFT: Draft = { nickname: "", style: "brick", direction: 0, message
 const PICKER_STYLES = HOUSE_STYLES.filter((s) => s !== "sage" && s !== "indigo");
 
 /** S04 — claim an empty house. The draft survives close/reopen and failures. */
-export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlot, intro, latencyMs = 450 }: ClaimHouseSheetProps) {
+export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlot, intro, latencyMs = 450, seat = null }: ClaimHouseSheetProps) {
   const store = useVillageStore();
   const t = useT();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -65,8 +67,15 @@ export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlo
     setFacingFor(lot.slot);
     setDraft((d) => ({ ...d, direction: lot.facing }));
   }
+  // Personal link: start with the name the owner wrote (once; the friend may change it).
+  const [prefilled, setPrefilled] = useState<string | null>(null);
+  if (seat && slot === seat.slot && prefilled !== seat.code) {
+    setPrefilled(seat.code);
+    setDraft((d) => (d.nickname ? d : { ...d, nickname: seat.name.slice(0, NICKNAME_MAX) }));
+  }
+  const ownSeat = seat?.slot ?? null;
   const messageLen = charLength(draft.message);
-  const nextFree = freeSlots(village).filter((s) => s !== slot);
+  const nextFree = claimableSlots(village, ownSeat).filter((s) => s !== slot);
   const simulated = store.isLocal(village.id);
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
@@ -110,7 +119,7 @@ export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlo
       await new Promise((r) => setTimeout(r, latencyMs));
       if (simCollision) store.simulateFriendClaim(village.id, slot);
     }
-    const result = await store.claimHouse(village.id, slot, draft);
+    const result = await store.claimHouse(village.id, slot, draft, seat && slot === seat.slot ? seat.code : null);
     setSubmitting(false);
 
     if (result.ok) {
@@ -127,6 +136,12 @@ export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlo
         break;
       case "VILLAGE_FULL":
         setSubmitError(t("claim.villageFull"));
+        break;
+      case "SEAT_RESERVED":
+        setSubmitError(t("claim.seatReserved"));
+        break;
+      case "SEAT_GONE":
+        setSubmitError(t("seat.gone"));
         break;
       case "ALREADY_JOINED":
         setSubmitError(t("claim.alreadyJoined"));
@@ -145,7 +160,7 @@ export function ClaimHouseSheet({ village, slot, onClose, onClaimed, onChangeSlo
     }
   }
 
-  const freeAfterCollision = freeSlots(village).filter((s) => s !== slot);
+  const freeAfterCollision = claimableSlots(village, ownSeat).filter((s) => s !== slot);
 
   return (
     <BottomSheet

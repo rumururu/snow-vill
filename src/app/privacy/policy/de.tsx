@@ -62,6 +62,9 @@ export default function PolicyDe() {
             <b>Geschenke unter Nachbarn</b> (optional): Art des Stickers vor der Tür, gebendes und empfangendes Haus, Zeitpunkt. Im Dorf sichtbar; wird mit dem Haus oder Dorf gelöscht.
           </li>
           <li>
+            <b>Freigehaltene Plätze</b> (optional): das Grundstück, das die Person, die das Dorf erstellt hat, für jemanden freihält, der eingegebene Name und der Code des Links für diese Person. Der Name ist im Dorf und in der Vorschau dieses Links sichtbar; wird gelöscht, wenn die Person einzieht, der Platz freigegeben oder das Dorf gelöscht wird.
+          </li>
+          <li>
             <b>In-App-Kaufdaten</b> (beim Kauf einer Dorferweiterung in der Snow Village App): Installations-ID (als Kaufkonto
             verwendet), Transaktionsnummer, Produkt, Zahlungsbetrag und Währung, Store (App Store / Google Play), Kauf- und
             Erstattungszeitpunkt sowie das Dorf, für das der Kauf eingelöst wurde. Sie dienen der Kaufbestätigung, der Anwendung auf

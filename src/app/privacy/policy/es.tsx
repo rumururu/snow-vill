@@ -62,6 +62,9 @@ export default function PolicyEs() {
             <b>Registro de regalos entre vecinos</b> (opcional): el tipo de adorno dejado en la puerta de un vecino, las casas que lo dan y lo reciben, y la hora. Se muestra dentro del pueblo; se elimina con la casa o el pueblo.
           </li>
           <li>
+            <b>Sitios guardados</b> (opcional): el solar que quien creó el pueblo guardó para un amigo, el nombre del amigo tal como lo escribió y el código del enlace de ese amigo. El nombre se muestra dentro del pueblo y en la vista previa de ese enlace; se elimina cuando el amigo se muda, se libera el sitio o se elimina el pueblo.
+          </li>
+          <li>
             <b>Registro de compras dentro de la app</b> (al comprar una ampliación del pueblo en la app Snow Village): ID de
             instalación (usado como cuenta de compra), número de transacción, producto, importe y moneda del pago, tienda (App Store /
             Google Play), hora de compra y de reembolso, y el pueblo en el que se usó el pase. Se usa para verificar la compra,

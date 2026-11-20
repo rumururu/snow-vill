@@ -7,8 +7,16 @@ export type SnowLevel = 0 | 1 | 2;
 /** Flakes on screen per level (light, steady, heavy). */
 export const FLAKE_COUNT: Record<SnowLevel, number> = { 0: 50, 1: 90, 2: 150 };
 
+/** Message keys for "today it is snowing like this in our village" (invite sheet, share text). */
+export const WEATHER_KEY = ["weather.light", "weather.steady", "weather.heavy"] as const;
+
 export function snowLevel(date: Date): SnowLevel {
-  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+  return snowLevelOn(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Level for a calendar day (month 0–11). The link-preview Worker passes the Korean date. */
+export function snowLevelOn(year: number, month: number, day0: number): SnowLevel {
+  const day = Math.floor(Date.UTC(year, month, day0) / 86_400_000);
   const r = (((day * 37) % 10) + 10) % 10;
   return r < 3 ? 0 : r < 7 ? 1 : 2;
 }

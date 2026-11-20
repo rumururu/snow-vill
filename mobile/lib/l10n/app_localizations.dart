@@ -1043,6 +1043,126 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'내 집을 먼저 지으면 이웃에게 선물을 둘 수 있어요.'**
   String get giftNeedHouse;
+
+  /// No description provided for @seatTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 자리 맡아 두기'**
+  String get seatTitle;
+
+  /// No description provided for @seatLead.
+  ///
+  /// In ko, this message translates to:
+  /// **'꼭 왔으면 하는 친구가 있나요? 이름을 적으면 빈 집터 하나를 그 친구 자리로 맡아 두고, 그 친구에게 보낼 링크를 만들어요.'**
+  String get seatLead;
+
+  /// No description provided for @seatName.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 이름'**
+  String get seatName;
+
+  /// No description provided for @seatNamePlaceholder.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 하늘'**
+  String get seatNamePlaceholder;
+
+  /// No description provided for @seatReserve.
+  ///
+  /// In ko, this message translates to:
+  /// **'자리 맡기'**
+  String get seatReserve;
+
+  /// No description provided for @seatCopyLink.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크 복사'**
+  String get seatCopyLink;
+
+  /// No description provided for @seatRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'자리 풀기'**
+  String get seatRelease;
+
+  /// No description provided for @seatCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님 링크를 복사했어요. 그 친구에게 보내 주세요.'**
+  String seatCopied(String name);
+
+  /// No description provided for @seatNoFree.
+  ///
+  /// In ko, this message translates to:
+  /// **'맡아 둘 빈 집터가 없어요.'**
+  String get seatNoFree;
+
+  /// No description provided for @seatChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 자리'**
+  String seatChip(String name);
+
+  /// No description provided for @seatReservedFor.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님 자리로 맡아 둔 집터예요. 다른 빈 집터를 골라 주세요.'**
+  String seatReservedFor(String name);
+
+  /// No description provided for @seatWelcome.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님 자리를 맡아 뒀어요! 이름은 바꿔도 돼요.'**
+  String seatWelcome(String name);
+
+  /// No description provided for @seatGone.
+  ///
+  /// In ko, this message translates to:
+  /// **'맡아 둔 자리가 없어졌어요. 다른 빈 집터에 지어 주세요.'**
+  String get seatGone;
+
+  /// No description provided for @seatFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'자리를 맡지 못했어요. 잠시 후 다시 시도해 주세요.'**
+  String get seatFailed;
+
+  /// No description provided for @seatSlotTaken.
+  ///
+  /// In ko, this message translates to:
+  /// **'그 집터에는 방금 다른 친구가 입주했어요.'**
+  String get seatSlotTaken;
+
+  /// No description provided for @seatShareText.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}, 우리 겨울 마을에 네 자리를 맡아 뒀어 ❄️ 와서 집 지어 줘!'**
+  String seatShareText(String name);
+
+  /// No description provided for @errSeatReserved.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 집터는 다른 친구 자리로 맡아 둔 곳이에요. 다른 빈 집을 골라 주세요.'**
+  String get errSeatReserved;
+
+  /// No description provided for @weatherLight.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 우리 마을엔 눈발이 날려요 ❄️'**
+  String get weatherLight;
+
+  /// No description provided for @weatherSteady.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 우리 마을엔 눈이 소복소복 내려요 ❄️'**
+  String get weatherSteady;
+
+  /// No description provided for @weatherHeavy.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️'**
+  String get weatherHeavy;
 }
 
 class _AppLocalizationsDelegate

@@ -528,4 +528,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get giftNeedHouse =>
       'Build your own house first to leave gifts for neighbors.';
+
+  @override
+  String get seatTitle => 'Save a spot for a friend';
+
+  @override
+  String get seatLead =>
+      'Someone you really want here? Enter their name to keep an empty lot for them, and get a link just for them.';
+
+  @override
+  String get seatName => 'Friend\'s name';
+
+  @override
+  String get seatNamePlaceholder => 'e.g. Sky';
+
+  @override
+  String get seatReserve => 'Save spot';
+
+  @override
+  String get seatCopyLink => 'Copy link';
+
+  @override
+  String get seatRelease => 'Release';
+
+  @override
+  String seatCopied(String name) {
+    return 'Copied $name\'s link. Send it to them.';
+  }
+
+  @override
+  String get seatNoFree => 'There\'s no empty lot left to save.';
+
+  @override
+  String seatChip(String name) {
+    return '$name\'s spot';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return 'This lot is saved for $name. Please pick another empty lot.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return 'We saved a spot for you, $name! You can change the name.';
+  }
+
+  @override
+  String get seatGone =>
+      'The spot saved for you is gone. Please build on another empty lot.';
+
+  @override
+  String get seatFailed =>
+      'Couldn\'t save the spot. Please try again in a moment.';
+
+  @override
+  String get seatSlotTaken => 'Another friend just moved into that lot.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, I saved you a spot in our winter village ❄️ Come build your house!';
+  }
+
+  @override
+  String get errSeatReserved =>
+      'This lot is saved for another friend. Please pick another empty one.';
+
+  @override
+  String get weatherLight => 'Snow flurries in our village today ❄️';
+
+  @override
+  String get weatherSteady => 'Soft snow is falling in our village today ❄️';
+
+  @override
+  String get weatherHeavy =>
+      'Big fluffy snow is falling in our village today ❄️';
 }

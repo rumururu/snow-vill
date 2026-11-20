@@ -297,5 +297,60 @@
         "type": "String"
       }
     }
-  }
+  },
+  "seatTitle": "친구 자리 맡아 두기",
+  "seatLead": "꼭 왔으면 하는 친구가 있나요? 이름을 적으면 빈 집터 하나를 그 친구 자리로 맡아 두고, 그 친구에게 보낼 링크를 만들어요.",
+  "seatName": "친구 이름",
+  "seatNamePlaceholder": "예: 하늘",
+  "seatReserve": "자리 맡기",
+  "seatCopyLink": "링크 복사",
+  "seatRelease": "자리 풀기",
+  "seatCopied": "{name}님 링크를 복사했어요. 그 친구에게 보내 주세요.",
+  "@seatCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatNoFree": "맡아 둘 빈 집터가 없어요.",
+  "seatChip": "{name} 자리",
+  "@seatChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatReservedFor": "{name}님 자리로 맡아 둔 집터예요. 다른 빈 집터를 골라 주세요.",
+  "@seatReservedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatWelcome": "{name}님 자리를 맡아 뒀어요! 이름은 바꿔도 돼요.",
+  "@seatWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatGone": "맡아 둔 자리가 없어졌어요. 다른 빈 집터에 지어 주세요.",
+  "seatFailed": "자리를 맡지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "seatSlotTaken": "그 집터에는 방금 다른 친구가 입주했어요.",
+  "seatShareText": "{name}, 우리 겨울 마을에 네 자리를 맡아 뒀어 ❄️ 와서 집 지어 줘!",
+  "@seatShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errSeatReserved": "이 집터는 다른 친구 자리로 맡아 둔 곳이에요. 다른 빈 집을 골라 주세요.",
+  "weatherLight": "오늘 우리 마을엔 눈발이 날려요 ❄️",
+  "weatherSteady": "오늘 우리 마을엔 눈이 소복소복 내려요 ❄️",
+  "weatherHeavy": "오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️"
 }

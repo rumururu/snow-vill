@@ -252,7 +252,7 @@ class HomeScreen extends ConsumerWidget {
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
               onPressed: () {
-                final parsed = parseVillageId(controller.text);
+                final parsed = villageRouteFor(controller.text);
                 if (parsed == null) {
                   setState(() => error = l.linkInvalid);
                 } else {
@@ -265,6 +265,6 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (id != null && context.mounted) context.push('/v/$id');
+    if (id != null && context.mounted) context.push(id);
   }
 }

@@ -222,7 +222,11 @@ class Village {
     this.locked = false,
     this.myRole,
     this.myHouseId,
+    this.seats = const [],
   });
+
+  /// Empty lots the owner keeps for a named friend (the personal link's code is never here).
+  final List<Seat> seats;
 
   /// Private: only the owner, residents and approved members see the houses.
   final bool isPrivate;
@@ -276,6 +280,11 @@ class Village {
               .map((h) => House.fromJson(h as Map<String, dynamic>))
               .toList()
             ..sort((a, b) => a.slot.compareTo(b.slot)),
+      seats: [
+        for (final s in (j['seats'] as List?) ?? const [])
+          if (s is Map && s['slot'] is num && s['name'] is String)
+            Seat((s['slot'] as num).toInt(), s['name'] as String),
+      ],
     );
   }
 
@@ -285,6 +294,7 @@ class Village {
     PathStyle? pathStyle,
     Map<String, Offset>? decor,
     bool? isPrivate,
+    List<Seat>? seats,
   }) => Village(
     id: id,
     name: name,
@@ -297,7 +307,22 @@ class Village {
     locked: locked,
     myRole: myRole,
     myHouseId: myHouseId,
+    seats: seats ?? this.seats,
   );
+
+  /// The spot kept for a friend on this lot, if any.
+  Seat? seatAt(int slot) {
+    for (final s in seats) {
+      if (s.slot == slot) return s;
+    }
+    return null;
+  }
+
+  /// Free lots anyone may take: kept lots are left out, except [ownSeat] (the lot kept for this visitor).
+  List<int> claimableSlots([int? ownSeat]) => [
+    for (final s in freeSlots)
+      if (s == ownSeat || seatAt(s) == null) s,
+  ];
 
   House? houseAt(int slot) {
     for (final h in houses) {
@@ -334,4 +359,11 @@ class Village {
     for (var i = 0; i < maxCapacity; i++)
       if (!isHalfOpen(openHalves, i)) i,
   ];
+}
+
+/// An empty lot the owner keeps for a named friend.
+class Seat {
+  const Seat(this.slot, this.name);
+  final int slot;
+  final String name;
 }

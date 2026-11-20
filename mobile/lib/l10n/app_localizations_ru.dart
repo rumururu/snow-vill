@@ -527,4 +527,78 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get giftNeedHouse =>
       'Сначала постройте свой дом, чтобы оставлять подарки соседям.';
+
+  @override
+  String get seatTitle => 'Оставить место для друга';
+
+  @override
+  String get seatLead =>
+      'Хотите, чтобы кто-то обязательно пришёл? Впишите имя — мы оставим для него пустой участок и сделаем ссылку только для него.';
+
+  @override
+  String get seatName => 'Имя друга';
+
+  @override
+  String get seatNamePlaceholder => 'например, Небо';
+
+  @override
+  String get seatReserve => 'Оставить место';
+
+  @override
+  String get seatCopyLink => 'Копировать ссылку';
+
+  @override
+  String get seatRelease => 'Освободить';
+
+  @override
+  String seatCopied(String name) {
+    return 'Ссылка для $name скопирована. Отправьте её.';
+  }
+
+  @override
+  String get seatNoFree => 'Свободных участков, чтобы оставить, нет.';
+
+  @override
+  String seatChip(String name) {
+    return 'Место $name';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return 'Этот участок оставлен для $name. Выберите другой свободный участок.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return '$name, мы оставили для тебя место! Имя можно изменить.';
+  }
+
+  @override
+  String get seatGone =>
+      'Оставленного для вас места больше нет. Постройте дом на другом свободном участке.';
+
+  @override
+  String get seatFailed =>
+      'Не удалось оставить место. Попробуйте ещё раз чуть позже.';
+
+  @override
+  String get seatSlotTaken => 'На этот участок только что заехал другой друг.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, я оставил(а) тебе место в нашей зимней деревне ❄️ Приходи строить дом!';
+  }
+
+  @override
+  String get errSeatReserved =>
+      'Этот участок оставлен для другого друга. Выберите другой.';
+
+  @override
+  String get weatherLight => 'Сегодня в нашей деревне летят снежинки ❄️';
+
+  @override
+  String get weatherSteady => 'Сегодня в нашей деревне тихо идёт снег ❄️';
+
+  @override
+  String get weatherHeavy => 'Сегодня в нашей деревне валит пушистый снег ❄️';
 }

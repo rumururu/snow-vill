@@ -18,6 +18,7 @@ import '../data/validation.dart';
 import '../l10n/app_localizations.dart';
 import '../scene/geometry.dart' as geo;
 import '../scene/village_scene.dart';
+import '../scene/weather.dart';
 import '../state/providers.dart';
 import '../ui/common.dart';
 import 'account_sheet.dart';
@@ -47,9 +48,17 @@ String styleName(BuildContext context, geo.VillageGeometry? g, HouseStyle s) {
 }
 
 class VillageScreen extends ConsumerStatefulWidget {
-  const VillageScreen({super.key, required this.villageId, this.isNew = false});
+  const VillageScreen({
+    super.key,
+    required this.villageId,
+    this.isNew = false,
+    this.seatCode,
+  });
   final String villageId;
   final bool isNew;
+
+  /// A friend's personal link (`?seat=`): open the lot the owner kept for them.
+  final String? seatCode;
 
   @override
   ConsumerState<VillageScreen> createState() => _VillageScreenState();
@@ -62,6 +71,14 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   String? _seenChecked; // village whose new-neighbor count was already told
   int _seenHouses = -1;
   bool _pushChecked = false;
+
+  /// The lot kept for this visitor (personal link), once looked up.
+  Seat? _seat;
+  bool _seatChecked = false;
+
+  /// The visitor's kept lot while the village still has it (taken or released → a plain visit).
+  Seat? _activeSeat(Village v) =>
+      _seat != null && v.seatAt(_seat!.slot) != null ? _seat : null;
 
   /// Village look being edited (owner): draft path style + moved decorations; null = not editing.
   ({PathStyle pathStyle, Map<String, Offset> decor})? _look;
@@ -103,12 +120,35 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       _openUpgrade(v, district: slot ~/ 6);
       return;
     }
+    final kept = v.seatAt(slot);
+    if (kept != null && slot != _activeSeat(v)?.slot) {
+      // The owner manages kept lots from the invite sheet; everyone else is told whose lot it is.
+      if (isOwnerOf(ref.read(identityProvider), v)) {
+        _openInvite(v);
+      } else {
+        showToast(context, l.seatReservedFor(kept.name));
+      }
+      return;
+    }
     final mine = myHouseIdIn(ref.read(identityProvider), v);
     if (mine != null && v.houses.any((h) => h.id == mine)) {
       showToast(context, l.alreadyHaveHouse);
       return;
     }
     _openClaim(v, slot);
+  }
+
+  /// Personal link: look up the kept lot once and open it with the friend's name filled in.
+  Future<void> _openSeat(Village v, String code) async {
+    final seat = await _notifier.lookupSeat(code);
+    if (!mounted) return;
+    if (seat == null) {
+      showToast(context, AppLocalizations.of(context).seatGone);
+      return;
+    }
+    setState(() => _seat = seat);
+    final latest = ref.read(villageProvider(widget.villageId)).value ?? v;
+    _openClaim(latest, seat.slot);
   }
 
   Future<void> _openClaim(Village v, int slot, {bool intro = false}) async {
@@ -122,6 +162,8 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
         draft: _draft,
         intro: intro,
         styleLabel: _styleLabel,
+        seat: _activeSeat(v)?.slot == slot ? _seat : null,
+        seatCode: _activeSeat(v)?.slot == slot ? widget.seatCode : null,
       ),
     );
     if (!mounted || result == null) return;
@@ -200,10 +242,26 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   Future<void> _openInvite(Village v) async {
     final l = AppLocalizations.of(context);
     final url = inviteUrl(v.id);
+    final weather = switch (snowLevel(DateTime.now())) {
+      0 => l.weatherLight,
+      1 => l.weatherSteady,
+      _ => l.weatherHeavy,
+    };
+    final keepSeats =
+        isOwnerOf(ref.read(identityProvider), v) &&
+        !v.isPrivate &&
+        ref.read(remoteApiProvider) != null;
     await showModalBottomSheet<void>(
       context: context,
-      builder: (c) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (c) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          24 + MediaQuery.of(c).viewInsets.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,6 +272,23 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: SvColors.night,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              key: const ValueKey('weather-line'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: SvColors.night,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                weather,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: SvColors.ivory,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -230,7 +305,10 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
             FilledButton(
               key: const ValueKey('share-invite'),
               onPressed: () => SharePlus.instance.share(
-                ShareParams(text: l.shareText(url), subject: v.name),
+                ShareParams(
+                  text: '$weather\n${l.shareText(url)}',
+                  subject: v.name,
+                ),
               ),
               child: Text(l.shareLink),
             ),
@@ -242,6 +320,10 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
               },
               child: Text(l.copyLink),
             ),
+            if (keepSeats) ...[
+              const SizedBox(height: 16),
+              _KeepSeats(villageId: v.id),
+            ],
             const SizedBox(height: 12),
             Text(
               l.inviteNote,
@@ -460,6 +542,20 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       }
     }
 
+    if (village != null &&
+        geometry != null &&
+        !village.locked &&
+        widget.seatCode != null &&
+        !_seatChecked) {
+      _seatChecked = true;
+      if (myHouseIdIn(identity, village) == null) {
+        final code = widget.seatCode!;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => mounted ? _openSeat(village, code) : null,
+        );
+      }
+    }
+
     Widget body;
     if (village == null && async.isLoading || geometry == null) {
       body = const Center(child: CircularProgressIndicator());
@@ -604,7 +700,10 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                     ? (h.nickname.isEmpty
                           ? l.blockedHouse
                           : l.frameTitle(h.nickname))
+                    : village.seatAt(slot) != null
+                    ? '${slot + 1} · ${l.seatChip(village.seatAt(slot)!.name)}'
                     : '${slot + 1} · ${l.makeMyHouse}',
+                seatLabel: l.seatChip,
                 districtLabel: (d) =>
                     l.lockedDistrict(geometry.districts[d].name(lang)),
                 edit: switch (_look) {
@@ -660,10 +759,20 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                               )
                             : FilledButton(
                                 key: const ValueKey('make-house'),
-                                onPressed: () => _openClaim(
-                                  village,
-                                  village.freeSlots.first,
-                                ),
+                                onPressed: () {
+                                  final seat = _activeSeat(village);
+                                  final free = village.claimableSlots(
+                                    seat?.slot,
+                                  );
+                                  if (free.isEmpty) {
+                                    showToast(context, l.errVillageFull);
+                                  } else {
+                                    _openClaim(
+                                      village,
+                                      seat?.slot ?? free.first,
+                                    );
+                                  }
+                                },
                                 child: Text(
                                   l.makeMyHouse,
                                   textAlign: TextAlign.center,
@@ -955,11 +1064,17 @@ class _ClaimSheet extends ConsumerStatefulWidget {
     required this.draft,
     required this.intro,
     required this.styleLabel,
+    this.seat,
+    this.seatCode,
   });
   final String villageId;
   final int slot;
   final _Draft draft;
   final bool intro;
+
+  /// Moving into the lot kept for this friend: the name to start with and the personal link's code.
+  final Seat? seat;
+  final String? seatCode;
   final String Function(AppLocalizations, HouseStyle) styleLabel;
 
   @override
@@ -967,7 +1082,11 @@ class _ClaimSheet extends ConsumerStatefulWidget {
 }
 
 class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
-  late final _nick = TextEditingController(text: widget.draft.nickname);
+  late final _nick = TextEditingController(
+    text: widget.draft.nickname.isEmpty && widget.seat != null
+        ? widget.seat!.name
+        : widget.draft.nickname,
+  );
   late final _msg = TextEditingController(text: widget.draft.message);
   String? _nickError;
   String? _msgError;
@@ -1023,6 +1142,7 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
           direction: widget.draft.direction,
           message: _msg.text,
           photo: widget.draft.photo,
+          seat: widget.seatCode,
         );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -1034,13 +1154,15 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
         ref
             .read(villageProvider(widget.villageId))
             .value
-            ?.freeSlots
+            ?.claimableSlots(widget.seat?.slot)
             .where((s) => s != widget.slot)
             .toList() ??
         [];
     setState(() {
       _submitError = trKey(l, r.error!);
-      _moveTo = r.error == 'errSlotTaken' && free.isNotEmpty
+      _moveTo =
+          (r.error == 'errSlotTaken' || r.error == 'errSeatReserved') &&
+              free.isNotEmpty
           ? free.first
           : null;
     });
@@ -1086,16 +1208,19 @@ class _ClaimSheetState extends ConsumerState<_ClaimSheet> {
                     color: SvColors.night,
                   ),
                 ),
-                if (widget.intro) ...[
+                if (widget.intro || widget.seat != null) ...[
                   const SizedBox(height: 10),
                   Container(
+                    key: const ValueKey('claim-intro'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: SvColors.glow.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      l.firstHouseIntro,
+                      widget.seat != null
+                          ? l.seatWelcome(widget.seat!.name)
+                          : l.firstHouseIntro,
                       style: const TextStyle(color: SvColors.night),
                     ),
                   ),
@@ -2241,6 +2366,177 @@ class _MembersSheetState extends ConsumerState<_MembersSheet> {
                   child: Text(l.removeMember),
                 ),
               ]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Owner: keep an empty lot for a named friend and copy that friend's own link (message + link).
+class _KeepSeats extends ConsumerStatefulWidget {
+  const _KeepSeats({required this.villageId});
+  final String villageId;
+
+  @override
+  ConsumerState<_KeepSeats> createState() => _KeepSeatsState();
+}
+
+class _KeepSeatsState extends ConsumerState<_KeepSeats> {
+  final _name = TextEditingController();
+  bool _busy = false;
+  String? _status;
+
+  VillageNotifier get _notifier =>
+      ref.read(villageProvider(widget.villageId).notifier);
+
+  Future<bool> _hand(int slot, String who) async {
+    final l = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    final r = await _notifier.setSeat(slot, who);
+    if (!mounted) return false;
+    setState(() => _busy = false);
+    if (!r.ok) {
+      setState(() => _status = trKey(l, r.error!));
+      return false;
+    }
+    final link = seatUrl(widget.villageId, r.value as String);
+    await Clipboard.setData(
+      ClipboardData(text: '${l.seatShareText(who)}\n$link'),
+    );
+    if (mounted) setState(() => _status = l.seatCopied(who));
+    return true;
+  }
+
+  Future<void> _keep(Village v) async {
+    final l = AppLocalizations.of(context);
+    final who = _name.text.trim();
+    if (who.isEmpty) return;
+    final free = v.claimableSlots();
+    if (free.isEmpty) {
+      setState(() => _status = l.seatNoFree);
+      return;
+    }
+    if (await _hand(free.first, who)) _name.clear();
+  }
+
+  Future<void> _release(int slot) async {
+    setState(() => _busy = true);
+    final r = await _notifier.clearSeat(slot);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = r.ok ? null : trKey(AppLocalizations.of(context), r.error!);
+    });
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final v = ref.watch(villageProvider(widget.villageId)).value;
+    if (v == null) return const SizedBox.shrink();
+    return Container(
+      key: const ValueKey('keep-seats'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '🔖 ${l.seatTitle}',
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: SvColors.night,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.seatLead,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.4,
+              color: SvColors.night.withValues(alpha: 0.7),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('seat-name'),
+                  controller: _name,
+                  maxLength: 10,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _busy ? null : _keep(v),
+                  decoration: InputDecoration(
+                    labelText: l.seatName,
+                    hintText: l.seatNamePlaceholder,
+                    counterText: '',
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const ValueKey('seat-reserve'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: SvColors.glow,
+                  foregroundColor: SvColors.night,
+                  minimumSize: const Size(64, 44),
+                ),
+                onPressed: _busy ? null : () => _keep(v),
+                child: Text(l.seatReserve),
+              ),
+            ],
+          ),
+          for (final st in v.seats)
+            Container(
+              key: ValueKey('seat-${st.slot}'),
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(left: 12),
+              decoration: BoxDecoration(
+                color: SvColors.sky,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.seatChip(st.name),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: SvColors.night,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => _hand(st.slot, st.name),
+                    child: Text(l.seatCopyLink),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => _release(st.slot),
+                    child: Text(l.seatRelease),
+                  ),
+                ],
+              ),
+            ),
+          if (_status != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _status!,
+              key: const ValueKey('seat-status'),
+              style: const TextStyle(fontSize: 12, color: SvColors.night),
+            ),
           ],
         ],
       ),

@@ -40,6 +40,7 @@ class VillageMapView extends StatefulWidget {
     this.onDistrictTap,
     this.slotLabel,
     this.districtLabel,
+    this.seatLabel,
     this.interactive = true,
     this.edit,
   });
@@ -58,6 +59,9 @@ class VillageMapView extends StatefulWidget {
   final void Function(int district)? onDistrictTap;
   final String Function(int slot, House? house)? slotLabel;
   final String Function(int district)? districtLabel;
+
+  /// Name tag text for a lot kept for a friend ("하늘 자리"); null = no tags.
+  final String Function(String name)? seatLabel;
 
   @override
   State<VillageMapView> createState() => _VillageMapViewState();
@@ -691,6 +695,28 @@ class _VillageMapViewState extends State<VillageMapView> {
           ),
         ),
       );
+    }
+
+    // Dashed name tags on lots the owner keeps for a friend.
+    final seatLabel = widget.seatLabel;
+    if (widget.interactive && seatLabel != null) {
+      for (final st in v.seats) {
+        if (v.houseAt(st.slot) != null || st.slot >= g.lots.length) continue;
+        final lot = g.lots[st.slot];
+        final c = w(project(lot.i, lot.j, lot.z));
+        layers.add(
+          Positioned(
+            key: ValueKey('seat-chip-${st.slot}'),
+            left: c.dx - 120,
+            top: c.dy - tile * 0.35 - 20,
+            width: 240,
+            height: 40,
+            child: IgnorePointer(
+              child: Center(child: _SeatChip(text: seatLabel(st.name))),
+            ),
+          ),
+        );
+      }
     }
 
     if (widget.edit != null) layers.add(_handles(world, v));
@@ -1652,4 +1678,57 @@ class _NameChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SeatChip extends StatelessWidget {
+  const _SeatChip({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      foregroundPainter: _DashedPill(),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 230),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xE0F6F0E4),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1C284A),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dashed glow-coloured outline of a pill (the web's stroke-dasharray).
+class _DashedPill extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    );
+    final paint = Paint()
+      ..color = const Color(0xFFE7B66B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    for (final m in (Path()..addRRect(r)).computeMetrics()) {
+      for (double d = 0; d < m.length; d += 12) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 7, m.length)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedPill old) => false;
 }

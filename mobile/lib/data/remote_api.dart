@@ -48,6 +48,12 @@ class RemoteError implements Exception {
   String toString() => 'RemoteError($code, $status)';
 }
 
+/// Why the owner could not keep a lot ('FORBIDDEN' | 'PRIVATE' | 'SLOT_TAKEN' | 'SLOT_LOCKED' | 'NOT_FOUND').
+class SeatFailure implements Exception {
+  const SeatFailure(this.reason);
+  final String reason;
+}
+
 enum ClaimFailure {
   slotTaken,
   villageFull,
@@ -56,6 +62,12 @@ enum ClaimFailure {
 
   /// Private village and the caller is not the owner or an approved member.
   privateVillage,
+
+  /// The lot is kept for another friend.
+  seatReserved,
+
+  /// The personal link's spot is gone (taken, released or never there).
+  seatGone,
 }
 
 /// A village in the signed-in account's list (`snowvill_my_villages`).
@@ -241,19 +253,24 @@ class RemoteApi {
     required HouseStyle style,
     required int direction,
     required String message,
+
+    /// Code of the lot the owner kept for this friend (personal link); the server takes the lot from it.
+    String? seat,
   }) async {
     final Map<String, dynamic> r;
+    final fields = {
+      'p_install_id': installId,
+      'p_village_id': villageId,
+      'p_nickname': nickname,
+      'p_style': style.name,
+      'p_message': message,
+      'p_direction': direction,
+    };
     try {
       r = Map<String, dynamic>.from(
-        await _rpc('snowvill_claim_house', {
-              'p_install_id': installId,
-              'p_village_id': villageId,
-              'p_slot': slot,
-              'p_nickname': nickname,
-              'p_style': style.name,
-              'p_message': message,
-              'p_direction': direction,
-            })
+        await (seat != null
+                ? _rpc('snowvill_claim_seat', {...fields, 'p_seat': seat})
+                : _rpc('snowvill_claim_house', {...fields, 'p_slot': slot}))
             as Map,
       );
     } on RemoteError catch (e) {
@@ -276,8 +293,62 @@ class RemoteApi {
       'SLOT_TAKEN' || 'SLOT_LOCKED' => ClaimFailure.slotTaken,
       'VILLAGE_FULL' => ClaimFailure.villageFull,
       'ALREADY_JOINED' => ClaimFailure.alreadyJoined,
+      'SEAT_RESERVED' => ClaimFailure.seatReserved,
+      'SEAT_GONE' => ClaimFailure.seatGone,
       _ => ClaimFailure.notFound,
     });
+  }
+
+  /// Owner: keep an empty lot for a named friend. Returns the personal link's code (the same code when the
+  /// lot is kept again), or throws [SeatFailure] with the server's reason.
+  Future<({int slot, String name, String code})> setSeat(
+    String installId,
+    String villageId,
+    String? ownerSecret,
+    int slot,
+    String name,
+  ) async {
+    final r = Map<String, dynamic>.from(
+      await _rpc('snowvill_set_seat', {
+            'p_install_id': installId,
+            'p_village_id': villageId,
+            'p_owner_secret': ownerSecret,
+            'p_slot': slot,
+            'p_name': name,
+          })
+          as Map,
+    );
+    if (r['ok'] != true) throw SeatFailure(r['reason'] as String? ?? 'FAILED');
+    return (
+      slot: (r['slot'] as num).toInt(),
+      name: r['name'] as String,
+      code: r['code'] as String,
+    );
+  }
+
+  Future<bool> clearSeat(
+    String installId,
+    String villageId,
+    String? ownerSecret,
+    int slot,
+  ) async {
+    final r = await _rpc('snowvill_clear_seat', {
+      'p_install_id': installId,
+      'p_village_id': villageId,
+      'p_owner_secret': ownerSecret,
+      'p_slot': slot,
+    });
+    return r is Map && r['ok'] == true;
+  }
+
+  /// Which lot and name a personal link stands for (null: no such spot any more).
+  Future<Seat?> seatLookup(String villageId, String code) async {
+    final r = await _rpc('snowvill_seat_lookup', {
+      'p_village_id': villageId,
+      'p_seat': code,
+    });
+    if (r is! Map || r['slot'] is! num || r['name'] is! String) return null;
+    return Seat((r['slot'] as num).toInt(), r['name'] as String);
   }
 
   /// Unspent expansion credits per price tier (1..4).

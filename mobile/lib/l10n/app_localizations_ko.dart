@@ -516,4 +516,75 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get giftNeedHouse => '내 집을 먼저 지으면 이웃에게 선물을 둘 수 있어요.';
+
+  @override
+  String get seatTitle => '친구 자리 맡아 두기';
+
+  @override
+  String get seatLead =>
+      '꼭 왔으면 하는 친구가 있나요? 이름을 적으면 빈 집터 하나를 그 친구 자리로 맡아 두고, 그 친구에게 보낼 링크를 만들어요.';
+
+  @override
+  String get seatName => '친구 이름';
+
+  @override
+  String get seatNamePlaceholder => '예: 하늘';
+
+  @override
+  String get seatReserve => '자리 맡기';
+
+  @override
+  String get seatCopyLink => '링크 복사';
+
+  @override
+  String get seatRelease => '자리 풀기';
+
+  @override
+  String seatCopied(String name) {
+    return '$name님 링크를 복사했어요. 그 친구에게 보내 주세요.';
+  }
+
+  @override
+  String get seatNoFree => '맡아 둘 빈 집터가 없어요.';
+
+  @override
+  String seatChip(String name) {
+    return '$name 자리';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return '$name님 자리로 맡아 둔 집터예요. 다른 빈 집터를 골라 주세요.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return '$name님 자리를 맡아 뒀어요! 이름은 바꿔도 돼요.';
+  }
+
+  @override
+  String get seatGone => '맡아 둔 자리가 없어졌어요. 다른 빈 집터에 지어 주세요.';
+
+  @override
+  String get seatFailed => '자리를 맡지 못했어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get seatSlotTaken => '그 집터에는 방금 다른 친구가 입주했어요.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, 우리 겨울 마을에 네 자리를 맡아 뒀어 ❄️ 와서 집 지어 줘!';
+  }
+
+  @override
+  String get errSeatReserved => '이 집터는 다른 친구 자리로 맡아 둔 곳이에요. 다른 빈 집을 골라 주세요.';
+
+  @override
+  String get weatherLight => '오늘 우리 마을엔 눈발이 날려요 ❄️';
+
+  @override
+  String get weatherSteady => '오늘 우리 마을엔 눈이 소복소복 내려요 ❄️';
+
+  @override
+  String get weatherHeavy => '오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️';
 }

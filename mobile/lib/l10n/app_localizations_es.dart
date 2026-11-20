@@ -531,4 +531,78 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get giftNeedHouse =>
       'Construye tu casa primero para dejar regalos a tus vecinos.';
+
+  @override
+  String get seatTitle => 'Guardar un sitio para un amigo';
+
+  @override
+  String get seatLead =>
+      '¿Hay alguien a quien quieras sí o sí? Escribe su nombre para guardarle un solar vacío y crear un enlace solo para esa persona.';
+
+  @override
+  String get seatName => 'Nombre del amigo';
+
+  @override
+  String get seatNamePlaceholder => 'p. ej. Cielo';
+
+  @override
+  String get seatReserve => 'Guardar sitio';
+
+  @override
+  String get seatCopyLink => 'Copiar enlace';
+
+  @override
+  String get seatRelease => 'Liberar';
+
+  @override
+  String seatCopied(String name) {
+    return 'Enlace de $name copiado. Envíaselo.';
+  }
+
+  @override
+  String get seatNoFree => 'No queda ningún solar vacío para guardar.';
+
+  @override
+  String seatChip(String name) {
+    return 'Sitio de $name';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return 'Este solar está guardado para $name. Elige otro solar vacío.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return '¡Te guardamos un sitio, $name! Puedes cambiar el nombre.';
+  }
+
+  @override
+  String get seatGone =>
+      'El sitio que te guardaron ya no existe. Construye en otro solar vacío.';
+
+  @override
+  String get seatFailed =>
+      'No se pudo guardar el sitio. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get seatSlotTaken => 'Otro amigo acaba de mudarse a ese solar.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, te guardé un sitio en nuestro pueblo de invierno ❄️ ¡Ven a construir tu casa!';
+  }
+
+  @override
+  String get errSeatReserved =>
+      'Este solar está guardado para otro amigo. Elige otro vacío.';
+
+  @override
+  String get weatherLight => 'Hoy caen copos sueltos en nuestro pueblo ❄️';
+
+  @override
+  String get weatherSteady => 'Hoy nieva suavemente en nuestro pueblo ❄️';
+
+  @override
+  String get weatherHeavy => 'Hoy cae una gran nevada en nuestro pueblo ❄️';
 }

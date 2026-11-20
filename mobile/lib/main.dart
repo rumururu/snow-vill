@@ -76,6 +76,7 @@ final _router = GoRouter(
       builder: (_, s) => VillageScreen(
         villageId: s.pathParameters['id']!,
         isNew: s.uri.queryParameters['new'] == '1',
+        seatCode: s.uri.queryParameters['seat'],
       ),
     ),
   ],

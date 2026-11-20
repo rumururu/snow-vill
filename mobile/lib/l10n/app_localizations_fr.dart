@@ -531,4 +531,81 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get giftNeedHouse =>
       'Construis d’abord ta maison pour laisser des cadeaux à tes voisins.';
+
+  @override
+  String get seatTitle => 'Garder une place pour un ami';
+
+  @override
+  String get seatLead =>
+      'Quelqu\'un que vous voulez vraiment voir ici ? Entrez son nom pour lui garder un terrain libre et obtenir un lien rien que pour lui.';
+
+  @override
+  String get seatName => 'Prénom de l\'ami';
+
+  @override
+  String get seatNamePlaceholder => 'ex. Ciel';
+
+  @override
+  String get seatReserve => 'Garder la place';
+
+  @override
+  String get seatCopyLink => 'Copier le lien';
+
+  @override
+  String get seatRelease => 'Libérer';
+
+  @override
+  String seatCopied(String name) {
+    return 'Lien de $name copié. Envoyez-le-lui.';
+  }
+
+  @override
+  String get seatNoFree => 'Il n\'y a plus de terrain libre à garder.';
+
+  @override
+  String seatChip(String name) {
+    return 'Place de $name';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return 'Ce terrain est gardé pour $name. Choisissez un autre terrain libre.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return 'On t\'a gardé une place, $name ! Tu peux changer le prénom.';
+  }
+
+  @override
+  String get seatGone =>
+      'La place gardée pour vous n\'existe plus. Construisez sur un autre terrain libre.';
+
+  @override
+  String get seatFailed =>
+      'Impossible de garder la place. Réessayez dans un instant.';
+
+  @override
+  String get seatSlotTaken => 'Un autre ami vient d\'emménager sur ce terrain.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, je t\'ai gardé une place dans notre village d\'hiver ❄️ Viens construire ta maison !';
+  }
+
+  @override
+  String get errSeatReserved =>
+      'Ce terrain est gardé pour un autre ami. Choisissez-en un autre.';
+
+  @override
+  String get weatherLight =>
+      'Quelques flocons volent sur notre village aujourd\'hui ❄️';
+
+  @override
+  String get weatherSteady =>
+      'La neige tombe doucement sur notre village aujourd\'hui ❄️';
+
+  @override
+  String get weatherHeavy =>
+      'De gros flocons tombent sur notre village aujourd\'hui ❄️';
 }

@@ -79,6 +79,10 @@ String trKey(AppLocalizations l, String key) => switch (key) {
   'errPurchasePending' => l.errPurchasePending,
   'errSignIn' => l.errSignIn,
   'giftNeedHouse' => l.giftNeedHouse,
+  'errSeatReserved' => l.errSeatReserved,
+  'errSeatGone' => l.seatGone,
+  'errSeatFailed' => l.seatFailed,
+  'errSeatSlotTaken' => l.seatSlotTaken,
   _ => l.errServer,
 };
 
@@ -125,12 +129,36 @@ const String webBase = String.fromEnvironment(
 String inviteUrl(String villageId) =>
     '$webBase/v/?id=$villageId&src=invite_app';
 
-/// Accepts a full invite URL or a bare 10-character village id.
+/// A friend's personal link: opens the village on the lot the owner kept for them.
+String seatUrl(String villageId, String code) =>
+    '$webBase/v/?id=$villageId&seat=$code&src=invite_seat';
+
+/// Accepts a full invite URL (also inside a pasted message) or a bare 10-character village id.
 String? parseVillageId(String input) {
   final t = input.trim();
   final bare = RegExp(r'^[a-km-z2-9]{10}$');
   if (bare.hasMatch(t)) return t;
-  final uri = Uri.tryParse(t);
-  final id = uri?.queryParameters['id'];
+  final id = _linkIn(t)?.queryParameters['id'];
   return id != null && bare.hasMatch(id) ? id : null;
+}
+
+/// The personal-link code (`&seat=`) in a pasted invite, if any.
+String? parseSeatCode(String input) {
+  final code = _linkIn(input.trim())?.queryParameters['seat'];
+  return code != null && RegExp(r'^[a-km-z2-9]{8}$').hasMatch(code)
+      ? code
+      : null;
+}
+
+Uri? _linkIn(String text) {
+  final m = RegExp(r'https?://\S+').firstMatch(text);
+  return Uri.tryParse(m?.group(0) ?? text);
+}
+
+/// Path to open a pasted invite in the app (keeps a personal link's lot).
+String? villageRouteFor(String input) {
+  final id = parseVillageId(input);
+  if (id == null) return null;
+  final seat = parseSeatCode(input);
+  return seat == null ? '/v/$id' : '/v/$id?seat=$seat';
 }

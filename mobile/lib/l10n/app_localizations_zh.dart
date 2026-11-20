@@ -513,4 +513,74 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get giftNeedHouse => '先建好自己的房子，就能给邻居送礼物。';
+
+  @override
+  String get seatTitle => '为朋友留个位置';
+
+  @override
+  String get seatLead => '有特别想邀请的朋友吗?输入名字,就会为TA留一块空地,并生成一个专属链接。';
+
+  @override
+  String get seatName => '朋友的名字';
+
+  @override
+  String get seatNamePlaceholder => '例如:小天';
+
+  @override
+  String get seatReserve => '留位置';
+
+  @override
+  String get seatCopyLink => '复制链接';
+
+  @override
+  String get seatRelease => '取消保留';
+
+  @override
+  String seatCopied(String name) {
+    return '已复制$name的链接,发给TA吧。';
+  }
+
+  @override
+  String get seatNoFree => '没有可以保留的空地了。';
+
+  @override
+  String seatChip(String name) {
+    return '$name的位置';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return '这块空地是为$name留的,请选择其他空地。';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return '$name,我们为你留好位置啦!名字可以修改。';
+  }
+
+  @override
+  String get seatGone => '为你保留的位置已经没有了,请在其他空地上建房子。';
+
+  @override
+  String get seatFailed => '没能留下位置,请稍后再试。';
+
+  @override
+  String get seatSlotTaken => '刚刚有其他朋友搬进了那块空地。';
+
+  @override
+  String seatShareText(String name) {
+    return '$name,我在我们的冬日小村给你留了位置 ❄️ 快来盖房子吧!';
+  }
+
+  @override
+  String get errSeatReserved => '这块空地是为其他朋友留的,请选择别的空地。';
+
+  @override
+  String get weatherLight => '今天村里飘着小雪 ❄️';
+
+  @override
+  String get weatherSteady => '今天村里静静地下着雪 ❄️';
+
+  @override
+  String get weatherHeavy => '今天村里下着鹅毛大雪 ❄️';
 }

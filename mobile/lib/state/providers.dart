@@ -269,6 +269,9 @@ class VillageNotifier extends AsyncNotifier<Village?> {
     required int direction,
     required String message,
     Uint8List? photo,
+
+    /// The personal link's code when moving into the lot the owner kept for this friend.
+    String? seat,
   }) async {
     final e = nicknameError(nickname) ?? messageError(message);
     if (e != null) return ActionOutcome.fail(e);
@@ -282,6 +285,7 @@ class VillageNotifier extends AsyncNotifier<Village?> {
         style: style,
         direction: direction,
         message: sanitizeText(message, multiline: true),
+        seat: seat,
       );
     } catch (err) {
       return ActionOutcome.fail(errorKey(err));
@@ -294,6 +298,8 @@ class VillageNotifier extends AsyncNotifier<Village?> {
         ClaimFailure.alreadyJoined => 'errAlreadyJoined',
         ClaimFailure.notFound => 'errNotFound',
         ClaimFailure.privateVillage => 'errForbidden',
+        ClaimFailure.seatReserved => 'errSeatReserved',
+        ClaimFailure.seatGone => 'errSeatGone',
       });
     }
     ref
@@ -442,6 +448,74 @@ class VillageNotifier extends AsyncNotifier<Village?> {
   }
 
   /// Owner only: one path style for the whole village and the moved decorations.
+  /// Owner: keep an empty lot for a named friend; the value is the personal link's code.
+  Future<ActionOutcome> setSeat(int slot, String name) async {
+    final secret = _identity.owners[villageId];
+    if (secret == null && !_accountOwner) {
+      return const ActionOutcome.fail('errForbidden');
+    }
+    try {
+      final r = await _api.setSeat(
+        _identity.installId,
+        villageId,
+        secret,
+        slot,
+        sanitizeText(name),
+      );
+      final v = state.value;
+      if (v != null) {
+        state = AsyncData(
+          v.copyWith(
+            seats: [
+              ...v.seats.where((x) => x.slot != r.slot),
+              Seat(r.slot, r.name),
+            ]..sort((a, b) => a.slot.compareTo(b.slot)),
+          ),
+        );
+      }
+      return ActionOutcome.ok(r.code);
+    } on SeatFailure catch (f) {
+      await refresh(silent: true);
+      return ActionOutcome.fail(switch (f.reason) {
+        'FORBIDDEN' => 'errForbidden',
+        'SLOT_TAKEN' => 'errSeatSlotTaken',
+        _ => 'errSeatFailed',
+      });
+    } catch (e) {
+      return ActionOutcome.fail(errorKey(e));
+    }
+  }
+
+  Future<ActionOutcome> clearSeat(int slot) async {
+    try {
+      final ok = await _api.clearSeat(
+        _identity.installId,
+        villageId,
+        _identity.owners[villageId],
+        slot,
+      );
+      if (!ok) return const ActionOutcome.fail('errForbidden');
+      final v = state.value;
+      if (v != null) {
+        state = AsyncData(
+          v.copyWith(seats: v.seats.where((x) => x.slot != slot).toList()),
+        );
+      }
+      return const ActionOutcome.ok();
+    } catch (e) {
+      return ActionOutcome.fail(errorKey(e));
+    }
+  }
+
+  /// The lot and name behind a personal link (null when it is gone).
+  Future<Seat?> lookupSeat(String code) async {
+    try {
+      return await _api.seatLookup(villageId, code);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<ActionOutcome> setLook(
     PathStyle pathStyle,
     Map<String, Offset> decor,

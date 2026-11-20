@@ -525,4 +525,78 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get giftNeedHouse =>
       'Bangun rumahmu dulu untuk meninggalkan hadiah bagi tetangga.';
+
+  @override
+  String get seatTitle => 'Simpan tempat untuk teman';
+
+  @override
+  String get seatLead =>
+      'Ada teman yang benar-benar kamu ingin datang? Tulis namanya untuk menyimpan satu kavling kosong dan membuat tautan khusus untuknya.';
+
+  @override
+  String get seatName => 'Nama teman';
+
+  @override
+  String get seatNamePlaceholder => 'mis. Langit';
+
+  @override
+  String get seatReserve => 'Simpan tempat';
+
+  @override
+  String get seatCopyLink => 'Salin tautan';
+
+  @override
+  String get seatRelease => 'Lepas';
+
+  @override
+  String seatCopied(String name) {
+    return 'Tautan untuk $name disalin. Kirimkan kepadanya.';
+  }
+
+  @override
+  String get seatNoFree => 'Tidak ada kavling kosong yang bisa disimpan.';
+
+  @override
+  String seatChip(String name) {
+    return 'Tempat $name';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return 'Kavling ini disimpan untuk $name. Pilih kavling kosong lain.';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return 'Kami sudah menyimpan tempat untukmu, $name! Namanya boleh diganti.';
+  }
+
+  @override
+  String get seatGone =>
+      'Tempat yang disimpan untukmu sudah tidak ada. Bangun di kavling kosong lain.';
+
+  @override
+  String get seatFailed =>
+      'Tempat tidak bisa disimpan. Coba lagi sebentar lagi.';
+
+  @override
+  String get seatSlotTaken => 'Teman lain baru saja pindah ke kavling itu.';
+
+  @override
+  String seatShareText(String name) {
+    return '$name, aku sudah simpan tempat untukmu di desa musim dingin kita ❄️ Ayo bangun rumahmu!';
+  }
+
+  @override
+  String get errSeatReserved =>
+      'Kavling ini disimpan untuk teman lain. Pilih kavling kosong lain.';
+
+  @override
+  String get weatherLight => 'Hari ini salju tipis beterbangan di desa kita ❄️';
+
+  @override
+  String get weatherSteady => 'Hari ini salju turun pelan di desa kita ❄️';
+
+  @override
+  String get weatherHeavy => 'Hari ini salju tebal turun di desa kita ❄️';
 }

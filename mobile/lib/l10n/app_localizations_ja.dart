@@ -516,4 +516,75 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get giftNeedHouse => '自分の家を建てると、ご近所さんにプレゼントを置けます。';
+
+  @override
+  String get seatTitle => '友だちの場所をとっておく';
+
+  @override
+  String get seatLead =>
+      'ぜひ来てほしい友だちはいますか?名前を入れると空き地をひとつその人の場所にして、その人だけに送るリンクを作ります。';
+
+  @override
+  String get seatName => '友だちの名前';
+
+  @override
+  String get seatNamePlaceholder => '例: そら';
+
+  @override
+  String get seatReserve => '場所をとる';
+
+  @override
+  String get seatCopyLink => 'リンクをコピー';
+
+  @override
+  String get seatRelease => '解除';
+
+  @override
+  String seatCopied(String name) {
+    return '$nameさんのリンクをコピーしました。送ってあげてください。';
+  }
+
+  @override
+  String get seatNoFree => 'とっておける空き地がありません。';
+
+  @override
+  String seatChip(String name) {
+    return '$nameの場所';
+  }
+
+  @override
+  String seatReservedFor(String name) {
+    return '$nameさんのためにとってある空き地です。ほかの空き地を選んでください。';
+  }
+
+  @override
+  String seatWelcome(String name) {
+    return '$nameさんの場所をとっておきました!名前は変えてもOKです。';
+  }
+
+  @override
+  String get seatGone => 'とってあった場所がなくなりました。ほかの空き地に建ててください。';
+
+  @override
+  String get seatFailed => '場所をとれませんでした。少ししてからもう一度お試しください。';
+
+  @override
+  String get seatSlotTaken => 'その空き地にはたった今ほかの友だちが入居しました。';
+
+  @override
+  String seatShareText(String name) {
+    return '$name、冬の村にきみの場所をとっておいたよ ❄️ 家を建てに来て!';
+  }
+
+  @override
+  String get errSeatReserved => 'この空き地はほかの友だちのためにとってあります。別の空き地を選んでください。';
+
+  @override
+  String get weatherLight => '今日の村は粉雪が舞っています ❄️';
+
+  @override
+  String get weatherSteady => '今日の村はしんしんと雪が降っています ❄️';
+
+  @override
+  String get weatherHeavy => '今日の村はぼたん雪がたくさん降っています ❄️';
 }

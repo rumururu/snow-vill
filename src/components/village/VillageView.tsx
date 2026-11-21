@@ -16,6 +16,7 @@ import { nextMilestone } from "@/lib/milestones";
 import { hasNews, markSeen, takeNews, type VillageNews } from "@/lib/neighbors";
 import { canUpgrade, claimableSlots, houseAt, isFull, seatAt, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
 import { UpgradeSheet } from "./UpgradeSheet";
+import { SnowmanSheet } from "./SnowmanSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
 import { SignInSheet } from "@/components/account/SignInSheet";
 import { useT } from "@/lib/i18n/I18nProvider";
@@ -79,6 +80,9 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   // What happened since this browser last looked (new neighbors glow on the map while it shows).
   const [news, setNews] = useState<VillageNews | null>(null);
   const newsTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [snowmanOpen, setSnowmanOpen] = useState(false);
+  const [snowmanRollKey, setSnowmanRollKey] = useState(0);
+  const knockRef = useRef<((slot: number) => void) | null>(null);
 
   const myHouseId = state.myHouses[villageId] ?? null;
   const myHouse = village?.houses.find((h) => h.id === myHouseId) ?? null;
@@ -374,6 +378,10 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
             freshIds={news?.houses.map((h) => h.id)}
             onSelectSlot={openSlot}
             onSelectDistrict={(d) => setUpgradeOpen(true, d)}
+            onSelectSnowman={village.locked ? undefined : () => setSnowmanOpen(true)}
+            snowmanRollKey={snowmanRollKey}
+            knockRef={knockRef}
+            events
             edit={
               look
                 ? { pathStyle: look.pathStyle, decor: look.decor, onMove: (id, at) => setLook((l) => (l ? { ...l, decor: { ...l.decor, [id]: at } } : l)) }
@@ -501,11 +509,29 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
         isMine={Boolean(frameHouse && frameHouse.id === myHouseId)}
         isVillageOwner={isOwner}
         onClose={() => setFrameHouseId(null)}
+        onKnock={(h) => {
+          setFrameHouseId(null);
+          // After the sheet slides away, so the knock is seen on the map.
+          window.setTimeout(() => knockRef.current?.(h.slot), 260);
+        }}
         onRemove={async (h) => {
           const result = await store.removeHouse(villageId, h.id);
           if (!result.ok) return result.message;
           setFrameHouseId(null);
           notify(t("view.houseRemoved", { name: h.nickname }));
+          return null;
+        }}
+      />
+      <SnowmanSheet
+        village={village}
+        open={snowmanOpen}
+        myHouseId={myHouseId}
+        blocked={state.blocked}
+        onClose={() => setSnowmanOpen(false)}
+        onRoll={async () => {
+          const r = await store.rollSnowman(villageId);
+          if (!r.ok) return r.message;
+          if (!r.already) setSnowmanRollKey((k) => k + 1);
           return null;
         }}
       />

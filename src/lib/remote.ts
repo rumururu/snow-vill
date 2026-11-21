@@ -5,7 +5,7 @@
  * user sends the access token (docs/12-accounts-and-private-villages.md, "Client contract").
  */
 import { tr } from "./i18n";
-import { isGiftKind, type GiftKind, capacityOf, cleanDecor, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Village } from "./village";
+import { isGiftKind, type GiftKind, capacityOf, cleanDecor, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Snowman, type Village } from "./village";
 
 /** Opened district halves from the server (falls back to halves in order for older responses). */
 function districtsOf(v: RemoteVillage): { capacity: number; openHalves: number } {
@@ -246,6 +246,11 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
       return rpc("snowvill_send_gift", { p_install_id: installId, p_to_house: toHouse, p_kind: kind, p_secret: secret });
     },
 
+    /** One roll of the village snowman per resident house per UTC day. */
+    async rollSnowman(installId: string, villageId: string, secret: string | null): Promise<{ ok: boolean; reason: string | null; rolls: number }> {
+      return rpc("snowvill_roll_snowman", { p_install_id: installId, p_village_id: villageId, p_secret: secret });
+    },
+
     /** First-touch channel label (`src` link parameter); the server keeps the first one per install. */
     async noteSource(installId: string, src: string) {
       await rpc("snowvill_note_source", { p_install_id: installId, p_src: src });
@@ -383,6 +388,7 @@ interface RemoteVillage {
   decor?: unknown;
   houses: RemoteHouse[];
   seats?: { slot?: unknown; name?: unknown; since?: unknown }[];
+  snowman?: { rolls?: unknown; today?: { house?: unknown; name?: unknown }[] };
 }
 
 function toHouse(h: RemoteHouse): House {
@@ -421,6 +427,16 @@ function toVillage(v: RemoteVillage): Village {
     seats: (Array.isArray(v.seats) ? v.seats : [])
       .filter((x) => Number.isInteger(x?.slot) && typeof x.name === "string" && x.name !== "")
       .map((x) => ({ slot: x.slot as number, name: x.name as string, ...(typeof x.since === "string" ? { since: x.since } : {}) })),
+    ...(v.snowman ? { snowman: toSnowman(v.snowman) } : {}),
+  };
+}
+
+function toSnowman(s: NonNullable<RemoteVillage["snowman"]>): Snowman {
+  return {
+    rolls: Number.isInteger(s.rolls) && (s.rolls as number) > 0 ? (s.rolls as number) : 0,
+    today: (Array.isArray(s.today) ? s.today : [])
+      .filter((x) => typeof x?.house === "string" && typeof x.name === "string")
+      .map((x) => ({ house: x.house as string, name: x.name as string })),
   };
 }
 

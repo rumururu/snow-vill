@@ -18,6 +18,8 @@ interface PhotoFrameSheetProps {
   onClose: () => void;
   /** Resolves to an error message, or null on success. */
   onRemove: (house: House) => Promise<string | null>;
+  /** Knock on this (someone else's) house: the sheet closes and the house answers on the map. */
+  onKnock?: (house: House) => void;
 }
 
 const dateFormats = new Map<Locale, Intl.DateTimeFormat>();
@@ -30,7 +32,7 @@ function formatDate(iso: string, locale: Locale): string {
 type PhotoState = { key: string; status: "loading" | "ready" | "error"; url: string | null };
 
 /** S05 — occupied house: private photo frame, shown only after tapping the house. */
-export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onClose, onRemove }: PhotoFrameSheetProps) {
+export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onClose, onRemove, onKnock }: PhotoFrameSheetProps) {
   const store = useVillageStore();
   const { blocked: blockedIds, myHouses } = useVillageState();
   const [gifting, setGifting] = useState<GiftKind | null>(null);
@@ -181,6 +183,15 @@ export function PhotoFrameSheet({ villageId, house, isMine, isVillageOwner, onCl
           </p>
         </figcaption>
       </figure>
+
+      {!isMine && onKnock && (
+        <div className="mt-3 flex justify-center">
+          <button type="button" data-testid="knock" onClick={() => onKnock(house)} className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-night shadow-sm">
+            <span aria-hidden>✊ </span>
+            {t("knock.button")}
+          </button>
+        </div>
+      )}
 
       {gifts.length > 0 && (
         <section className="mt-4" aria-labelledby="gifts-title" data-testid="house-gifts">

@@ -79,7 +79,7 @@ describe("VillageView (sample village)", () => {
     const { store } = renderWithStore(<VillageView villageId="demo" />);
     // Without a house of one's own there is nothing to give.
     await user.click(slotButton(0));
-    expect(screen.queryByRole("button", { name: /눈사람/ })).toBeNull();
+    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: /눈사람/ })).toBeNull();
     await user.keyboard("{Escape}");
     await act(async () => void (await store.claimHouse("demo", 6, { nickname: "나", style: "wood" })));
     await user.click(slotButton(0));

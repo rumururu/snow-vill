@@ -66,11 +66,60 @@ body {
 .sv-flake { animation: sv-fall linear infinite; will-change: transform; }
 .sv-sway { animation: sv-sway ease-in-out infinite alternate; box-shadow: 0 0 2px rgb(52 58 110 / 0.45); }
 
+/* Event buttons: snow burst, chimney smoke, knock bubble, bell rings, fireworks, stars, snowman roll. */
+@keyframes sv-burst-flash {
+  0%, 100% { opacity: 0; }
+  40% { opacity: 0.55; }
+}
+@keyframes sv-smoke {
+  from { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+  to { transform: translate(var(--dx, 0px), -80px) scale(1.9); opacity: 0; }
+}
+@keyframes sv-bubble {
+  0% { transform: translateY(14px) scale(0.6); opacity: 0; }
+  15%, 80% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(1); opacity: 0; }
+}
+@keyframes sv-ring {
+  from { transform: scale(0.15); opacity: 0.95; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes sv-spark {
+  0% { transform: translate(0, 0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 60px)); opacity: 0; }
+}
+@keyframes sv-star {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes sv-roll {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.18, 0.82); }
+  60% { transform: scale(0.92, 1.1); }
+  100% { transform: scale(1, 1); }
+}
+.sv-burst { transition: opacity 900ms ease; }
+.sv-wind { transform: skewX(-24deg) scaleX(1.3); }
+.sv-burst-flash { display: none; }
+.sv-smoke { animation: sv-smoke 1.6s ease-out both; transform-box: fill-box; transform-origin: center; }
+.sv-bubble { animation: sv-bubble 1.4s ease-out both; transform-box: fill-box; transform-origin: center bottom; }
+.sv-ring { animation: sv-ring 1.5s ease-out both; transform-box: fill-box; transform-origin: center; }
+.sv-spark { animation: sv-spark 1.6s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+.sv-star { animation: sv-star 3.2s ease-in-out infinite; }
+.sv-roll { animation: sv-roll 600ms ease-out; transform-box: fill-box; transform-origin: center bottom; }
+.sv-night-fade { transition: opacity 600ms ease; }
+
 @media (prefers-reduced-motion: reduce) {
   .sv-sheet-in,
   .sv-fade-in,
   .sv-ignite,
   .sv-twinkle,
-  .sv-newpulse { animation: none; }
+  .sv-newpulse,
+  .sv-star,
+  .sv-roll { animation: none; }
   .sv-snowfall { display: none; }
+  /* Moving effects become one soft flash of light. */
+  .sv-smoke, .sv-ring, .sv-spark { display: none; }
+  .sv-burst-flash { display: block; animation: sv-burst-flash 1.2s ease-in-out both; }
 }

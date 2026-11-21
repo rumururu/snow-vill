@@ -4,11 +4,12 @@
  * Interactive village map: VillageMapArt + an aligned hit layer (same viewBox) with one button per
  * lot or house, plus pan (drag), zoom (wheel, pinch, buttons) and "fit". A drag never triggers a tap.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { areaOutline, decorSpotOk, districtName, DISTRICTS, fullView, groundAt, HOUSE_TILES, houseStyleLabel, houseView, LOTS, movableDecor, project, spriteHull, tileDiamond, visibleLots, type Point, clampToLand } from "@/lib/map";
-import { districtState, houseAt, seatAt, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
-import { defaultView, VillageMapArt } from "./VillageMapArt";
+import { districtState, houseAt, seatAt, snowmanStage, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
+import { defaultView, SNOWMAN_AT, VillageMapArt } from "./VillageMapArt";
+import { MapEvents } from "./MapEvents";
 import { Snowfall } from "./Snowfall";
 
 interface Props {
@@ -30,6 +31,26 @@ interface Props {
    * lots / districts are not tappable. A drop on a spot that breaks the placement rule snaps back.
    */
   edit?: { pathStyle: PathStyle; decor: DecorSpots; onMove: (id: string, at: [number, number]) => void };
+  /** Tap on the village snowman (shown when set). */
+  onSelectSnowman?: (trigger: Element) => void;
+  /** Replays the roll animation when it changes. */
+  snowmanRollKey?: number;
+  /** Filled with a function that knocks on a house (for the house sheet button). */
+  knockRef?: React.RefObject<((slot: number) => void) | null>;
+  /** Today's date for the seasonal buttons (tests); the viewer's clock otherwise. */
+  today?: Date;
+  /** Event buttons (snow, night, seasonal). Off for the read-only maps. */
+  events?: boolean;
+}
+
+const NIGHT_KEY = "snow-village:night:v1";
+const noopSub = () => () => {};
+function readNight(): boolean {
+  try {
+    return localStorage.getItem(NIGHT_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 type View = [number, number, number, number];
@@ -37,8 +58,23 @@ const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).
 
 const giftLabel = (name: string, n: number) => (n === 0 ? name : `${name} 🎁${n > 1 ? n : ""}`);
 
-export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, freshIds, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
+export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, freshIds, onSelectSlot, onSelectDistrict, className, fill = false, edit, onSelectSnowman, snowmanRollKey, knockRef, today, events = false }: Props) {
   const t = useT();
+  // ---- event buttons (MapEvents) ----
+  // Deep night: remembered per browser; the static page renders evening and switches once it runs in the browser.
+  const storedNight = useSyncExternalStore(noopSub, readNight, () => false);
+  const [nightChoice, setNightChoice] = useState<boolean | null>(null);
+  const night = nightChoice ?? storedNight;
+  const toggleNight = () => {
+    try {
+      localStorage.setItem(NIGHT_KEY, night ? "0" : "1");
+    } catch {
+      /* not remembered */
+    }
+    setNightChoice(!night);
+  };
+  const ownKnock = useRef<((slot: number) => void) | null>(null);
+  const knocker = knockRef ?? ownKnock;
   const base = useMemo(() => defaultView(village.openHalves), [village.openHalves]);
   // Container aspect (h / w), measured; the camera grows the short side so the map fills the box.
   const [aspect, setAspect] = useState<number | null>(null);
@@ -172,6 +208,22 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
     window.setTimeout(() => (suppressClick.current = false), 0);
   };
 
+  const longPress = useRef<number | null>(null);
+  const cancelLongPress = () => {
+    if (longPress.current) window.clearTimeout(longPress.current);
+    longPress.current = null;
+  };
+  /** Long-press (500 ms, no drag) on someone else's house: knock knock. The tap that follows is swallowed. */
+  const startLongPress = (slot: number) => {
+    cancelLongPress();
+    longPress.current = window.setTimeout(() => {
+      longPress.current = null;
+      if (drag.current?.moved || pinch.current.size > 1) return;
+      suppressClick.current = true;
+      knocker.current?.(slot);
+    }, 500);
+  };
+
   const art = village.houses.map((h) => ({
     slot: h.slot,
     style: h.style,
@@ -227,6 +279,8 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
         pathStyle={look.pathStyle}
         decor={look.decor}
         seats={village.seats}
+        deepNight={night}
+        snowman={onSelectSnowman ? { stage: snowmanStage(village.snowman?.rolls ?? 0), rollKey: snowmanRollKey } : undefined}
         className="absolute inset-0 h-full w-full"
         title={t("map.title", { name: village.name, capacity: village.capacity, count: village.houses.length })}
       />
@@ -329,6 +383,11 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
                   data-state={house ? "occupied" : locked ? "locked" : "empty"}
                   fill="transparent"
                   className="cursor-pointer outline-none focus-visible:fill-white/25"
+                  onPointerDown={house && !mine && !locked ? () => startLongPress(lot.slot) : undefined}
+                  onPointerUp={cancelLongPress}
+                  onPointerLeave={cancelLongPress}
+                  onPointerCancel={cancelLongPress}
+                  onContextMenu={house && !mine ? (e) => e.preventDefault() : undefined}
                   onClick={(e) => (locked ? !suppressClick.current && onSelectDistrict?.(lot.district, e.currentTarget) : select(lot.slot, e.currentTarget))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -340,8 +399,33 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
                 />
               );
             })}
+          {onSelectSnowman && (() => {
+            const c = project(SNOWMAN_AT[0], SNOWMAN_AT[1], SNOWMAN_AT[2]);
+            return (
+              <ellipse
+                cx={c.x}
+                cy={c.y - 38}
+                rx={50}
+                ry={64}
+                role="button"
+                tabIndex={0}
+                aria-label={t("snowman.mapLabel", { count: village.snowman?.rolls ?? 0 })}
+                data-testid="snowman"
+                fill="transparent"
+                className="cursor-pointer outline-none focus-visible:fill-white/25"
+                onClick={(e) => !suppressClick.current && onSelectSnowman(e.currentTarget)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectSnowman(e.currentTarget);
+                  }
+                }}
+              />
+            );
+          })()}
         </svg>
       )}
+      <MapEvents village={village} view={view} buttons={events && !edit} night={night} onToggleNight={toggleNight} knockRef={knocker} today={today} />
       <div className="absolute bottom-2 right-2 flex gap-1" onPointerDown={(e) => e.stopPropagation()}>
         <button type="button" aria-label={t("map.zoomIn")} className="grid h-11 w-11 place-items-center rounded-full bg-ivory/90 text-lg font-bold text-night shadow" onClick={() => zoomBy(1.35)}>
           +

@@ -135,6 +135,23 @@ export interface Village {
   me?: { role: MemberRole; houseId: string | null };
   /** Empty lots the owner keeps for a named friend (server; the personal link's code is never here). */
   seats?: Seat[];
+  /** The snowman everyone builds together (server; missing = nobody has rolled it yet). */
+  snowman?: Snowman;
+}
+
+/** Village snowman: total rolls and who rolled today (UTC day). One roll per resident house per day (server). */
+export interface Snowman {
+  rolls: number;
+  today: { house: string; name: string }[];
+}
+
+/** Rolls needed for each snowman stage: bigger ball, body + head, hat, nose, scarf (complete). Same in the app. */
+export const SNOWMAN_STEPS = [1, 2, 4, 6, 9] as const;
+export const SNOWMAN_DONE = SNOWMAN_STEPS[SNOWMAN_STEPS.length - 1];
+
+/** 0 (small snowball) … 5 (complete). */
+export function snowmanStage(rolls: number): number {
+  return SNOWMAN_STEPS.filter((s) => rolls >= s).length;
 }
 
 export interface Seat {

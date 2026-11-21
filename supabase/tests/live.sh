@@ -81,7 +81,21 @@ ok "$(claim $B 1 x gold '')" 400 "style gold → 400"
 ok "$(claim $B 1 "$(python3 -c "print('눈'*61)")" wood '')" 400 "61-char nickname → 400"
 ok "$(rpc snowvill_claim_house "$(js "p_install_id=$B" "p_village_id=$VID" "p_slot:=1" "p_nickname=도윤" "p_style=windmill" "p_message=" "p_direction:=2")")" 200 "second friend claims slot 1 (windmill, direction 2)"
 ok "$(jb "d['house']['style'], d['house']['direction']")" "('windmill', 2)" "type and direction stored"
-H1=$(jb "d['house']['id']")
+H1=$(jb "d['house']['id']"); RES1=$(jb "d['claim_secret']")
+
+echo "1b. village snowman (one roll per house per day)"
+roll() { rpc snowvill_roll_snowman "$(js "p_install_id=$1" "p_village_id=$VID" "p_secret=$2")"; }
+ok "$(roll $C "$OWNER")" 200 "owner secret (not a house) request"
+ok "$(jb "d['reason']")" NOT_RESIDENT "owner secret alone cannot roll"
+ok "$(roll $A "$RES")" 200 "resident rolls"
+ok "$(jb "d['ok'], d['rolls']")" "(True, 1)" "first roll counted"
+ok "$(roll $A "$RES")" 200 "same house again"
+ok "$(jb "d['ok'], d['reason'], d['rolls']")" "(False, 'ALREADY_TODAY', 1)" "second roll today refused"
+ok "$(roll $B "$RES1")" 200 "second resident rolls"
+rpc snowvill_get_village "$(js "p_village_id=$VID")" >/dev/null
+ok "$(jb "d['snowman']['rolls'], [t['name'] for t in d['snowman']['today']]")" "(2, ['하늘', '도윤'])" "get_village shows the snowman"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/snowvill_snowman_rolls?select=*" -H "apikey: $ANON" -H "Authorization: Bearer $ANON")
+[ "$code" != 200 ] && ok x x "snowman table select denied ($code)" || ok "$code" 4xx "snowman table select denied"
 
 echo "2. direct access denied"
 for t in snowvill_villages snowvill_houses snowvill_reports snowvill_calls; do

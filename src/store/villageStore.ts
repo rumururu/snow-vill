@@ -629,6 +629,32 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       }
     },
 
+    /** Rolls the village snowman once today with this person's house. Updates the local snowman from the answer. */
+    async rollSnowman(villageId: string): Promise<ActionResult & { already?: boolean }> {
+      const village = state.villages[villageId];
+      const mine = village?.houses.find((h) => h.id === state.myHouses[villageId]);
+      if (!village || !mine) return { ok: false, message: tr("snowman.needHouse") };
+      const before = village.snowman ?? { rolls: 0, today: [] };
+      const withMe = (rolls: number) =>
+        set(withVillage({
+          ...village,
+          snowman: { rolls, today: before.today.some((x) => x.house === mine.id) ? before.today : [...before.today, { house: mine.id, name: mine.nickname }] },
+        }));
+      if (before.today.some((x) => x.house === mine.id)) return { ok: true, already: true };
+      if (isLocal(villageId)) {
+        withMe(before.rolls + 1);
+        return { ok: true };
+      }
+      try {
+        const r = await remote!.rollSnowman(identity.installId, villageId, identity.houses[villageId]?.secret ?? null);
+        if (!r.ok && r.reason !== "ALREADY_TODAY") return { ok: false, message: tr(r.reason === "NOT_RESIDENT" ? "snowman.needHouse" : "snowman.failed") };
+        withMe(typeof r.rolls === "number" ? r.rolls : before.rolls + (r.ok ? 1 : 0));
+        return { ok: true, already: !r.ok };
+      } catch (err) {
+        return { ok: false, message: remoteErrorMessage(err) };
+      }
+    },
+
     async report(villageId: string, houseId: string, reason: string): Promise<ActionResult & { simulated?: boolean }> {
       if (isLocal(villageId)) return { ok: true, simulated: true };
       try {

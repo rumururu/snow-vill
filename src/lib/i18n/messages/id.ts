@@ -327,4 +327,12 @@ export const id: Messages = {
   "weather.light": "Hari ini salju tipis beterbangan di desa kita ❄️",
   "weather.steady": "Hari ini salju turun pelan di desa kita ❄️",
   "weather.heavy": "Hari ini salju tebal turun di desa kita ❄️",
+  "news.since": "Sejak kunjungan terakhirmu",
+  "news.joinedOne": "{name} baru pindah",
+  "news.joinedTwo": "{a} dan {b} baru pindah",
+  "news.joinedMany": { other: "{name} dan {count} lainnya baru pindah" },
+  "news.gifts": { other: "{count} hadiah baru di depan rumahmu" },
+  "seat.waitingToday": "Disimpan hari ini",
+  "seat.waiting": { other: "Belum datang · menunggu {count} hari" },
+  "seat.resend": "Kirim lagi",
 };

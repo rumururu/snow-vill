@@ -53,6 +53,8 @@ export interface MapHouseArt {
   direction: Direction;
   name?: string;
   mine?: boolean;
+  /** Moved in since this visitor last looked: a soft pulsing glow and a gold-edged name tag. */
+  fresh?: boolean;
 }
 
 interface Props {
@@ -622,8 +624,13 @@ export function VillageMapArt({ openHalves, houses, view, names = false, ghosts 
           const label = h.mine ? t("map.mine", { name: h.name }) : h.name;
           const w = Math.min(230, 34 + Array.from(label).length * 21);
           return (
-            <g key={`n-${h.slot}`} transform={`translate(${c.x} ${c.y - TILE * HOUSE_TILES * 1.12})`} pointerEvents="none">
-              <rect x={-w / 2} y={-19} width={w} height={38} rx={19} fill={h.mine ? "#1C284A" : "#F6F0E4"} opacity="0.95" />
+            <g key={`n-${h.slot}`} transform={`translate(${c.x} ${c.y - TILE * HOUSE_TILES * 1.12})`} pointerEvents="none" data-fresh={h.fresh ? h.slot : undefined}>
+              {h.fresh && (
+                <ellipse className="sv-newpulse" cx={0} cy={TILE * HOUSE_TILES * 0.62} rx={TILE * HOUSE_TILES * 1.05} ry={TILE * HOUSE_TILES * 0.8}
+                  fill="url(#sv-glow)" style={{ mixBlendMode: "screen" }} aria-hidden />
+              )}
+              <rect x={-w / 2} y={-19} width={w} height={38} rx={19} fill={h.mine ? "#1C284A" : "#F6F0E4"} opacity="0.95"
+                stroke={h.fresh ? "#E7B66B" : undefined} strokeWidth={h.fresh ? 4 : undefined} />
               <text x={0} y={8} textAnchor="middle" fontSize={23} fontWeight={700} fill={h.mine ? "#F6F0E4" : "#1C284A"}>
                 {label}
               </text>

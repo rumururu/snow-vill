@@ -327,4 +327,12 @@ export const zh: Messages = {
   "weather.light": "今天村里飘着小雪 ❄️",
   "weather.steady": "今天村里静静地下着雪 ❄️",
   "weather.heavy": "今天村里下着鹅毛大雪 ❄️",
+  "news.since": "自上次以来",
+  "news.joinedOne": "{name} 搬进来了",
+  "news.joinedTwo": "{a} 和 {b} 搬进来了",
+  "news.joinedMany": { other: "{name} 等 {count} 人搬进来了" },
+  "news.gifts": { other: "你家门口有 {count} 份新礼物" },
+  "seat.waitingToday": "今天留的位置",
+  "seat.waiting": { other: "还没来 · 已等 {count} 天" },
+  "seat.resend": "再发一次",
 };

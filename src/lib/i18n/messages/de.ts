@@ -339,4 +339,12 @@ export const de: Messages = {
   "weather.light": "Heute fliegen ein paar Flocken über unser Dorf ❄️",
   "weather.steady": "Heute schneit es leise in unserem Dorf ❄️",
   "weather.heavy": "Heute fallen dicke Flocken in unserem Dorf ❄️",
+  "news.since": "Seit deinem letzten Besuch",
+  "news.joinedOne": "{name} ist eingezogen",
+  "news.joinedTwo": "{a} und {b} sind eingezogen",
+  "news.joinedMany": { one: "{name} und {count} weitere Person sind eingezogen", other: "{name} und {count} weitere sind eingezogen" },
+  "news.gifts": { one: "{count} neues Geschenk vor deiner Tür", other: "{count} neue Geschenke vor deiner Tür" },
+  "seat.waitingToday": "Heute freigehalten",
+  "seat.waiting": { one: "Noch nicht da · wartet seit {count} Tag", other: "Noch nicht da · wartet seit {count} Tagen" },
+  "seat.resend": "Erneut senden",
 };

@@ -569,7 +569,8 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
           return { ok: false, message: r.reason === "FORBIDDEN" ? tr("seat.ownerOnly") : r.reason === "SLOT_TAKEN" ? tr("seat.slotTaken") : tr("seat.failed") };
         }
         const now = state.villages[villageId] ?? village;
-        const seats = [...(now.seats ?? []).filter((x) => x.slot !== r.slot), { slot: r.slot, name: r.name }].sort((a, b) => a.slot - b.slot);
+        const since = now.seats?.find((x) => x.slot === r.slot)?.since ?? new Date().toISOString(); // renaming keeps the date
+        const seats = [...(now.seats ?? []).filter((x) => x.slot !== r.slot), { slot: r.slot, name: r.name, since }].sort((a, b) => a.slot - b.slot);
         set(withVillage({ ...now, seats }));
         return { ok: true, code: r.code };
       } catch (err) {

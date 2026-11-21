@@ -108,6 +108,8 @@ export interface Gift {
   kind: GiftKind;
   from: string;
   fromHouse: string;
+  /** When it was left (server). */
+  at?: string;
 }
 
 export interface Village {
@@ -138,6 +140,8 @@ export interface Village {
 export interface Seat {
   slot: number;
   name: string;
+  /** When the owner kept the lot (server). */
+  since?: string;
 }
 
 /** The reserved spot on this lot, if any. */

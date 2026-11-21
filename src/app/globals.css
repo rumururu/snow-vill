@@ -42,6 +42,10 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
 }
+@keyframes sv-newpulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
 @keyframes sv-fall {
   from { transform: translate3d(0, -12px, 0); opacity: 0; }
   8% { opacity: 1; }
@@ -57,6 +61,7 @@ body {
 .sv-fade-in { animation: sv-fade-in 200ms ease-out; }
 .sv-ignite { animation: sv-ignite 600ms ease-out both; }
 .sv-twinkle { animation: sv-twinkle 2.4s ease-in-out infinite; }
+.sv-newpulse { animation: sv-newpulse 1.6s ease-in-out infinite; }
 .sv-snowfall { container-type: size; }
 .sv-flake { animation: sv-fall linear infinite; will-change: transform; }
 .sv-sway { animation: sv-sway ease-in-out infinite alternate; box-shadow: 0 0 2px rgb(52 58 110 / 0.45); }
@@ -65,6 +70,7 @@ body {
   .sv-sheet-in,
   .sv-fade-in,
   .sv-ignite,
-  .sv-twinkle { animation: none; }
+  .sv-twinkle,
+  .sv-newpulse { animation: none; }
   .sv-snowfall { display: none; }
 }

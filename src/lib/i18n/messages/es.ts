@@ -343,4 +343,12 @@ export const es: Messages = {
   "weather.light": "Hoy caen copos sueltos en nuestro pueblo ❄️",
   "weather.steady": "Hoy nieva suavemente en nuestro pueblo ❄️",
   "weather.heavy": "Hoy cae una gran nevada en nuestro pueblo ❄️",
+  "news.since": "Desde tu última visita",
+  "news.joinedOne": "{name} se mudó",
+  "news.joinedTwo": "{a} y {b} se mudaron",
+  "news.joinedMany": { one: "{name} y {count} persona más se mudaron", other: "{name} y {count} personas más se mudaron" },
+  "news.gifts": { one: "{count} regalo nuevo en tu puerta", other: "{count} regalos nuevos en tu puerta" },
+  "seat.waitingToday": "Guardado hoy",
+  "seat.waiting": { one: "Aún no llega · {count} día esperando", other: "Aún no llega · {count} días esperando" },
+  "seat.resend": "Enviar de nuevo",
 };

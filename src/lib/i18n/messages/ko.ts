@@ -331,4 +331,12 @@ export const ko = {
   "weather.light": "오늘 우리 마을엔 눈발이 날려요 ❄️",
   "weather.steady": "오늘 우리 마을엔 눈이 소복소복 내려요 ❄️",
   "weather.heavy": "오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️",
+  "news.since": "지난번 이후",
+  "news.joinedOne": "{name}님이 새로 입주했어요",
+  "news.joinedTwo": "{a}님, {b}님이 새로 입주했어요",
+  "news.joinedMany": { other: "{name}님 외 {count}명이 새로 입주했어요" },
+  "news.gifts": { other: "내 집 앞에 새 선물 {count}개" },
+  "seat.waitingToday": "오늘 맡아 뒀어요",
+  "seat.waiting": { other: "아직 안 왔어요 · 기다린 지 {count}일" },
+  "seat.resend": "다시 보내기",
 } satisfies Record<string, Message>;

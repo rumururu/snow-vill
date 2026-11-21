@@ -352,7 +352,7 @@ interface RemoteHouse {
   message: string;
   has_photo: boolean;
   created_at: string;
-  gifts?: { kind?: string; from?: string; from_house?: string }[];
+  gifts?: { kind?: string; from?: string; from_house?: string; at?: string }[];
 }
 interface RemoteMyVillage {
   id: string;
@@ -382,7 +382,7 @@ interface RemoteVillage {
   path_style?: string;
   decor?: unknown;
   houses: RemoteHouse[];
-  seats?: { slot?: unknown; name?: unknown }[];
+  seats?: { slot?: unknown; name?: unknown; since?: unknown }[];
 }
 
 function toHouse(h: RemoteHouse): House {
@@ -398,7 +398,7 @@ function toHouse(h: RemoteHouse): House {
     createdAt: h.created_at,
     gifts: (Array.isArray(h.gifts) ? h.gifts : [])
       .filter((g) => isGiftKind(g?.kind) && typeof g.from === "string" && typeof g.from_house === "string")
-      .map((g) => ({ kind: g.kind as GiftKind, from: g.from!, fromHouse: g.from_house! })),
+      .map((g) => ({ kind: g.kind as GiftKind, from: g.from!, fromHouse: g.from_house!, ...(typeof g.at === "string" ? { at: g.at } : {}) })),
   };
 }
 
@@ -420,7 +420,7 @@ function toVillage(v: RemoteVillage): Village {
     houses: (v.houses ?? []).map(toHouse),
     seats: (Array.isArray(v.seats) ? v.seats : [])
       .filter((x) => Number.isInteger(x?.slot) && typeof x.name === "string" && x.name !== "")
-      .map((x) => ({ slot: x.slot as number, name: x.name as string })),
+      .map((x) => ({ slot: x.slot as number, name: x.name as string, ...(typeof x.since === "string" ? { since: x.since } : {}) })),
   };
 }
 

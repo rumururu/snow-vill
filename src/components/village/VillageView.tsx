@@ -13,13 +13,28 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SimulatedBadge } from "@/components/ui/SimulatedBadge";
 import { villagePath } from "@/lib/share";
 import { nextMilestone } from "@/lib/milestones";
-import { markSeen, takeNewNeighbors } from "@/lib/neighbors";
+import { hasNews, markSeen, takeNews, type VillageNews } from "@/lib/neighbors";
 import { canUpgrade, claimableSlots, houseAt, isFull, seatAt, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
 import { UpgradeSheet } from "./UpgradeSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
 import { SignInSheet } from "@/components/account/SignInSheet";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { useVillageState, useVillageStore } from "@/store/VillageStoreProvider";
+
+/** "하늘님, 바다님이 새로 입주했어요" / "내 집 앞에 새 선물 2개" (blocked neighbors are counted, not named). */
+export function newsParts(news: VillageNews, blocked: string[] | undefined, t: ReturnType<typeof useT>): string[] {
+  const parts: string[] = [];
+  const names = news.houses.filter((h) => !blocked?.includes(h.id)).map((h) => h.nickname);
+  const total = news.houses.length;
+  if (total > 0) {
+    if (names.length === 0) parts.push(t("view.newNeighbors", { count: total }));
+    else if (total === 1) parts.push(t("news.joinedOne", { name: names[0] }));
+    else if (total === 2 && names.length === 2) parts.push(t("news.joinedTwo", { a: names[0], b: names[1] }));
+    else parts.push(t("news.joinedMany", { name: names[0], count: total - 1 }));
+  }
+  if (news.gifts > 0) parts.push(t("news.gifts", { count: news.gifts }));
+  return parts;
+}
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -61,6 +76,9 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   // Personal link (?seat=): the lot the owner kept for this friend, looked up once the village is here.
   const [seatInfo, setSeatInfo] = useState<{ code: string; slot: number; name: string } | null>(null);
   const seatChecked = useRef(false);
+  // What happened since this browser last looked (new neighbors glow on the map while it shows).
+  const [news, setNews] = useState<VillageNews | null>(null);
+  const newsTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const myHouseId = state.myHouses[villageId] ?? null;
   const myHouse = village?.houses.find((h) => h.id === myHouseId) ?? null;
@@ -77,7 +95,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3200);
   }
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => () => (clearTimeout(toastTimer.current), clearTimeout(newsTimer.current)), []);
 
   const refresh = useCallback(() => {
     store
@@ -107,7 +125,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
     };
   }, [state.hydrated, refresh, simulated]);
 
-  // Returning owner/neighbor: say how many friends moved in since this browser last looked.
+  // Returning owner/neighbor: who moved in and how many gifts arrived since this browser last looked.
   const seenChecked = useRef<string | null>(null);
   const houseCount = village?.houses.length ?? 0;
   const involved = isOwner || Boolean(myHouse);
@@ -116,8 +134,13 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
     const storage = typeof window === "undefined" ? null : window.localStorage;
     if (seenChecked.current !== villageId) {
       seenChecked.current = villageId;
-      const n = takeNewNeighbors(storage, village, myHouseId, new Date());
-      if (n > 0) setTimeout(() => notify(t("view.newNeighbors", { count: n })), 600); // after the scene settles
+      const n = takeNews(storage, village, myHouseId, new Date());
+      if (hasNews(n)) {
+        newsTimer.current = setTimeout(() => {
+          setNews(n); // after the scene settles
+          newsTimer.current = setTimeout(() => setNews(null), 20_000);
+        }, 600);
+      }
     } else {
       markSeen(storage, villageId, new Date()); // houses that arrive while looking count as seen
     }
@@ -320,12 +343,35 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
           </div>
         </div>
 
+        {news && (
+          <div role="status" data-testid="village-news" className="sv-fade-in mx-3 mt-2 flex items-start gap-2 rounded-2xl bg-white px-3 py-2 text-sm text-night shadow-sm">
+            <span aria-hidden className="pt-0.5">✨</span>
+            <p className="min-w-0 flex-1">
+              <span className="font-bold">{t("news.since")}</span>
+              {newsParts(news, state.blocked, t).map((part) => (
+                <span key={part} className="block">
+                  {part}
+                </span>
+              ))}
+            </p>
+            <button
+              type="button"
+              aria-label={t("common.close")}
+              onClick={() => (clearTimeout(newsTimer.current), setNews(null))}
+              className="-my-1 -mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-night/60 hover:bg-night/5"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <main className="flex flex-1 flex-col gap-1 px-1">
           <VillageMap
             village={village}
             myHouseId={myHouseId}
             blocked={state.blocked}
             igniteSlot={igniteSlot}
+            freshIds={news?.houses.map((h) => h.id)}
             onSelectSlot={openSlot}
             onSelectDistrict={(d) => setUpgradeOpen(true, d)}
             edit={

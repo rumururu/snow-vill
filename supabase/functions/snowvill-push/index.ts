@@ -1,5 +1,5 @@
 // "A friend moved in" push to the village owner (migrations/20261117100000_snowvill_push.sql) and
-// "a neighbor left a gift" push to the receiving house (migrations/20261119100000_snowvill_gifts.sql).
+// ("moved into the spot you saved" when it came through a kept spot) and "a neighbor left a gift" push to the receiving house (migrations/20261119100000_snowvill_gifts.sql).
 // Called only by the snowvill_houses_push trigger through pg_net: Authorization must equal SNOWVILL_PUSH_HOOK
 // (same value as Vault secret snowvill_push_hook). verify_jwt off.
 //   Android: FCM HTTP v1 with the snowvill-push service account (SNOWVILL_FCM_SA, send-only role)
@@ -23,6 +23,20 @@ const BODY: Record<string, (n: string) => string> = {
   pt: (n) => `${n} se mudou para a sua vila! 🏠`,
   ru: (n) => `${n} заселился в вашу деревню! 🏠`,
   id: (n) => `${n} baru pindah ke desamu! 🏠`,
+};
+
+// A friend moved into the lot the owner kept for them.
+const SEAT_BODY: Record<string, (n: string) => string> = {
+  ko: (n) => `${n}님이 맡아 둔 자리에 입주했어요! 🏠`,
+  en: (n) => `${n} moved into the spot you saved! 🏠`,
+  ja: (n) => `${n}さんがとっておいた場所に引っ越してきました！🏠`,
+  zh: (n) => `${n} 搬进了你为TA留的位置！🏠`,
+  es: (n) => `¡${n} se mudó al lugar que le guardaste! 🏠`,
+  fr: (n) => `${n} a emménagé à la place que tu lui gardais ! 🏠`,
+  de: (n) => `${n} ist auf den Platz gezogen, den du freigehalten hast! 🏠`,
+  pt: (n) => `${n} se mudou para o lugar que você guardou! 🏠`,
+  ru: (n) => `${n} заселился на место, которое вы придержали! 🏠`,
+  id: (n) => `${n} pindah ke tempat yang kamu simpan! 🏠`,
 };
 
 // "{friend} left a {gift} at your door" — gift names per language.
@@ -140,7 +154,7 @@ Deno.serve(async (req) => {
   const expected = Deno.env.get("SNOWVILL_PUSH_HOOK");
   if (!expected || req.headers.get("authorization") !== expected) return new Response("unauthorized", { status: 401 });
   const { house_id, gift_id } = (await req.json().catch(() => ({}))) as { house_id?: string; gift_id?: number };
-  type Targets = { village_id: string; village: string; nickname: string; kind?: string; tokens: Target[] };
+  type Targets = { village_id: string; village: string; nickname: string; kind?: string; seat?: boolean; tokens: Target[] };
   let t: Targets | null;
   let body: (x: Target, t: Targets) => string;
   if (typeof gift_id === "number" && Number.isSafeInteger(gift_id)) {
@@ -151,7 +165,7 @@ Deno.serve(async (req) => {
     };
   } else if (house_id && UUID.test(house_id)) {
     t = await rpc<Targets | null>("snowvill_push_targets", { p_house_id: house_id });
-    body = (x, t) => (BODY[x.lang] ?? BODY.en)(t.nickname);
+    body = (x, t) => ((t.seat ? SEAT_BODY : BODY)[x.lang] ?? (t.seat ? SEAT_BODY : BODY).en)(t.nickname);
   } else {
     return new Response("bad request", { status: 400 });
   }

@@ -357,4 +357,12 @@ export const ru: Messages = {
   "weather.light": "Сегодня в нашей деревне летят снежинки ❄️",
   "weather.steady": "Сегодня в нашей деревне тихо идёт снег ❄️",
   "weather.heavy": "Сегодня в нашей деревне валит пушистый снег ❄️",
+  "news.since": "С вашего прошлого визита",
+  "news.joinedOne": "{name} заселился",
+  "news.joinedTwo": "{a} и {b} заселились",
+  "news.joinedMany": { one: "{name} и ещё {count} человек заселились", few: "{name} и ещё {count} человека заселились", many: "{name} и ещё {count} человек заселились", other: "{name} и ещё {count} человека заселились" },
+  "news.gifts": { one: "{count} новый подарок у вашей двери", few: "{count} новых подарка у вашей двери", many: "{count} новых подарков у вашей двери", other: "{count} новых подарка у вашей двери" },
+  "seat.waitingToday": "Место придержано сегодня",
+  "seat.waiting": { one: "Ещё не пришёл · ждём {count} день", few: "Ещё не пришёл · ждём {count} дня", many: "Ещё не пришёл · ждём {count} дней", other: "Ещё не пришёл · ждём {count} дня" },
+  "seat.resend": "Отправить снова",
 };

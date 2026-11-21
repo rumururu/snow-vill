@@ -80,6 +80,7 @@ if [ "$SHARED_PROJECT" = 0 ]; then
   R=$(q "$(cat migrations/20261117100000_snowvill_push.sql)"); echo "push migration: $R"
   R=$(q "$(cat migrations/20261119100000_snowvill_gifts.sql)"); echo "gifts migration: $R"
   R=$(q "$(cat migrations/20261120100000_snowvill_seats.sql)"); echo "seats migration: $R"
+  R=$(q "$(cat migrations/20261121100000_snowvill_news.sql)"); echo "news migration: $R"
   security find-generic-password -a snowvill-push-hook -s supabase >/dev/null 2>&1 \
     || security add-generic-password -a snowvill-push-hook -s supabase -w "$(python3 -c 'import secrets;print(secrets.token_urlsafe(36))')"
   HOOK=$(security find-generic-password -a snowvill-push-hook -s supabase -w)

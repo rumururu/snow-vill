@@ -2,6 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { daysSince } from "@/lib/neighbors";
 import { copyText, inviteUrl, seatUrl, shareOrCopy } from "@/lib/share";
 import { claimableSlots, NICKNAME_MAX, remainingHouses, type Village } from "@/lib/village";
 import { snowLevel, WEATHER_KEY, type SnowLevel } from "@/lib/weather";
@@ -177,17 +178,28 @@ function KeepSeats({ village, origin }: { village: Village; origin: string }) {
       </form>
       {seats.length > 0 && (
         <ul className="mt-2 space-y-1.5">
-          {seats.map((st) => (
-            <li key={st.slot} className="flex items-center gap-2 rounded-xl bg-sky px-3 py-1.5 text-sm text-night">
-              <span className="min-w-0 flex-1 truncate font-semibold">{t("seat.chip", { name: st.name })}</span>
-              <button type="button" disabled={busy} onClick={() => void hand(st.slot, st.name)} className="min-h-9 rounded-lg bg-night px-2.5 text-xs font-bold text-ivory">
-                {t("seat.copyLink")}
-              </button>
-              <button type="button" disabled={busy} onClick={() => void release(st.slot)} className="min-h-9 rounded-lg px-2 text-xs font-semibold text-night/70 underline">
-                {t("seat.release")}
-              </button>
-            </li>
-          ))}
+          {seats.map((st) => {
+            // How long the friend has not come: "오늘 맡아 뒀어요" / "아직 안 왔어요 · 기다린 지 3일" (then "다시 보내기").
+            const days = st.since ? daysSince(st.since, new Date()) : null;
+            return (
+              <li key={st.slot} className="flex items-center gap-2 rounded-xl bg-sky px-3 py-1.5 text-sm text-night" data-seat-row={st.slot}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t("seat.chip", { name: st.name })}</span>
+                  {days !== null && (
+                    <span className="block truncate text-xs text-night/70" data-testid="seat-waiting">
+                      {days === 0 ? t("seat.waitingToday") : t("seat.waiting", { count: days })}
+                    </span>
+                  )}
+                </span>
+                <button type="button" disabled={busy} onClick={() => void hand(st.slot, st.name)} className="min-h-9 shrink-0 rounded-lg bg-night px-2.5 text-xs font-bold text-ivory">
+                  {days !== null && days > 0 ? t("seat.resend") : t("seat.copyLink")}
+                </button>
+                <button type="button" disabled={busy} onClick={() => void release(st.slot)} className="min-h-9 rounded-lg px-2 text-xs font-semibold text-night/70 underline">
+                  {t("seat.release")}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {status && (

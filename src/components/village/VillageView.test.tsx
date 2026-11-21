@@ -238,11 +238,17 @@ describe("VillageView (friend who moved in)", () => {
     expect(screen.getByTestId("own-village-cta")).toHaveTextContent("다른 친구들과 새 마을 만들기");
   });
 
-  it("tells a returning neighbor how many friends moved in since the last visit", async () => {
+  it("tells a returning neighbor who moved in and about new gifts at their door, and makes the new house glow", async () => {
     localStorage.setItem(SEEN_KEY, JSON.stringify({ zzzzzzzzzz: "2026-11-30T00:00:00Z" }));
     const friend = { id: "f1", slot: 1, nickname: "별", style: "sage" as const, direction: 0 as const, photo: null, hasPhoto: false, message: "", createdAt: "2026-12-01T05:00:00Z" };
     const village = { id: "zzzzzzzzzz", name: "다시 온 마을", createdAt: "2026-11-29T00:00:00Z", houses: [friend], capacity: 6, openHalves: 3 };
-    const mine = { ...friend, id: "m1", slot: 0, nickname: "하늘", createdAt: "2026-11-29T01:00:00Z" };
+    const mine = {
+      ...friend, id: "m1", slot: 0, nickname: "하늘", createdAt: "2026-11-29T01:00:00Z",
+      gifts: [
+        { kind: "cocoa" as const, from: "별", fromHouse: "f1", at: "2026-12-01T06:00:00Z" },
+        { kind: "star" as const, from: "옛친구", fromHouse: "f0", at: "2026-11-29T06:00:00Z" },
+      ],
+    };
     const remote = {
       getVillage: vi.fn(async () => village),
       claimHouse: vi.fn(async () => ({ ok: true as const, house: mine, claimSecret: "s" })),
@@ -252,7 +258,14 @@ describe("VillageView (friend who moved in)", () => {
     await store.loadVillage(village.id);
     renderWithStore(<VillageView villageId={village.id} />, store);
     await act(async () => void (await store.claimHouse(village.id, 0, { nickname: "하늘", style: "wood", message: "", direction: 0 })));
-    expect(await screen.findByText("새 이웃 1명이 입주했어요!", undefined, { timeout: 2000 })).toBeInTheDocument();
+    const news = await screen.findByTestId("village-news", undefined, { timeout: 2000 });
+    expect(news).toHaveTextContent("지난번 이후");
+    expect(news).toHaveTextContent("별님이 새로 입주했어요");
+    expect(news).toHaveTextContent("내 집 앞에 새 선물 1개");
+    expect(document.querySelector('[data-fresh="1"]')).not.toBeNull();
+    await userEvent.setup().click(within(news).getByRole("button", { name: "닫기" }));
+    expect(screen.queryByTestId("village-news")).toBeNull();
+    expect(document.querySelector("[data-fresh]")).toBeNull();
     localStorage.removeItem(SEEN_KEY);
   });
 });
@@ -321,5 +334,27 @@ describe("VillageView (a spot kept for a friend)", () => {
     expect(await sheet.findByText("하늘님 링크를 복사했어요. 그 친구에게 보내 주세요.")).toBeInTheDocument();
     expect(sheet.getByText("하늘 자리")).toBeInTheDocument();
     expect(screen.getByTestId("weather-line")).toHaveTextContent(/오늘 우리 마을엔/);
+  });
+
+  it("shows the owner how long a kept spot has waited and offers to send the link again", async () => {
+    const user = userEvent.setup();
+    const since = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const village = { ...base, houses: [house(0, "주인")], seats: [{ slot: 1, name: "하늘", since }, { slot: 2, name: "바다", since: new Date().toISOString() }] };
+    const remote = {
+      createVillage: vi.fn(async () => ({ id: base.id, ownerSecret: "owner" })),
+      getVillage: vi.fn(async () => village),
+      noteSource: vi.fn(async () => undefined),
+    } as unknown as RemoteApi;
+    const store = createVillageStore({ storage: null, remote });
+    await store.createVillage("자리 마을");
+    await store.loadVillage(village.id);
+    renderWithStore(<VillageView villageId={village.id} />, store);
+    await user.click(screen.getByRole("button", { name: "친구 초대" }));
+    const sheet = within(screen.getByTestId("keep-seats"));
+    const rows = sheet.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("아직 안 왔어요 · 기다린 지 3일");
+    expect(within(rows[0]).getByRole("button", { name: "다시 보내기" })).toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent("오늘 맡아 뒀어요");
+    expect(within(rows[1]).getByRole("button", { name: "링크 복사" })).toBeInTheDocument();
   });
 });

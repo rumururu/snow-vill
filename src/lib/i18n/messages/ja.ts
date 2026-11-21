@@ -327,4 +327,12 @@ export const ja: Messages = {
   "weather.light": "今日の村は粉雪が舞っています ❄️",
   "weather.steady": "今日の村はしんしんと雪が降っています ❄️",
   "weather.heavy": "今日の村はぼたん雪がたくさん降っています ❄️",
+  "news.since": "前回から",
+  "news.joinedOne": "{name}さんが引っ越してきました",
+  "news.joinedTwo": "{a}さんと{b}さんが引っ越してきました",
+  "news.joinedMany": { other: "{name}さんほか{count}人が引っ越してきました" },
+  "news.gifts": { other: "家の前に新しいプレゼント{count}個" },
+  "seat.waitingToday": "今日とっておきました",
+  "seat.waiting": { other: "まだ来ていません · {count}日目" },
+  "seat.resend": "もう一度送る",
 };

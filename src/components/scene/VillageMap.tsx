@@ -17,6 +17,8 @@ interface Props {
   /** Houses blocked in this browser: no name tag. */
   blocked?: string[];
   igniteSlot?: number | null;
+  /** Houses that moved in since this visitor last looked (glow for a while). */
+  freshIds?: string[];
   onSelectSlot?: (slot: number, trigger: Element) => void;
   /** Tap on a closed district (or the closed half of one): offer to open it. */
   onSelectDistrict?: (district: number, trigger: Element) => void;
@@ -35,7 +37,7 @@ const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).
 
 const giftLabel = (name: string, n: number) => (n === 0 ? name : `${name} 🎁${n > 1 ? n : ""}`);
 
-export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
+export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, freshIds, onSelectSlot, onSelectDistrict, className, fill = false, edit }: Props) {
   const t = useT();
   const base = useMemo(() => defaultView(village.openHalves), [village.openHalves]);
   // Container aspect (h / w), measured; the camera grows the short side so the map fills the box.
@@ -177,6 +179,7 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, onS
     // A small 🎁 next to the name when neighbors left gifts (not counting blocked givers).
     name: blocked?.includes(h.id) ? "" : giftLabel(h.nickname, (h.gifts ?? []).filter((g) => !blocked?.includes(g.fromHouse)).length),
     mine: Boolean(myHouseId && h.id === myHouseId),
+    fresh: Boolean(freshIds?.includes(h.id)),
   }));
   const lots = visibleLots(village);
   const interactive = Boolean(onSelectSlot) && !edit;

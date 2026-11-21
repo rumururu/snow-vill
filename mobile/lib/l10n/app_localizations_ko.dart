@@ -587,4 +587,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weatherHeavy => '오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️';
+
+  @override
+  String get newsSince => '지난번 이후';
+
+  @override
+  String newsJoinedOne(String name) {
+    return '$name님이 새로 입주했어요';
+  }
+
+  @override
+  String newsJoinedTwo(String a, String b) {
+    return '$a님, $b님이 새로 입주했어요';
+  }
+
+  @override
+  String newsJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name님 외 $count명이 새로 입주했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsGifts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '내 집 앞에 새 선물 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatWaitingToday => '오늘 맡아 뒀어요';
+
+  @override
+  String seatWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '아직 안 왔어요 · 기다린 지 $count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatResend => '다시 보내기';
 }

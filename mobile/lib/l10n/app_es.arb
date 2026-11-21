@@ -174,5 +174,13 @@
   "errSeatReserved": "Este solar está guardado para otro amigo. Elige otro vacío.",
   "weatherLight": "Hoy caen copos sueltos en nuestro pueblo ❄️",
   "weatherSteady": "Hoy nieva suavemente en nuestro pueblo ❄️",
-  "weatherHeavy": "Hoy cae una gran nevada en nuestro pueblo ❄️"
+  "weatherHeavy": "Hoy cae una gran nevada en nuestro pueblo ❄️",
+  "newsSince": "Desde tu última visita",
+  "newsJoinedOne": "{name} se mudó",
+  "newsJoinedTwo": "{a} y {b} se mudaron",
+  "newsJoinedMany": "{count, plural, =1{{name} y {count} persona más se mudaron} other{{name} y {count} personas más se mudaron}}",
+  "newsGifts": "{count, plural, =1{{count} regalo nuevo en tu puerta} other{{count} regalos nuevos en tu puerta}}",
+  "seatWaitingToday": "Guardado hoy",
+  "seatWaiting": "{count, plural, =1{Aún no llega · {count} día esperando} other{Aún no llega · {count} días esperando}}",
+  "seatResend": "Enviar de nuevo"
 }

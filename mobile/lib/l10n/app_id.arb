@@ -174,5 +174,13 @@
   "errSeatReserved": "Kavling ini disimpan untuk teman lain. Pilih kavling kosong lain.",
   "weatherLight": "Hari ini salju tipis beterbangan di desa kita ❄️",
   "weatherSteady": "Hari ini salju turun pelan di desa kita ❄️",
-  "weatherHeavy": "Hari ini salju tebal turun di desa kita ❄️"
+  "weatherHeavy": "Hari ini salju tebal turun di desa kita ❄️",
+  "newsSince": "Sejak kunjungan terakhirmu",
+  "newsJoinedOne": "{name} baru pindah",
+  "newsJoinedTwo": "{a} dan {b} baru pindah",
+  "newsJoinedMany": "{count, plural, other{{name} dan {count} lainnya baru pindah}}",
+  "newsGifts": "{count, plural, other{{count} hadiah baru di depan rumahmu}}",
+  "seatWaitingToday": "Disimpan hari ini",
+  "seatWaiting": "{count, plural, other{Belum datang · menunggu {count} hari}}",
+  "seatResend": "Kirim lagi"
 }

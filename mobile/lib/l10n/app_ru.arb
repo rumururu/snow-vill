@@ -174,5 +174,13 @@
   "errSeatReserved": "Этот участок оставлен для другого друга. Выберите другой.",
   "weatherLight": "Сегодня в нашей деревне летят снежинки ❄️",
   "weatherSteady": "Сегодня в нашей деревне тихо идёт снег ❄️",
-  "weatherHeavy": "Сегодня в нашей деревне валит пушистый снег ❄️"
+  "weatherHeavy": "Сегодня в нашей деревне валит пушистый снег ❄️",
+  "newsSince": "С вашего прошлого визита",
+  "newsJoinedOne": "{name} заселился",
+  "newsJoinedTwo": "{a} и {b} заселились",
+  "newsJoinedMany": "{count, plural, one{{name} и ещё {count} человек заселились} few{{name} и ещё {count} человека заселились} many{{name} и ещё {count} человек заселились} other{{name} и ещё {count} человека заселились}}",
+  "newsGifts": "{count, plural, one{{count} новый подарок у вашей двери} few{{count} новых подарка у вашей двери} many{{count} новых подарков у вашей двери} other{{count} новых подарка у вашей двери}}",
+  "seatWaitingToday": "Место придержано сегодня",
+  "seatWaiting": "{count, plural, one{Ещё не пришёл · ждём {count} день} few{Ещё не пришёл · ждём {count} дня} many{Ещё не пришёл · ждём {count} дней} other{Ещё не пришёл · ждём {count} дня}}",
+  "seatResend": "Отправить снова"
 }

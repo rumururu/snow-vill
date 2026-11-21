@@ -68,9 +68,25 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   final _draft = _Draft();
   int? _ignite;
   bool _firstPromptShown = false;
-  String? _seenChecked; // village whose new-neighbor count was already told
+  String?
+  _seenChecked; // village whose news since the last visit was already told
   int _seenHouses = -1;
   bool _pushChecked = false;
+
+  /// What happened since this device last looked (new houses glow on the map while it shows).
+  VillageNews? _news;
+  Timer? _newsTimer;
+
+  @override
+  void dispose() {
+    _newsTimer?.cancel();
+    super.dispose();
+  }
+
+  void _closeNews() {
+    _newsTimer?.cancel();
+    setState(() => _news = null);
+  }
 
   /// The lot kept for this visitor (personal link), once looked up.
   Seat? _seat;
@@ -512,7 +528,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       );
     }
 
-    // Returning owner/neighbor: say how many friends moved in since this device last looked.
+    // Returning owner/neighbor: who moved in and how many gifts arrived since this device last looked.
     if (village != null &&
         (owner || myHouseIdIn(identity, village) != null) &&
         _seenHouses != village.houses.length) {
@@ -524,8 +540,13 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (!first) return seen.markSeen(village.id, DateTime.now());
-        final n = seen.takeNewNeighbors(village, myId, DateTime.now());
-        if (n > 0) showToast(context, l.newNeighbors(n));
+        final n = seen.takeNews(village, myId, DateTime.now());
+        if (n.isEmpty) return;
+        setState(() => _news = n);
+        _newsTimer = Timer(
+          const Duration(seconds: 20),
+          () => mounted ? setState(() => _news = null) : null,
+        );
       });
     }
 
@@ -674,6 +695,13 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                 ),
               ),
             ],
+            if (_news case final news?) ...[
+              const SizedBox(height: 8),
+              _NewsBanner(
+                parts: newsParts(l, news, identity.blocked),
+                onClose: _closeNews,
+              ),
+            ],
             const SizedBox(height: 10),
             Expanded(
               child: VillageMapView(
@@ -694,6 +722,9 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                 ),
                 myHouseId: myHouseId,
                 igniteSlot: _ignite,
+                freshIds: {
+                  for (final h in _news?.houses ?? const <House>[]) h.id,
+                },
                 onSlotTap: (slot) => _onSlot(village, slot),
                 onDistrictTap: (d) => _openUpgrade(village, district: d),
                 slotLabel: (slot, h) => h != null
@@ -2430,6 +2461,9 @@ class _KeepSeatsState extends ConsumerState<_KeepSeats> {
     });
   }
 
+  int? _waited(Seat st) =>
+      st.since == null ? null : daysSince(st.since!, DateTime.now());
+
   @override
   void dispose() {
     _name.dispose();
@@ -2507,26 +2541,49 @@ class _KeepSeatsState extends ConsumerState<_KeepSeats> {
                 color: SvColors.sky,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l.seatChip(st.name),
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: SvColors.night,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.seatChip(st.name),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: SvColors.night,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _busy ? null : () => _hand(st.slot, st.name),
+                        child: Text(
+                          (_waited(st) ?? 0) > 0
+                              ? l.seatResend
+                              : l.seatCopyLink,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _busy ? null : () => _release(st.slot),
+                        child: Text(l.seatRelease),
+                      ),
+                    ],
+                  ),
+                  // How long the friend has not come ("오늘 맡아 뒀어요" / "아직 안 왔어요 · 기다린 지 3일"),
+                  // on its own line so it is never cut short by the buttons.
+                  if (_waited(st) case final d?)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12, bottom: 8),
+                      child: Text(
+                        d == 0 ? l.seatWaitingToday : l.seatWaiting(d),
+                        key: ValueKey('seat-waiting-${st.slot}'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: SvColors.night.withValues(alpha: 0.7),
+                        ),
                       ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _hand(st.slot, st.name),
-                    child: Text(l.seatCopyLink),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _release(st.slot),
-                    child: Text(l.seatRelease),
-                  ),
                 ],
               ),
             ),
@@ -2539,6 +2596,101 @@ class _KeepSeatsState extends ConsumerState<_KeepSeats> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// "하늘님, 바다님이 새로 입주했어요" / "내 집 앞에 새 선물 2개" (blocked neighbors are counted, not named).
+List<String> newsParts(
+  AppLocalizations l,
+  VillageNews news,
+  Iterable<String> blocked,
+) {
+  final names = [
+    for (final h in news.houses)
+      if (!blocked.contains(h.id)) h.nickname,
+  ];
+  final total = news.houses.length;
+  return [
+    if (total > 0)
+      if (names.isEmpty)
+        l.newNeighbors(total)
+      else if (total == 1)
+        l.newsJoinedOne(names[0])
+      else if (total == 2 && names.length == 2)
+        l.newsJoinedTwo(names[0], names[1])
+      else
+        l.newsJoinedMany(names[0], total - 1),
+    if (news.gifts > 0) l.newsGifts(news.gifts),
+  ];
+}
+
+class _NewsBanner extends StatelessWidget {
+  const _NewsBanner({required this.parts, required this.onClose});
+  final List<String> parts;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        key: const ValueKey('village-news'),
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 2, right: 8),
+              child: Text('✨', style: TextStyle(fontSize: 14)),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.newsSince,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: SvColors.night,
+                    ),
+                  ),
+                  for (final p in parts)
+                    Text(
+                      p,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: SvColors.night,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('village-news-close'),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              visualDensity: VisualDensity.compact,
+              onPressed: onClose,
+              icon: const Icon(Icons.close, size: 18, color: SvColors.night),
+            ),
+          ],
+        ),
       ),
     );
   }

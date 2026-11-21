@@ -352,5 +352,54 @@
   "errSeatReserved": "이 집터는 다른 친구 자리로 맡아 둔 곳이에요. 다른 빈 집을 골라 주세요.",
   "weatherLight": "오늘 우리 마을엔 눈발이 날려요 ❄️",
   "weatherSteady": "오늘 우리 마을엔 눈이 소복소복 내려요 ❄️",
-  "weatherHeavy": "오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️"
+  "weatherHeavy": "오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️",
+  "newsSince": "지난번 이후",
+  "newsJoinedOne": "{name}님이 새로 입주했어요",
+  "newsJoinedTwo": "{a}님, {b}님이 새로 입주했어요",
+  "newsJoinedMany": "{count, plural, other{{name}님 외 {count}명이 새로 입주했어요}}",
+  "newsGifts": "{count, plural, other{내 집 앞에 새 선물 {count}개}}",
+  "seatWaitingToday": "오늘 맡아 뒀어요",
+  "seatWaiting": "{count, plural, other{아직 안 왔어요 · 기다린 지 {count}일}}",
+  "seatResend": "다시 보내기",
+  "@newsJoinedOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@newsJoinedTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "@newsJoinedMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@newsGifts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@seatWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

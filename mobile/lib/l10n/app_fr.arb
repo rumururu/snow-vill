@@ -174,5 +174,13 @@
   "errSeatReserved": "Ce terrain est gardé pour un autre ami. Choisissez-en un autre.",
   "weatherLight": "Quelques flocons volent sur notre village aujourd'hui ❄️",
   "weatherSteady": "La neige tombe doucement sur notre village aujourd'hui ❄️",
-  "weatherHeavy": "De gros flocons tombent sur notre village aujourd'hui ❄️"
+  "weatherHeavy": "De gros flocons tombent sur notre village aujourd'hui ❄️",
+  "newsSince": "Depuis ta dernière visite",
+  "newsJoinedOne": "{name} a emménagé",
+  "newsJoinedTwo": "{a} et {b} ont emménagé",
+  "newsJoinedMany": "{count, plural, =1{{name} et {count} autre ont emménagé} other{{name} et {count} autres ont emménagé}}",
+  "newsGifts": "{count, plural, =1{{count} nouveau cadeau devant ta porte} other{{count} nouveaux cadeaux devant ta porte}}",
+  "seatWaitingToday": "Gardée aujourd’hui",
+  "seatWaiting": "{count, plural, =1{Pas encore là · {count} jour d’attente} other{Pas encore là · {count} jours d’attente}}",
+  "seatResend": "Renvoyer"
 }

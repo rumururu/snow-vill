@@ -174,5 +174,13 @@
   "errSeatReserved": "This lot is saved for another friend. Please pick another empty one.",
   "weatherLight": "Snow flurries in our village today ❄️",
   "weatherSteady": "Soft snow is falling in our village today ❄️",
-  "weatherHeavy": "Big fluffy snow is falling in our village today ❄️"
+  "weatherHeavy": "Big fluffy snow is falling in our village today ❄️",
+  "newsSince": "Since you last looked",
+  "newsJoinedOne": "{name} moved in",
+  "newsJoinedTwo": "{a} and {b} moved in",
+  "newsJoinedMany": "{count, plural, =1{{name} and {count} other moved in} other{{name} and {count} others moved in}}",
+  "newsGifts": "{count, plural, =1{{count} new gift at your door} other{{count} new gifts at your door}}",
+  "seatWaitingToday": "Saved today",
+  "seatWaiting": "{count, plural, =1{Not here yet · waiting {count} day} other{Not here yet · waiting {count} days}}",
+  "seatResend": "Send again"
 }

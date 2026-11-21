@@ -587,4 +587,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get weatherHeavy => '今日の村はぼたん雪がたくさん降っています ❄️';
+
+  @override
+  String get newsSince => '前回から';
+
+  @override
+  String newsJoinedOne(String name) {
+    return '$nameさんが引っ越してきました';
+  }
+
+  @override
+  String newsJoinedTwo(String a, String b) {
+    return '$aさんと$bさんが引っ越してきました';
+  }
+
+  @override
+  String newsJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$nameさんほか$count人が引っ越してきました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsGifts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '家の前に新しいプレゼント$count個',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatWaitingToday => '今日とっておきました';
+
+  @override
+  String seatWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'まだ来ていません · $count日目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatResend => 'もう一度送る';
 }

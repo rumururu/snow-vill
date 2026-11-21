@@ -603,4 +603,56 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get weatherHeavy =>
       'Hoje cai uma nevasca de flocos grandes na nossa vila ❄️';
+
+  @override
+  String get newsSince => 'Desde a sua última visita';
+
+  @override
+  String newsJoinedOne(String name) {
+    return '$name se mudou';
+  }
+
+  @override
+  String newsJoinedTwo(String a, String b) {
+    return '$a e $b se mudaram';
+  }
+
+  @override
+  String newsJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name e mais $count pessoas se mudaram',
+      one: '$name e mais $count pessoa se mudaram',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsGifts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count presentes novos na sua porta',
+      one: '$count presente novo na sua porta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatWaitingToday => 'Guardado hoje';
+
+  @override
+  String seatWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ainda não veio · $count dias esperando',
+      one: 'Ainda não veio · $count dia esperando',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatResend => 'Enviar de novo';
 }

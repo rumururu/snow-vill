@@ -174,5 +174,13 @@
   "errSeatReserved": "Este terreno está guardado para outro amigo. Escolha outro vazio.",
   "weatherLight": "Hoje caem alguns flocos na nossa vila ❄️",
   "weatherSteady": "Hoje a neve cai de mansinho na nossa vila ❄️",
-  "weatherHeavy": "Hoje cai uma nevasca de flocos grandes na nossa vila ❄️"
+  "weatherHeavy": "Hoje cai uma nevasca de flocos grandes na nossa vila ❄️",
+  "newsSince": "Desde a sua última visita",
+  "newsJoinedOne": "{name} se mudou",
+  "newsJoinedTwo": "{a} e {b} se mudaram",
+  "newsJoinedMany": "{count, plural, =1{{name} e mais {count} pessoa se mudaram} other{{name} e mais {count} pessoas se mudaram}}",
+  "newsGifts": "{count, plural, =1{{count} presente novo na sua porta} other{{count} presentes novos na sua porta}}",
+  "seatWaitingToday": "Guardado hoje",
+  "seatWaiting": "{count, plural, =1{Ainda não veio · {count} dia esperando} other{Ainda não veio · {count} dias esperando}}",
+  "seatResend": "Enviar de novo"
 }

@@ -174,5 +174,13 @@
   "errSeatReserved": "Dieses Grundstück ist für jemand anderen freigehalten. Bitte wähle ein anderes.",
   "weatherLight": "Heute fliegen ein paar Flocken über unser Dorf ❄️",
   "weatherSteady": "Heute schneit es leise in unserem Dorf ❄️",
-  "weatherHeavy": "Heute fallen dicke Flocken in unserem Dorf ❄️"
+  "weatherHeavy": "Heute fallen dicke Flocken in unserem Dorf ❄️",
+  "newsSince": "Seit deinem letzten Besuch",
+  "newsJoinedOne": "{name} ist eingezogen",
+  "newsJoinedTwo": "{a} und {b} sind eingezogen",
+  "newsJoinedMany": "{count, plural, =1{{name} und {count} weitere Person sind eingezogen} other{{name} und {count} weitere sind eingezogen}}",
+  "newsGifts": "{count, plural, =1{{count} neues Geschenk vor deiner Tür} other{{count} neue Geschenke vor deiner Tür}}",
+  "seatWaitingToday": "Heute freigehalten",
+  "seatWaiting": "{count, plural, =1{Noch nicht da · wartet seit {count} Tag} other{Noch nicht da · wartet seit {count} Tagen}}",
+  "seatResend": "Erneut senden"
 }

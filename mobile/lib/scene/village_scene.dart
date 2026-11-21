@@ -41,6 +41,7 @@ class VillageMapView extends StatefulWidget {
     this.slotLabel,
     this.districtLabel,
     this.seatLabel,
+    this.freshIds = const {},
     this.interactive = true,
     this.edit,
   });
@@ -62,6 +63,9 @@ class VillageMapView extends StatefulWidget {
 
   /// Name tag text for a lot kept for a friend ("하늘 자리"); null = no tags.
   final String Function(String name)? seatLabel;
+
+  /// Houses that moved in since this visitor last looked: a soft pulsing glow and a gold-edged name tag.
+  final Set<String> freshIds;
 
   @override
   State<VillageMapView> createState() => _VillageMapViewState();
@@ -676,6 +680,21 @@ class _VillageMapViewState extends State<VillageMapView> {
       final lot = g.lots[h.slot];
       final c = w(project(lot.i, lot.j, lot.z));
       final mine = h.id == widget.myHouseId;
+      final fresh = widget.freshIds.contains(h.id);
+      if (fresh) {
+        final gw = tile * houseTiles * 2.1;
+        final gh = tile * houseTiles * 1.6;
+        layers.add(
+          Positioned(
+            key: ValueKey('fresh-${h.slot}'),
+            left: c.dx - gw / 2,
+            top: c.dy - tile * houseTiles * 0.5 - gh / 2,
+            width: gw,
+            height: gh,
+            child: const IgnorePointer(child: _FreshGlow()),
+          ),
+        );
+      }
       layers.add(
         Positioned(
           left: c.dx - 120,
@@ -690,6 +709,7 @@ class _VillageMapViewState extends State<VillageMapView> {
                     ? h.nickname
                     : '${h.nickname} 🎁${h.gifts.length > 1 ? h.gifts.length : ''}',
                 mine: mine,
+                fresh: fresh,
               ),
             ),
           ),
@@ -1653,9 +1673,10 @@ class _ZoomButton extends StatelessWidget {
 }
 
 class _NameChip extends StatelessWidget {
-  const _NameChip({required this.text, required this.mine});
+  const _NameChip({required this.text, required this.mine, this.fresh = false});
   final String text;
   final bool mine;
+  final bool fresh;
 
   @override
   Widget build(BuildContext context) {
@@ -1665,6 +1686,9 @@ class _NameChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: mine ? const Color(0xFF1C284A) : const Color(0xF2F6F0E4),
         borderRadius: BorderRadius.circular(999),
+        border: fresh
+            ? Border.all(color: const Color(0xFFE7B66B), width: 3)
+            : null,
       ),
       child: Text(
         mine ? '★ $text' : text,
@@ -1674,6 +1698,57 @@ class _NameChip extends StatelessWidget {
           fontSize: 22,
           fontWeight: FontWeight.w700,
           color: mine ? const Color(0xFFF6F0E4) : const Color(0xFF1C284A),
+        ),
+      ),
+    );
+  }
+}
+
+/// Warm light pulsing around a house that is new since the last visit (still under reduced motion).
+class _FreshGlow extends StatefulWidget {
+  const _FreshGlow();
+
+  @override
+  State<_FreshGlow> createState() => _FreshGlowState();
+}
+
+class _FreshGlowState extends State<_FreshGlow>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+    lowerBound: 0.35,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c
+        ..stop()
+        ..value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _c,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.rectangle,
+          gradient: RadialGradient(
+            colors: [Color(0xCCFFE3A3), Color(0x55FFC870), Color(0x00FFC870)],
+            stops: [0, 0.45, 1],
+          ),
         ),
       ),
     );

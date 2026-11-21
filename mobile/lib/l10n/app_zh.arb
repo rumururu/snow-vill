@@ -174,5 +174,13 @@
   "errSeatReserved": "这块空地是为其他朋友留的,请选择别的空地。",
   "weatherLight": "今天村里飘着小雪 ❄️",
   "weatherSteady": "今天村里静静地下着雪 ❄️",
-  "weatherHeavy": "今天村里下着鹅毛大雪 ❄️"
+  "weatherHeavy": "今天村里下着鹅毛大雪 ❄️",
+  "newsSince": "自上次以来",
+  "newsJoinedOne": "{name} 搬进来了",
+  "newsJoinedTwo": "{a} 和 {b} 搬进来了",
+  "newsJoinedMany": "{count, plural, other{{name} 等 {count} 人搬进来了}}",
+  "newsGifts": "{count, plural, other{你家门口有 {count} 份新礼物}}",
+  "seatWaitingToday": "今天留的位置",
+  "seatWaiting": "{count, plural, other{还没来 · 已等 {count} 天}}",
+  "seatResend": "再发一次"
 }

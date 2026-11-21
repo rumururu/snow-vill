@@ -468,7 +468,12 @@ class VillageNotifier extends AsyncNotifier<Village?> {
           v.copyWith(
             seats: [
               ...v.seats.where((x) => x.slot != r.slot),
-              Seat(r.slot, r.name),
+              Seat(
+                r.slot,
+                r.name,
+                // Renaming keeps the date the lot was first kept.
+                since: v.seatAt(r.slot)?.since ?? DateTime.now().toUtc(),
+              ),
             ]..sort((a, b) => a.slot.compareTo(b.slot)),
           ),
         );

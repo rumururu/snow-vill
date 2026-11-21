@@ -601,4 +601,62 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get weatherHeavy => 'Сегодня в нашей деревне валит пушистый снег ❄️';
+
+  @override
+  String get newsSince => 'С вашего прошлого визита';
+
+  @override
+  String newsJoinedOne(String name) {
+    return '$name заселился';
+  }
+
+  @override
+  String newsJoinedTwo(String a, String b) {
+    return '$a и $b заселились';
+  }
+
+  @override
+  String newsJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name и ещё $count человека заселились',
+      many: '$name и ещё $count человек заселились',
+      few: '$name и ещё $count человека заселились',
+      one: '$name и ещё $count человек заселились',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsGifts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новых подарка у вашей двери',
+      many: '$count новых подарков у вашей двери',
+      few: '$count новых подарка у вашей двери',
+      one: '$count новый подарок у вашей двери',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatWaitingToday => 'Место придержано сегодня';
+
+  @override
+  String seatWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ещё не пришёл · ждём $count дня',
+      many: 'Ещё не пришёл · ждём $count дней',
+      few: 'Ещё не пришёл · ждём $count дня',
+      one: 'Ещё не пришёл · ждём $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatResend => 'Отправить снова';
 }

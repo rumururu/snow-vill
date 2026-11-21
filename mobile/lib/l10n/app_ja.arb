@@ -174,5 +174,13 @@
   "errSeatReserved": "この空き地はほかの友だちのためにとってあります。別の空き地を選んでください。",
   "weatherLight": "今日の村は粉雪が舞っています ❄️",
   "weatherSteady": "今日の村はしんしんと雪が降っています ❄️",
-  "weatherHeavy": "今日の村はぼたん雪がたくさん降っています ❄️"
+  "weatherHeavy": "今日の村はぼたん雪がたくさん降っています ❄️",
+  "newsSince": "前回から",
+  "newsJoinedOne": "{name}さんが引っ越してきました",
+  "newsJoinedTwo": "{a}さんと{b}さんが引っ越してきました",
+  "newsJoinedMany": "{count, plural, other{{name}さんほか{count}人が引っ越してきました}}",
+  "newsGifts": "{count, plural, other{家の前に新しいプレゼント{count}個}}",
+  "seatWaitingToday": "今日とっておきました",
+  "seatWaiting": "{count, plural, other{まだ来ていません · {count}日目}}",
+  "seatResend": "もう一度送る"
 }

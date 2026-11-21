@@ -583,4 +583,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get weatherHeavy => '今天村里下着鹅毛大雪 ❄️';
+
+  @override
+  String get newsSince => '自上次以来';
+
+  @override
+  String newsJoinedOne(String name) {
+    return '$name 搬进来了';
+  }
+
+  @override
+  String newsJoinedTwo(String a, String b) {
+    return '$a 和 $b 搬进来了';
+  }
+
+  @override
+  String newsJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name 等 $count 人搬进来了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsGifts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你家门口有 $count 份新礼物',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatWaitingToday => '今天留的位置';
+
+  @override
+  String seatWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还没来 · 已等 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatResend => '再发一次';
 }

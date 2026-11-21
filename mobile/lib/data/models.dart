@@ -151,6 +151,9 @@ class House {
               kind: g['kind'] as String,
               from: g['from'] as String,
               fromHouse: g['from_house'] as String,
+              at: g['at'] is String
+                  ? DateTime.tryParse(g['at'] as String)
+                  : null,
             ),
       ],
     );
@@ -174,10 +177,18 @@ const giftKinds = ['snowman', 'gift', 'cocoa', 'star'];
 const giftEmoji = {'snowman': '⛄', 'gift': '🎁', 'cocoa': '☕', 'star': '⭐'};
 
 class Gift {
-  const Gift({required this.kind, required this.from, required this.fromHouse});
+  const Gift({
+    required this.kind,
+    required this.from,
+    required this.fromHouse,
+    this.at,
+  });
   final String kind;
   final String from;
   final String fromHouse;
+
+  /// When it was left (server).
+  final DateTime? at;
 }
 
 /// Path styles the village owner can pick, one for the whole village. Mirrors `PATH_STYLES` in village.ts.
@@ -283,7 +294,13 @@ class Village {
       seats: [
         for (final s in (j['seats'] as List?) ?? const [])
           if (s is Map && s['slot'] is num && s['name'] is String)
-            Seat((s['slot'] as num).toInt(), s['name'] as String),
+            Seat(
+              (s['slot'] as num).toInt(),
+              s['name'] as String,
+              since: s['since'] is String
+                  ? DateTime.tryParse(s['since'] as String)
+                  : null,
+            ),
       ],
     );
   }
@@ -363,7 +380,10 @@ class Village {
 
 /// An empty lot the owner keeps for a named friend.
 class Seat {
-  const Seat(this.slot, this.name);
+  const Seat(this.slot, this.name, {this.since});
   final int slot;
   final String name;
+
+  /// When the owner kept the lot (server).
+  final DateTime? since;
 }

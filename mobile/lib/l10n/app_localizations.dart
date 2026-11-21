@@ -1163,6 +1163,54 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 우리 마을엔 함박눈이 펑펑 내려요 ❄️'**
   String get weatherHeavy;
+
+  /// No description provided for @newsSince.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난번 이후'**
+  String get newsSince;
+
+  /// No description provided for @newsJoinedOne.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님이 새로 입주했어요'**
+  String newsJoinedOne(String name);
+
+  /// No description provided for @newsJoinedTwo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{a}님, {b}님이 새로 입주했어요'**
+  String newsJoinedTwo(String a, String b);
+
+  /// No description provided for @newsJoinedMany.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{{name}님 외 {count}명이 새로 입주했어요}}'**
+  String newsJoinedMany(String name, int count);
+
+  /// No description provided for @newsGifts.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{내 집 앞에 새 선물 {count}개}}'**
+  String newsGifts(int count);
+
+  /// No description provided for @seatWaitingToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 맡아 뒀어요'**
+  String get seatWaitingToday;
+
+  /// No description provided for @seatWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{아직 안 왔어요 · 기다린 지 {count}일}}'**
+  String seatWaiting(int count);
+
+  /// No description provided for @seatResend.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 보내기'**
+  String get seatResend;
 }
 
 class _AppLocalizationsDelegate

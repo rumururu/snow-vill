@@ -33,13 +33,41 @@ class SeenStore {
     );
   }
 
-  /// Houses other than mine that moved in since the last visit; then marks the village seen. 0 on a first visit.
-  int takeNewNeighbors(Village v, String? myHouseId, DateTime now) {
+  /// News since the last visit (other people's new houses oldest first, new gifts at my door); then marks
+  /// the village seen. Empty on a first visit.
+  VillageNews takeNews(Village v, String? myHouseId, DateTime now) {
     final since = DateTime.tryParse(_read()[v.id] ?? '');
     markSeen(v.id, now);
-    if (since == null) return 0;
-    return v.houses
-        .where((h) => h.id != myHouseId && h.createdAt.isAfter(since))
+    if (since == null) return const VillageNews([], 0);
+    final houses =
+        v.houses
+            .where((h) => h.id != myHouseId && h.createdAt.isAfter(since))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final mine = v.houses.where((h) => h.id == myHouseId).firstOrNull;
+    final gifts = (mine?.gifts ?? const <Gift>[])
+        .where((g) => g.at != null && g.at!.isAfter(since))
         .length;
+    return VillageNews(houses, gifts);
   }
+}
+
+/// What happened while this device was away.
+class VillageNews {
+  const VillageNews(this.houses, this.gifts);
+  final List<House> houses;
+  final int gifts;
+  bool get isEmpty => houses.isEmpty && gifts == 0;
+}
+
+/// Whole local calendar days since [t] (0 = today).
+int daysSince(DateTime t, DateTime now) {
+  final a = t.toLocal();
+  final b = now.toLocal();
+  final d = DateTime.utc(
+    b.year,
+    b.month,
+    b.day,
+  ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+  return d < 0 ? 0 : d;
 }

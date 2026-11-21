@@ -67,9 +67,9 @@ localizations:
 
       링크를 가진 사람은 마을을 볼 수 있으니 믿을 수 있는 친구에게만 보내 주세요.
     review_notes: |
-      SCREEN RECORDING: attached under App Review Information > Attachment (recorded on a physical iPad, latest iPadOS,
-      starting from launch: create a village, move in with a photo, report and block, sign in, private village and join
-      request, in-app purchase, account deletion).
+      SCREEN RECORDING: a recording on a physical iPad (latest iPadOS, starting from launch: create a village, move in with
+      a photo, report and block, sign in, private village and join request, in-app purchase, account deletion) was attached
+      to versions 1.0 to 1.0.2 under App Review Information > Attachment; those flows are unchanged in this version.
 
       1. PURPOSE AND AUDIENCE: Snow Village is a small, invitation-only space for friends and families. One person creates a
       winter village and shares its link; each friend moves into a house and leaves a nickname, a one-line message and
@@ -96,6 +96,12 @@ localizations:
 
       GIFTS (1.0.2): a resident can open another house in the same village and leave one of four fixed stickers (snowman,
       present, cocoa, star). No text, no images; one per neighbor per house. Gifts from a blocked house are hidden.
+
+      SAVED SPOTS (1.0.3): an owner can keep one empty lot for a friend by first name (친구 초대 > 친구 자리 맡아 두기 > 자리 맡기).
+      This makes a personal invite link; only that link can build on the kept lot, and 자리 풀기 frees it again. The invite
+      sheet shows how long a kept spot has waited, and the owner's notification says when the friend moved into it. Also new:
+      decorative snowfall that changes by date, the day's snow in the invite text, and a short "since you last visited" note
+      when reopening a village (computed on the device). No new data types and no new services.
 
       4. REGIONS: the app works the same in every region (10 languages).
 

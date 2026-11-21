@@ -1,88 +1,40 @@
-"use client";
+import type { Metadata } from "next";
+import LandingPage from "@/components/landing/LandingPage";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/inapp";
+import { LOCALES } from "@/lib/i18n/locales";
 
-import Link from "next/link";
-import { useT } from "@/lib/i18n/I18nProvider";
-import { AccountButton } from "@/components/account/AccountButton";
-import { LandingHero } from "@/components/landing/LandingHero";
-import { MyVillages } from "@/components/landing/MyVillages";
-import { StoreLinks } from "@/components/ui/StoreLinks";
-import { remoteConfig } from "@/lib/remote";
-import { villagePath } from "@/lib/share";
-import { SAMPLE_VILLAGE_ID } from "@/lib/village";
+const SITE = "https://snow.mkideabox.com/";
 
-/** S01 — landing. Invite links (/v/?id=…) bypass this page. */
-export default function LandingPage() {
-  const t = useT();
-  const online = Boolean(remoteConfig());
+// Only the landing page carries a canonical URL; other pages set their own (a canonical in the
+// root layout would be inherited by every page and point them all at the landing page).
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  // No openGraph here: a page-level openGraph replaces the layout's whole object (image, title) instead of merging.
+};
+
+// Structured data for search engines (schema.org WebApplication). Facts only: what the store listings say.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Snow Village",
+  alternateName: "Snow Village - 친구와 짓는 겨울 마을",
+  url: SITE,
+  description:
+    "링크 하나로 친구를 초대해 집을 한 채씩 짓는 겨울 마을. 집을 누르면 그 친구의 사진 액자가 열려요. 회원가입 없이 무료로 시작해요.",
+  applicationCategory: "SocialNetworkingApplication",
+  operatingSystem: "Web, iOS, Android",
+  inLanguage: [...LOCALES],
+  image: `${SITE}og.jpg`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+  sameAs: [APP_STORE_URL, PLAY_STORE_URL],
+  publisher: { "@type": "Organization", name: "mkideabox" },
+};
+
+export default function Page() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center gap-2">
-        <span aria-hidden className="text-2xl">❄️</span>
-        <span className="text-lg font-extrabold tracking-tight text-night">Snow Village</span>
-        {online ? (
-          <span className="ml-auto" />
-        ) : (
-          <span className="ml-auto rounded-full border border-dashed border-night/40 px-2.5 py-1 text-[11px] font-semibold text-night/70">
-            {t("landing.simulation")}
-          </span>
-        )}
-        <AccountButton />
-      </header>
-
-      <section className="mt-6" aria-labelledby="hero-title">
-        <h1 id="hero-title" className="text-[28px] font-extrabold leading-tight text-night min-[400px]:text-[32px]">
-          {t("landing.titleLine1")}
-          <br />
-          {t("landing.titleLine2")}
-        </h1>
-      </section>
-
-      <LandingHero />
-
-      <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[13px] leading-snug text-night/80" data-testid="how-it-works">
-        {(["landing.step1", "landing.step2", "landing.step3"] as const).map((k, i) => (
-          <li key={k} className="rounded-xl bg-white/60 px-2 py-2.5">
-            <span className="mb-1 block text-xs font-bold text-sage">{i + 1}</span>
-            {t(k)}
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-6 space-y-3">
-        <Link
-          href="/create"
-          className="flex min-h-14 items-center justify-center rounded-2xl bg-night text-lg font-bold text-ivory shadow-md"
-        >
-          {t("landing.cta")}
-        </Link>
-        <p className="text-center text-sm text-night/70">{t("landing.noSignup")}</p>
-        <Link
-          href={villagePath(SAMPLE_VILLAGE_ID)}
-          className="flex min-h-12 items-center justify-center rounded-2xl bg-white/80 text-base font-semibold text-night"
-        >
-          {t("common.browseSample")}
-        </Link>
-      </div>
-
-      <MyVillages />
-
-      {online && (
-        <section className="mt-7 text-center" aria-labelledby="also-app">
-          <p id="also-app" className="mb-2 text-sm font-semibold text-night/70">
-            {t("landing.alsoApp")}
-          </p>
-          <StoreLinks />
-        </section>
-      )}
-
-      <div className="mt-6">
-        <p className="text-center text-[11px] leading-relaxed text-night/55">
-          <Link href="/privacy/" className="underline underline-offset-2">
-            {t("common.privacy")}
-          </Link>
-          {!online && ` · ${t("landing.footerOffline")}`}
-        </p>
-      </div>
-    </main>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <LandingPage />
+    </>
   );
 }

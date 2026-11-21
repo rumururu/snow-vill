@@ -5,8 +5,9 @@ import { VillageStoreProvider } from "@/store/VillageStoreProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Snow Village — 친구들과 만드는 겨울 마을 · A winter village with friends",
-  description: "친구들의 작은 순간이 모여 하나의 겨울 마을이 됩니다. · Little moments from friends become one winter village.",
+  title: "Snow Village — 친구들과 만드는 크리스마스 겨울 마을 · A winter village with friends",
+  description:
+    "마을을 만들고 단톡방에 링크를 보내면 친구들이 한 집씩 들어와 사진과 한마디를 남기는 크리스마스 겨울 마을. 회원가입 없이 무료. · Send one link and friends each build a house in your winter village.",
   metadataBase: new URL("https://snow.mkideabox.com"),
   // Link previews (KakaoTalk, Instagram, …) use one illustration of the sample village: never participant photos.
   openGraph: {

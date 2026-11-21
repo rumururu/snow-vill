@@ -659,4 +659,83 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get seatResend => 'Отправить снова';
+
+  @override
+  String get eventSnow => 'Пусть идёт снег';
+
+  @override
+  String get eventNightOn => 'Глубокая ночь';
+
+  @override
+  String get eventNightOff => 'Вернуть вечер';
+
+  @override
+  String get eventBell => 'Позвонить в колокол';
+
+  @override
+  String get eventFireworks => 'Фейерверк';
+
+  @override
+  String get knockButton => 'Тук-тук';
+
+  @override
+  String get knockBubble => 'Тук-тук!';
+
+  @override
+  String get snowmanTitle => 'Общий снеговик деревни';
+
+  @override
+  String get snowmanLead =>
+      'Каждый житель может катить снежный ком раз в день. Чем больше катят, тем он больше, а потом у него появляются шляпа, нос и шарф.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Покатили $count раза',
+      many: 'Покатили $count раз',
+      few: 'Покатили $count раза',
+      one: 'Покатили $count раз',
+    );
+    return '$_temp0 · до конца ещё $left';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Покатили $count раза',
+      many: 'Покатили $count раз',
+      few: 'Покатили $count раза',
+      one: 'Покатили $count раз',
+    );
+    return 'Снеговик готов! ⛄ $_temp0';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return 'Сегодня катили: $names';
+  }
+
+  @override
+  String get snowmanNobodyToday => 'Сегодня ещё никто не катил';
+
+  @override
+  String get snowmanRoll => 'Покатить ком';
+
+  @override
+  String get snowmanRolled => 'Сегодня вы уже катили · Приходите завтра';
+
+  @override
+  String get snowmanNeedHouse => 'Заселитесь, чтобы катить вместе';
+
+  @override
+  String get snowmanFailed => 'Не удалось покатить ком. Попробуйте чуть позже.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return 'Снеговик (покатили $count)';
+  }
 }

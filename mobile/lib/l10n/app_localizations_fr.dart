@@ -660,4 +660,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seatResend => 'Renvoyer';
+
+  @override
+  String get eventSnow => 'Faire neiger';
+
+  @override
+  String get eventNightOn => 'Nuit noire';
+
+  @override
+  String get eventNightOff => 'Retour au soir';
+
+  @override
+  String get eventBell => 'Sonner la cloche';
+
+  @override
+  String get eventFireworks => 'Feu d\'artifice';
+
+  @override
+  String get knockButton => 'Toc toc';
+
+  @override
+  String get knockBubble => 'Toc toc !';
+
+  @override
+  String get snowmanTitle => 'Le bonhomme de neige du village';
+
+  @override
+  String get snowmanLead =>
+      'Chaque habitant peut rouler la boule de neige une fois par jour. Plus elle roule, plus elle grossit, puis gagne un chapeau, un nez et une écharpe.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Roulée $count fois',
+      one: 'Roulée $count fois',
+    );
+    return '$_temp0 · encore $left pour finir';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Roulée $count fois',
+      one: 'Roulée $count fois',
+    );
+    return 'Le bonhomme est terminé ! ⛄ $_temp0 jusqu\'ici';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return 'Ont roulé aujourd\'hui : $names';
+  }
+
+  @override
+  String get snowmanNobodyToday =>
+      'Personne ne l\'a encore roulée aujourd\'hui';
+
+  @override
+  String get snowmanRoll => 'Rouler la boule';
+
+  @override
+  String get snowmanRolled =>
+      'Vous l\'avez roulée aujourd\'hui · Revenez demain';
+
+  @override
+  String get snowmanNeedHouse => 'Emménagez pour aider à la rouler';
+
+  @override
+  String get snowmanFailed =>
+      'Impossible de rouler la boule. Réessayez dans un instant.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return 'Bonhomme de neige (roulé $count fois)';
+  }
 }

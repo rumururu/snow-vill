@@ -234,7 +234,11 @@ class Village {
     this.myRole,
     this.myHouseId,
     this.seats = const [],
+    this.snowman = Snowman.empty,
   });
+
+  /// The village snowman everyone rolls together.
+  final Snowman snowman;
 
   /// Empty lots the owner keeps for a named friend (the personal link's code is never here).
   final List<Seat> seats;
@@ -302,6 +306,7 @@ class Village {
                   : null,
             ),
       ],
+      snowman: Snowman.fromJson(j['snowman']),
     );
   }
 
@@ -312,6 +317,7 @@ class Village {
     Map<String, Offset>? decor,
     bool? isPrivate,
     List<Seat>? seats,
+    Snowman? snowman,
   }) => Village(
     id: id,
     name: name,
@@ -325,6 +331,7 @@ class Village {
     myRole: myRole,
     myHouseId: myHouseId,
     seats: seats ?? this.seats,
+    snowman: snowman ?? this.snowman,
   );
 
   /// The spot kept for a friend on this lot, if any.
@@ -386,4 +393,53 @@ class Seat {
 
   /// When the owner kept the lot (server).
   final DateTime? since;
+}
+
+/// Rolls needed for each snowman stage (stage = how many of these are reached). Same as the web.
+const snowmanSteps = [1, 2, 4, 6, 9];
+const snowmanStageMax = 5;
+
+/// 0 = a small snowball … 5 = finished (hat, nose and scarf).
+int snowmanStage(int rolls) => snowmanSteps.where((s) => s <= rolls).length;
+
+/// The snowman the residents roll together, once a day each (`snowman` in get_village).
+class Snowman {
+  const Snowman({this.rolls = 0, this.today = const []});
+  static const empty = Snowman();
+
+  final int rolls;
+
+  /// Houses that rolled it today (UTC day): house id and nickname.
+  final List<({String house, String name})> today;
+
+  int get stage => snowmanStage(rolls);
+
+  /// Rolls left until it is finished.
+  int get left => (snowmanSteps.last - rolls).clamp(0, snowmanSteps.last);
+
+  bool rolledToday(String? houseId) =>
+      houseId != null && today.any((t) => t.house == houseId);
+
+  /// Missing (older server or cache) or malformed → nobody has rolled yet.
+  factory Snowman.fromJson(Object? raw) {
+    if (raw is! Map) return empty;
+    final rolls = raw['rolls'];
+    return Snowman(
+      rolls: rolls is num && rolls > 0 ? rolls.toInt() : 0,
+      today: [
+        for (final t
+            in (raw['today'] is List ? raw['today'] as List : const []))
+          if (t is Map && t['house'] is String && t['name'] is String)
+            (house: t['house'] as String, name: t['name'] as String),
+      ],
+    );
+  }
+
+  /// After this caller rolled: the server's count, and their house added to today's list.
+  Snowman rolledBy(String houseId, String name, {int? rolls}) => Snowman(
+    rolls: rolls ?? this.rolls,
+    today: rolledToday(houseId)
+        ? today
+        : [...today, (house: houseId, name: name)],
+  );
 }

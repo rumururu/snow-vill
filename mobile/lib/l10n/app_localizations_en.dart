@@ -655,4 +655,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seatResend => 'Send again';
+
+  @override
+  String get eventSnow => 'Make it snow';
+
+  @override
+  String get eventNightOn => 'Deep night';
+
+  @override
+  String get eventNightOff => 'Back to evening';
+
+  @override
+  String get eventBell => 'Ring the bell';
+
+  @override
+  String get eventFireworks => 'Fireworks';
+
+  @override
+  String get knockButton => 'Knock knock';
+
+  @override
+  String get knockBubble => 'Knock knock!';
+
+  @override
+  String get snowmanTitle => 'Our village snowman';
+
+  @override
+  String get snowmanLead =>
+      'Each resident can roll the snowball once a day. The more it rolls, the bigger it gets, and it gains a hat, a nose and a scarf.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rolled $count times',
+      one: 'Rolled $count time',
+    );
+    return '$_temp0 · $left more to finish';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rolled $count times',
+      one: 'Rolled $count time',
+    );
+    return 'The snowman is finished! ⛄ $_temp0 so far';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return 'Rolled today: $names';
+  }
+
+  @override
+  String get snowmanNobodyToday => 'Nobody has rolled it yet today';
+
+  @override
+  String get snowmanRoll => 'Roll the snowball';
+
+  @override
+  String get snowmanRolled => 'You rolled it today · Come back tomorrow';
+
+  @override
+  String get snowmanNeedHouse => 'Move in to help roll it';
+
+  @override
+  String get snowmanFailed =>
+      'Couldn\'t roll the snowball. Please try again in a moment.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return 'Snowman (rolled $count times)';
+  }
 }

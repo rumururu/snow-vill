@@ -648,4 +648,69 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get seatResend => 'Kirim lagi';
+
+  @override
+  String get eventSnow => 'Turunkan salju';
+
+  @override
+  String get eventNightOn => 'Malam pekat';
+
+  @override
+  String get eventNightOff => 'Kembali ke senja';
+
+  @override
+  String get eventBell => 'Bunyikan lonceng';
+
+  @override
+  String get eventFireworks => 'Kembang api';
+
+  @override
+  String get knockButton => 'Tok tok';
+
+  @override
+  String get knockBubble => 'Tok tok!';
+
+  @override
+  String get snowmanTitle => 'Manusia salju desa';
+
+  @override
+  String get snowmanLead =>
+      'Setiap warga bisa menggulingkan bola salju sekali sehari. Makin sering digulingkan, makin besar, lalu dapat topi, hidung, dan syal.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    return 'Sudah digulingkan $count kali · $left lagi sampai jadi';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    return 'Manusia salju sudah jadi! ⛄ Sudah digulingkan $count kali';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return 'Menggulingkan hari ini: $names';
+  }
+
+  @override
+  String get snowmanNobodyToday => 'Belum ada yang menggulingkan hari ini';
+
+  @override
+  String get snowmanRoll => 'Gulingkan bola salju';
+
+  @override
+  String get snowmanRolled =>
+      'Kamu sudah menggulingkan hari ini · Datang lagi besok';
+
+  @override
+  String get snowmanNeedHouse => 'Pindah ke sini untuk ikut menggulingkan';
+
+  @override
+  String get snowmanFailed =>
+      'Bola salju tidak bisa digulingkan. Coba lagi sebentar lagi.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return 'Manusia salju (digulingkan $count kali)';
+  }
 }

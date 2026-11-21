@@ -423,6 +423,28 @@ class RemoteApi {
     return r['ok'] == true ? null : (r['reason'] as String? ?? 'SERVER');
   }
 
+  /// Rolls the village snowman once for today; [secret] is the roller's own claim secret (null for a
+  /// signed-in resident). reason: null | NOT_RESIDENT | ALREADY_TODAY; rolls = the village's total.
+  Future<({bool ok, String? reason, int rolls})> rollSnowman(
+    String installId,
+    String villageId,
+    String? secret,
+  ) async {
+    final r =
+        await _rpc('snowvill_roll_snowman', {
+              'p_install_id': installId,
+              'p_village_id': villageId,
+              'p_secret': secret,
+            })
+            as Map;
+    final ok = r['ok'] == true;
+    return (
+      ok: ok,
+      reason: ok ? null : (r['reason'] as String? ?? 'SERVER'),
+      rolls: (r['rolls'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   Future<void> report(String installId, String houseId, String reason) => _rpc(
     'snowvill_report',
     {'p_install_id': installId, 'p_house_id': houseId, 'p_reason': reason},

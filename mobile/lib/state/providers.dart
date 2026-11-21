@@ -112,6 +112,25 @@ bool isOwnerOf(Identity id, Village v) =>
 String? myHouseIdIn(Identity id, Village v) =>
     id.houses[v.id]?.houseId ?? v.myHouseId;
 
+/// Deep night on the village map (darker sky, brighter windows, stars), remembered on this device.
+class DeepNightNotifier extends Notifier<bool> {
+  static const prefsKey = 'snowvill.night.v1';
+
+  @override
+  bool build() => ref.watch(prefsProvider).getBool(prefsKey) ?? false;
+
+  void toggle() => set(!state);
+
+  void set(bool on) {
+    state = on;
+    ref.read(prefsProvider).setBool(prefsKey, on);
+  }
+}
+
+final deepNightProvider = NotifierProvider<DeepNightNotifier, bool>(
+  DeepNightNotifier.new,
+);
+
 final purchaseServiceProvider = Provider<PurchaseService>(
   (ref) => PurchaseService(),
 );
@@ -393,6 +412,42 @@ class VillageNotifier extends AsyncNotifier<Village?> {
       return const ActionOutcome.ok();
     } catch (e) {
       return ActionOutcome.fail(errorKey(e));
+    }
+  }
+
+  /// Rolls the village snowman once today with this caller's house. Updates the snowman in place
+  /// (no reload). ALREADY_TODAY counts as rolled. Returns ok or an l10n error key.
+  Future<ActionOutcome> rollSnowman() async {
+    final v = state.value;
+    final houseId = v == null ? null : myHouseIdIn(_identity, v);
+    final house = v?.houses.where((h) => h.id == houseId).firstOrNull;
+    if (v == null || house == null) {
+      return const ActionOutcome.fail('snowmanFailed');
+    }
+    final mine = _identity.houses[villageId];
+    try {
+      final r = await _api.rollSnowman(
+        _identity.installId,
+        villageId,
+        mine?.houseId == house.id ? mine!.secret : null,
+      );
+      if (!r.ok && r.reason != 'ALREADY_TODAY') {
+        return const ActionOutcome.fail('snowmanFailed');
+      }
+      final latest = state.value ?? v;
+      state = AsyncData(
+        latest.copyWith(
+          snowman: latest.snowman.rolledBy(
+            house.id,
+            house.nickname,
+            // ALREADY_TODAY still reports the village's total.
+            rolls: r.rolls > 0 ? r.rolls : null,
+          ),
+        ),
+      );
+      return const ActionOutcome.ok();
+    } catch (_) {
+      return const ActionOutcome.fail('snowmanFailed');
     }
   }
 

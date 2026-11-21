@@ -17,11 +17,13 @@ import '../data/purchase_service.dart';
 import '../data/validation.dart';
 import '../l10n/app_localizations.dart';
 import '../scene/geometry.dart' as geo;
+import '../scene/village_events.dart';
 import '../scene/village_scene.dart';
 import '../scene/weather.dart';
 import '../state/providers.dart';
 import '../ui/common.dart';
 import 'account_sheet.dart';
+import 'snowman_sheet.dart';
 
 /// Claim draft kept on the screen so it survives closing the sheet and failed submits.
 class _Draft {
@@ -53,9 +55,13 @@ class VillageScreen extends ConsumerStatefulWidget {
     required this.villageId,
     this.isNew = false,
     this.seatCode,
+    this.today,
   });
   final String villageId;
   final bool isNew;
+
+  /// The viewer's local date for the seasonal buttons (tests); null = now.
+  final DateTime? today;
 
   /// A friend's personal link (`?seat=`): open the lot the owner kept for them.
   final String? seatCode;
@@ -72,6 +78,111 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   _seenChecked; // village whose news since the last visit was already told
   int _seenHouses = -1;
   bool _pushChecked = false;
+
+  /// Village event buttons: each counter goes up per tap and the map plays the effect once.
+  int _snowTaps = 0;
+  int _bellTick = 0;
+  int _fireworksTick = 0;
+  int _snowmanBump = 0;
+  int? _knockSlot;
+  int _knockTick = 0;
+
+  /// Runs [fn] now and after each later delay in [ms] (haptic patterns).
+  void _haptics(Future<void> Function() fn, List<int> ms) {
+    for (final d in ms) {
+      if (d == 0) {
+        fn();
+      } else {
+        Timer(Duration(milliseconds: d), () => mounted ? fn() : null);
+      }
+    }
+  }
+
+  /// Knock on a neighbor's door (map long-press or the house sheet): smoke puffs and a bubble, two knocks.
+  /// Only shown here; nobody is told.
+  void _knock(Village v, int slot) {
+    final house = v.houseAt(slot);
+    final identity = ref.read(identityProvider);
+    if (house == null ||
+        house.id == myHouseIdIn(identity, v) ||
+        identity.blocked.contains(house.id)) {
+      return;
+    }
+    setState(() {
+      _knockSlot = slot;
+      _knockTick++;
+    });
+    _haptics(HapticFeedback.heavyImpact, const [0, 150]);
+  }
+
+  void _ringBell() {
+    setState(() => _bellTick++);
+    HapticFeedback.mediumImpact();
+  }
+
+  void _fireworks() {
+    setState(() => _fireworksTick++);
+    _haptics(HapticFeedback.lightImpact, [
+      for (final s in Fireworks.burstStart) (s * 1000).round(),
+    ]);
+  }
+
+  Future<void> _openSnowman(Village v) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => Consumer(
+        builder: (context, ref, _) {
+          final latest = ref.watch(villageProvider(v.id)).value ?? v;
+          final identity = ref.watch(identityProvider);
+          final mine = myHouseIdIn(identity, latest);
+          return SnowmanSheet(
+            snowman: latest.snowman,
+            myHouseId: latest.houses.any((h) => h.id == mine) ? mine : null,
+            blocked: identity.blocked,
+            onRoll: () async {
+              final r = await _notifier.rollSnowman();
+              if (r.ok && mounted) setState(() => _snowmanBump++);
+              return r.ok;
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _eventButtons(AppLocalizations l, bool deepNight) {
+    final season = seasonalEvents(widget.today ?? DateTime.now());
+    return [
+      EventButton(
+        key: const ValueKey('event-snow'),
+        emoji: '❄️',
+        label: l.eventSnow,
+        onTap: () => setState(() => _snowTaps++),
+      ),
+      EventButton(
+        key: const ValueKey('event-night'),
+        emoji: deepNight ? '🌅' : '🌙',
+        label: deepNight ? l.eventNightOff : l.eventNightOn,
+        onTap: () => ref.read(deepNightProvider.notifier).toggle(),
+      ),
+      if (season.bell)
+        EventButton(
+          key: const ValueKey('event-bell'),
+          emoji: '🔔',
+          label: l.eventBell,
+          onTap: _ringBell,
+        ),
+      if (season.fireworks)
+        EventButton(
+          key: const ValueKey('event-fireworks'),
+          emoji: '🎆',
+          label: l.eventFireworks,
+          onTap: _fireworks,
+        ),
+    ];
+  }
 
   /// What happened since this device last looked (new houses glow on the map while it shows).
   VillageNews? _news;
@@ -215,7 +326,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
 
   Future<void> _openFrame(Village v, House house) async {
     final identity = ref.read(identityProvider);
-    final removed = await showModalBottomSheet<bool>(
+    final result = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -228,7 +339,13 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
         styleLabel: _styleLabel,
       ),
     );
-    if (removed == true && mounted) {
+    if (!mounted) return;
+    if (result == _knockResult) {
+      final latest = ref.read(villageProvider(widget.villageId)).value ?? v;
+      _knock(latest, house.slot);
+      return;
+    }
+    if (result == true) {
       showToast(
         context,
         AppLocalizations.of(context).houseRemoved(house.nickname),
@@ -726,6 +843,23 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   for (final h in _news?.houses ?? const <House>[]) h.id,
                 },
                 onSlotTap: (slot) => _onSlot(village, slot),
+                events: MapEvents(
+                  deepNight: ref.watch(deepNightProvider),
+                  snowTaps: _snowTaps,
+                  bellTick: _bellTick,
+                  fireworksTick: _fireworksTick,
+                  knockSlot: _knockSlot,
+                  knockTick: _knockTick,
+                  knockText: l.knockBubble,
+                  snowmanStage: village.snowman.stage,
+                  snowmanBump: _snowmanBump,
+                  snowmanLabel: l.snowmanMapLabel(village.snowman.rolls),
+                  onSnowmanTap: () => _openSnowman(village),
+                  onHouseLongPress: (slot) => _knock(village, slot),
+                  buttons: _look == null
+                      ? _eventButtons(l, ref.watch(deepNightProvider))
+                      : const [],
+                ),
                 onDistrictTap: (d) => _openUpgrade(village, district: d),
                 slotLabel: (slot, h) => h != null
                     ? (h.nickname.isEmpty
@@ -1552,6 +1686,9 @@ class _PickTile extends StatelessWidget {
 
 // ---------------------------------------------------------------- photo frame sheet
 
+/// The house sheet closes with this when the viewer knocks (the knock plays on the map).
+const _knockResult = 'knock';
+
 class _FrameSheet extends ConsumerStatefulWidget {
   const _FrameSheet({
     required this.villageId,
@@ -1877,6 +2014,14 @@ class _FrameSheetState extends ConsumerState<_FrameSheet> {
             ),
           ),
           ..._gifts(l),
+          if (!widget.isMine) ...[
+            const SizedBox(height: 14),
+            OutlinedButton(
+              key: const ValueKey('knock'),
+              onPressed: () => Navigator.pop(context, _knockResult),
+              child: Text(l.knockButton),
+            ),
+          ],
           const Divider(height: 32),
           if (widget.isMine)
             OutlinedButton(

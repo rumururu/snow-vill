@@ -401,5 +401,54 @@
         "type": "int"
       }
     }
+  },
+  "eventSnow": "눈 뿌리기",
+  "eventNightOn": "깊은 밤으로",
+  "eventNightOff": "저녁으로",
+  "eventBell": "종 울리기",
+  "eventFireworks": "폭죽 쏘기",
+  "knockButton": "똑똑 두드리기",
+  "knockBubble": "똑똑!",
+  "snowmanTitle": "다 같이 만드는 눈사람",
+  "snowmanLead": "주민은 하루에 한 번 눈덩이를 굴릴 수 있어요. 많이 굴릴수록 커지고 모자, 코, 목도리가 생겨요.",
+  "snowmanProgress": "눈덩이를 {count}번 굴렸어요 · 완성까지 {left}번",
+  "snowmanDone": "눈사람이 완성됐어요! ⛄ 지금까지 {count}번 굴렸어요",
+  "snowmanToday": "오늘 굴린 이웃: {names}",
+  "snowmanNobodyToday": "오늘은 아직 아무도 굴리지 않았어요",
+  "snowmanRoll": "눈덩이 굴리기",
+  "snowmanRolled": "오늘은 굴렸어요 · 내일 또 굴려 주세요",
+  "snowmanNeedHouse": "입주하면 같이 굴릴 수 있어요",
+  "snowmanFailed": "눈덩이를 굴리지 못했어요. 잠시 후 다시 해 주세요.",
+  "snowmanMapLabel": "눈사람 (눈덩이 {count}번 굴림)",
+  "@snowmanProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "@snowmanDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@snowmanToday": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@snowmanMapLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -632,4 +632,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seatResend => '再发一次';
+
+  @override
+  String get eventSnow => '下雪吧';
+
+  @override
+  String get eventNightOn => '深夜';
+
+  @override
+  String get eventNightOff => '回到傍晚';
+
+  @override
+  String get eventBell => '敲钟';
+
+  @override
+  String get eventFireworks => '放烟花';
+
+  @override
+  String get knockButton => '咚咚敲门';
+
+  @override
+  String get knockBubble => '咚咚！';
+
+  @override
+  String get snowmanTitle => '大家一起堆的雪人';
+
+  @override
+  String get snowmanLead => '每位居民每天可以滚一次雪球。滚得越多，雪人越大，还会戴上帽子、鼻子和围巾。';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    return '雪球已滚$count次 · 还差$left次完成';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    return '雪人完成啦！⛄ 至今滚了$count次';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return '今天滚过的邻居：$names';
+  }
+
+  @override
+  String get snowmanNobodyToday => '今天还没有人滚过';
+
+  @override
+  String get snowmanRoll => '滚雪球';
+
+  @override
+  String get snowmanRolled => '今天已经滚过了 · 明天再来吧';
+
+  @override
+  String get snowmanNeedHouse => '入住后就能一起滚';
+
+  @override
+  String get snowmanFailed => '没能滚动雪球，请稍后再试。';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return '雪人（已滚$count次）';
+  }
 }

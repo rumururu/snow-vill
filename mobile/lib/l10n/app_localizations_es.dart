@@ -657,4 +657,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seatResend => 'Enviar de nuevo';
+
+  @override
+  String get eventSnow => 'Que nieve';
+
+  @override
+  String get eventNightOn => 'Noche cerrada';
+
+  @override
+  String get eventNightOff => 'Volver al atardecer';
+
+  @override
+  String get eventBell => 'Tocar la campana';
+
+  @override
+  String get eventFireworks => 'Fuegos artificiales';
+
+  @override
+  String get knockButton => 'Toc, toc';
+
+  @override
+  String get knockBubble => '¡Toc, toc!';
+
+  @override
+  String get snowmanTitle => 'El muñeco de nieve de la aldea';
+
+  @override
+  String get snowmanLead =>
+      'Cada vecino puede rodar la bola de nieve una vez al día. Cuanto más rueda, más crece, y gana sombrero, nariz y bufanda.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rodada $count veces',
+      one: 'Rodada $count vez',
+    );
+    return '$_temp0 · faltan $left para terminar';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rodada $count veces',
+      one: 'Rodada $count vez',
+    );
+    return '¡El muñeco está terminado! ⛄ $_temp0 hasta ahora';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return 'Rodaron hoy: $names';
+  }
+
+  @override
+  String get snowmanNobodyToday => 'Nadie la ha rodado hoy todavía';
+
+  @override
+  String get snowmanRoll => 'Rodar la bola';
+
+  @override
+  String get snowmanRolled => 'Ya la rodaste hoy · Vuelve mañana';
+
+  @override
+  String get snowmanNeedHouse => 'Múdate para ayudar a rodarla';
+
+  @override
+  String get snowmanFailed =>
+      'No se pudo rodar la bola. Inténtalo de nuevo en un momento.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return 'Muñeco de nieve (rodado $count veces)';
+  }
 }

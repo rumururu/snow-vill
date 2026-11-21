@@ -636,4 +636,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seatResend => 'もう一度送る';
+
+  @override
+  String get eventSnow => '雪を降らせる';
+
+  @override
+  String get eventNightOn => '深い夜へ';
+
+  @override
+  String get eventNightOff => '夕方に戻す';
+
+  @override
+  String get eventBell => '鐘を鳴らす';
+
+  @override
+  String get eventFireworks => '花火を上げる';
+
+  @override
+  String get knockButton => 'トントンする';
+
+  @override
+  String get knockBubble => 'トントン！';
+
+  @override
+  String get snowmanTitle => 'みんなで作る雪だるま';
+
+  @override
+  String get snowmanLead => '住人は1日1回雪玉を転がせます。転がすほど大きくなり、帽子・鼻・マフラーがつきます。';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    return '雪玉を$count回転がしました · 完成まであと$left回';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    return '雪だるまが完成しました！⛄ これまで$count回転がしました';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return '今日転がした人：$names';
+  }
+
+  @override
+  String get snowmanNobodyToday => '今日はまだ誰も転がしていません';
+
+  @override
+  String get snowmanRoll => '雪玉を転がす';
+
+  @override
+  String get snowmanRolled => '今日は転がしました · また明日転がしてね';
+
+  @override
+  String get snowmanNeedHouse => '入居すると一緒に転がせます';
+
+  @override
+  String get snowmanFailed => '雪玉を転がせませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return '雪だるま（$count回転がした）';
+  }
 }

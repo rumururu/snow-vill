@@ -1211,6 +1211,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 보내기'**
   String get seatResend;
+
+  /// No description provided for @eventSnow.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈 뿌리기'**
+  String get eventSnow;
+
+  /// No description provided for @eventNightOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'깊은 밤으로'**
+  String get eventNightOn;
+
+  /// No description provided for @eventNightOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'저녁으로'**
+  String get eventNightOff;
+
+  /// No description provided for @eventBell.
+  ///
+  /// In ko, this message translates to:
+  /// **'종 울리기'**
+  String get eventBell;
+
+  /// No description provided for @eventFireworks.
+  ///
+  /// In ko, this message translates to:
+  /// **'폭죽 쏘기'**
+  String get eventFireworks;
+
+  /// No description provided for @knockButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'똑똑 두드리기'**
+  String get knockButton;
+
+  /// No description provided for @knockBubble.
+  ///
+  /// In ko, this message translates to:
+  /// **'똑똑!'**
+  String get knockBubble;
+
+  /// No description provided for @snowmanTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'다 같이 만드는 눈사람'**
+  String get snowmanTitle;
+
+  /// No description provided for @snowmanLead.
+  ///
+  /// In ko, this message translates to:
+  /// **'주민은 하루에 한 번 눈덩이를 굴릴 수 있어요. 많이 굴릴수록 커지고 모자, 코, 목도리가 생겨요.'**
+  String get snowmanLead;
+
+  /// No description provided for @snowmanProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈덩이를 {count}번 굴렸어요 · 완성까지 {left}번'**
+  String snowmanProgress(int count, int left);
+
+  /// No description provided for @snowmanDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈사람이 완성됐어요! ⛄ 지금까지 {count}번 굴렸어요'**
+  String snowmanDone(int count);
+
+  /// No description provided for @snowmanToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 굴린 이웃: {names}'**
+  String snowmanToday(String names);
+
+  /// No description provided for @snowmanNobodyToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 아직 아무도 굴리지 않았어요'**
+  String get snowmanNobodyToday;
+
+  /// No description provided for @snowmanRoll.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈덩이 굴리기'**
+  String get snowmanRoll;
+
+  /// No description provided for @snowmanRolled.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 굴렸어요 · 내일 또 굴려 주세요'**
+  String get snowmanRolled;
+
+  /// No description provided for @snowmanNeedHouse.
+  ///
+  /// In ko, this message translates to:
+  /// **'입주하면 같이 굴릴 수 있어요'**
+  String get snowmanNeedHouse;
+
+  /// No description provided for @snowmanFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈덩이를 굴리지 못했어요. 잠시 후 다시 해 주세요.'**
+  String get snowmanFailed;
+
+  /// No description provided for @snowmanMapLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈사람 (눈덩이 {count}번 굴림)'**
+  String snowmanMapLabel(int count);
 }
 
 class _AppLocalizationsDelegate

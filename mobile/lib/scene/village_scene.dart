@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/models.dart';
 import 'geometry.dart';
+import 'village_events.dart';
 import 'weather.dart';
 
 /// Village map (port of the web's VillageMap/VillageMapArt, layout v5): a snowy fir forest; the cathedral
@@ -44,7 +45,11 @@ class VillageMapView extends StatefulWidget {
     this.freshIds = const {},
     this.interactive = true,
     this.edit,
+    this.events,
   });
+
+  /// Event buttons, effects, deep night and the snowman (null = none, e.g. decorative maps).
+  final MapEvents? events;
 
   /// Owner's look editor (null = normal map).
   final LookEdit? edit;
@@ -219,11 +224,32 @@ class _VillageMapViewState extends State<VillageMapView> {
                       final p = d.localPosition + world.topLeft;
                       final slot = g.slotAt(widget.village, p);
                       if (slot != null) return widget.onSlotTap?.call(slot);
+                      // Houses in front of the snowman keep their taps (checked first).
+                      final onSnowman = widget.interactive
+                          ? widget.events?.onSnowmanTap
+                          : null;
+                      if (onSnowman != null &&
+                          widget.events?.snowmanLabel != null &&
+                          _snowmanHit.contains(p)) {
+                        return onSnowman();
+                      }
                       final district = g.districtAt(widget.village, p);
                       if (district != null) {
                         widget.onDistrictTap?.call(district);
                       }
                     },
+                    // Knock on a neighbor's door: a long press (no drag) on a house; it does not open the sheet.
+                    onLongPressStart: widget.events?.onHouseLongPress == null
+                        ? null
+                        : (d) {
+                            if (widget.edit != null) return;
+                            final p = d.localPosition + world.topLeft;
+                            final slot = g.slotAt(widget.village, p);
+                            if (slot != null &&
+                                widget.village.houseAt(slot) != null) {
+                              widget.events!.onHouseLongPress!(slot);
+                            }
+                          },
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: _layers(world),
@@ -231,8 +257,27 @@ class _VillageMapViewState extends State<VillageMapView> {
                   ),
                 ),
               ),
+              // Deep night: stars over the upper part of the map.
+              if (widget.events != null)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: widget.events!.deepNight ? 1 : 0,
+                      duration: _nightFade(context),
+                      child: const NightStars(key: ValueKey('night-stars')),
+                    ),
+                  ),
+                ),
               // Today's snow, screen-fixed so it keeps falling the same way while the map is panned or zoomed.
               const Positioned.fill(child: Snowfall()),
+              // "Make it snow": an extra heavy snowfall for a while.
+              if (widget.events != null)
+                Positioned.fill(
+                  child: SnowBurst(
+                    key: const ValueKey('snow-burst'),
+                    taps: widget.events!.snowTaps,
+                  ),
+                ),
               // Dusk vignette over the scene (screen-fixed): keeps the eye on the village, as in the concept art.
               const Positioned.fill(
                 child: IgnorePointer(
@@ -247,6 +292,24 @@ class _VillageMapViewState extends State<VillageMapView> {
                   ),
                 ),
               ),
+              if (widget.interactive &&
+                  (widget.events?.buttons ?? const []).isNotEmpty)
+                Positioned(
+                  left: 8,
+                  // Above the zoom buttons when both rows do not fit side by side (narrow phones).
+                  bottom:
+                      _eventRowWidth + 3 * 44 + 2 * 6 + 8 * 3 > viewport.width
+                      ? 8 + 44 + 8
+                      : 8,
+                  child: Row(
+                    children: [
+                      for (final (k, b) in widget.events!.buttons.indexed) ...[
+                        if (k > 0) const SizedBox(width: 6),
+                        b,
+                      ],
+                    ],
+                  ),
+                ),
               if (widget.interactive)
                 Positioned(
                   right: 8,
@@ -283,6 +346,16 @@ class _VillageMapViewState extends State<VillageMapView> {
     );
   }
 
+  double get _eventRowWidth {
+    final n = widget.events?.buttons.length ?? 0;
+    return n == 0 ? 0 : n * 44 + (n - 1) * 6;
+  }
+
+  Duration _nightFade(BuildContext context) =>
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+      ? Duration.zero
+      : const Duration(milliseconds: 600);
+
   void _zoom(double f, Size viewport) {
     final m = _controller.value.clone();
     final center = Offset(viewport.width / 2, viewport.height / 2);
@@ -310,6 +383,149 @@ class _VillageMapViewState extends State<VillageMapView> {
             );
     }
     return _shown!;
+  }
+
+  /// Painter's order: is [e] in front of the snowman (same rule as [VillageGeometry.mapOrder])?
+  static bool _inFrontOfSnowman(MapEntity e) {
+    final d = snowmanSpot.dx + snowmanSpot.dy;
+    return e.depth > d ||
+        (e.depth == d && e.x > snowmanSpot.dx - snowmanSpot.dy);
+  }
+
+  int? _fireworksFor;
+  Rect? _fireworksRect;
+
+  /// The visible map rectangle in the world box's coordinates (null before the first layout).
+  Rect? _visibleRect() {
+    final vp = _viewport;
+    if (vp == null) return null;
+    final inv = Matrix4.tryInvert(_controller.value);
+    if (inv == null) return null;
+    final a = MatrixUtils.transformPoint(inv, Offset.zero);
+    final b = MatrixUtils.transformPoint(inv, Offset(vp.width, vp.height));
+    return Rect.fromPoints(a, b);
+  }
+
+  /// Tap area of the snowman (world coords): about 0.7 tile around it.
+  Rect get _snowmanHit {
+    final c = project(snowmanSpot.dx, snowmanSpot.dy);
+    return Rect.fromLTRB(
+      c.dx - tile * 0.6,
+      c.dy - tile * 1.55,
+      c.dx + tile * 0.6,
+      c.dy + tile * 0.3,
+    );
+  }
+
+  /// The village snowman (taps resolve in the map's tap handler; this node is for screen readers and tests).
+  Widget _snowman(Rect world, MapEvents events, {bool lit = false}) {
+    final c = project(snowmanSpot.dx, snowmanSpot.dy) - world.topLeft;
+    const box = Size(tile * 1.0 * snowmanScale, tile * 1.3 * snowmanScale);
+    const base = tile * 0.15 * snowmanScale;
+    final figure = IgnorePointer(
+      child: SnowmanFigure(
+        stage: events.snowmanStage,
+        unit: tile * snowmanScale,
+        bump: events.snowmanBump,
+        baseInset: base,
+      ),
+    );
+    if (lit) {
+      // Drawn again in the lit pass so lit things behind it (the district-0 tree) do not cover it.
+      return Positioned(
+        left: c.dx - box.width / 2,
+        top: c.dy - box.height + base,
+        width: box.width,
+        height: box.height,
+        child: figure,
+      );
+    }
+    return Positioned(
+      left: c.dx - box.width / 2,
+      top: c.dy - box.height + base,
+      width: box.width,
+      height: box.height,
+      child: Semantics(
+        key: const ValueKey('snowman'),
+        button: true,
+        label: events.snowmanLabel,
+        onTap: events.onSnowmanTap,
+        excludeSemantics: true,
+        child: figure,
+      ),
+    );
+  }
+
+  /// Bell rings from the district-0 tree, fireworks over the village, knock puffs and bubble on a house.
+  List<Widget> _effects(Rect world, Village v, MapEvents events) {
+    Offset w(Offset p) => p - world.topLeft;
+    final out = <Widget>[];
+    final tree = g.districts.isEmpty ? null : g.districts.first.facility;
+    if (events.bellTick > 0 && tree != null) {
+      final c = w(project(tree.i, tree.j, tree.z)).translate(0, -tile * 0.9);
+      const r = tile * 3.2;
+      out.add(
+        Positioned(
+          left: c.dx - r,
+          top: c.dy - r,
+          width: r * 2,
+          height: r * 2,
+          child: BellRings(key: ValueKey('bell-${events.bellTick}')),
+        ),
+      );
+    }
+    if (events.fireworksTick > 0) {
+      // Over the part of the map on screen when tapped (kept while the bursts play, even if panned).
+      if (_fireworksFor != events.fireworksTick) {
+        _fireworksFor = events.fireworksTick;
+        _fireworksRect =
+            _visibleRect() ?? g.lotsView(v.openHalves).shift(-world.topLeft);
+      }
+      out.add(
+        Positioned.fromRect(
+          rect: _fireworksRect!,
+          child: Fireworks(
+            key: ValueKey('fireworks-${events.fireworksTick}'),
+            seed: events.fireworksTick,
+          ),
+        ),
+      );
+    }
+    final slot = events.knockSlot;
+    final house = slot == null ? null : v.houseAt(slot);
+    if (events.knockTick > 0 && house != null && slot! < g.lots.length) {
+      // From the house's ground point (the sprites have empty space above the roof). Same as the web.
+      final lot = g.lots[slot];
+      final c = w(project(lot.i, lot.j, lot.z));
+      const h = tile * houseTiles;
+      const puffW = 90.0, puffH = 110.0;
+      out.add(
+        Positioned(
+          key: ValueKey('knock-puffs-${events.knockTick}'),
+          left: c.dx - puffW / 2,
+          top: c.dy - h * 0.52 - puffH,
+          width: puffW,
+          height: puffH,
+          child: const ChimneyPuffs(),
+        ),
+      );
+      // The bubble's tail tip sits just above the name tag (tag centred at c.y - h*1.12, 38 tall).
+      final tip = c.dy - h * 1.12 - 32;
+      out.add(
+        Positioned(
+          left: c.dx - 160,
+          top: tip - 110,
+          width: 320,
+          // Roomy box, bubble aligned to its bottom (tail tip at `tip`); large text sizes must not overflow.
+          height: 110,
+          child: KnockBubble(
+            key: ValueKey('knock-bubble-${events.knockTick}'),
+            text: events.knockText,
+          ),
+        ),
+      );
+    }
+    return out;
   }
 
   Widget _handles(Rect world, Village v) {
@@ -482,7 +698,16 @@ class _VillageMapViewState extends State<VillageMapView> {
       ),
     ];
 
+    // The village snowman stands in district 0, depth-sorted with the houses and trees.
+    final events = widget.interactive ? widget.events : null;
+    var snowmanPlaced = events?.snowmanLabel == null;
+    void placeSnowman() {
+      snowmanPlaced = true;
+      layers.add(_snowman(world, events!));
+    }
+
     for (final e in order) {
+      if (!snowmanPlaced && _inFrontOfSnowman(e)) placeSnowman();
       switch (e) {
         case FacilityEntity(:final facility):
           final asset =
@@ -545,18 +770,38 @@ class _VillageMapViewState extends State<VillageMapView> {
       }
     }
 
+    if (!snowmanPlaced) placeSnowman();
+
     // Night grade (concept image: deep blue night, warm lights): darken the scene, pool the light back on the
     // snow, then draw lit houses and light-giving props again so they stay bright. Mirrors VillageMapArt.tsx.
+    // Deep night: a darker grade, brighter windows and bigger pools; empty lots stay dark.
+    final deep = events?.deepNight ?? false;
+    final fade = _nightFade(context);
+    final litOpacity = deep ? 0.92 : 0.62;
     layers.add(
       Positioned.fill(
         child: IgnorePointer(
-          child: CustomPaint(
-            painter: _NightPainter(g: g, village: v, origin: world.topLeft),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: deep ? 1 : 0),
+            duration: fade,
+            builder: (_, d, _) => CustomPaint(
+              painter: _NightPainter(
+                g: g,
+                village: v,
+                origin: world.topLeft,
+                deep: d,
+              ),
+            ),
           ),
         ),
       ),
     );
+    var litSnowmanPlaced = events?.snowmanLabel == null;
     for (final e in order) {
+      if (!litSnowmanPlaced && _inFrontOfSnowman(e)) {
+        litSnowmanPlaced = true;
+        layers.add(_snowman(world, events!, lit: true));
+      }
       switch (e) {
         case FacilityEntity(:final facility)
             when _GroundPainter._glow.containsKey(facility.sprite):
@@ -573,8 +818,9 @@ class _VillageMapViewState extends State<VillageMapView> {
             Positioned.fromRect(
               rect: r,
               child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.62,
+                child: AnimatedOpacity(
+                  opacity: litOpacity,
+                  duration: fade,
                   child: Image.asset(
                     g.sprites[facility.sprite]!.asset,
                     width: r.width,
@@ -596,8 +842,9 @@ class _VillageMapViewState extends State<VillageMapView> {
             Positioned.fromRect(
               rect: r,
               child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.62,
+                child: AnimatedOpacity(
+                  opacity: litOpacity,
+                  duration: fade,
                   child: Transform.flip(
                     flipX: view.mirror,
                     child: Image.asset(
@@ -616,6 +863,8 @@ class _VillageMapViewState extends State<VillageMapView> {
           break;
       }
     }
+
+    if (!litSnowmanPlaced) layers.add(_snowman(world, events!, lit: true));
 
     // Ghost districts: name tag in the middle; locked second halves: lock mark.
     for (final d in g.districts) {
@@ -739,6 +988,8 @@ class _VillageMapViewState extends State<VillageMapView> {
       }
     }
 
+    if (events != null) layers.addAll(_effects(world, v, events));
+
     if (widget.edit != null) layers.add(_handles(world, v));
 
     // Accessibility nodes (screen readers, UI tests): one per lot and per closed district.
@@ -746,6 +997,7 @@ class _VillageMapViewState extends State<VillageMapView> {
       for (final l in g.visibleLots(open)) {
         final c = w(project(l.i, l.j, l.z));
         final house = v.houseAt(l.slot);
+        final knock = events?.onHouseLongPress;
         layers.add(
           Positioned(
             left: c.dx - 50,
@@ -757,6 +1009,9 @@ class _VillageMapViewState extends State<VillageMapView> {
               button: true,
               label: widget.slotLabel?.call(l.slot, house),
               onTap: () => widget.onSlotTap!(l.slot),
+              onLongPress: house != null && knock != null
+                  ? () => knock(l.slot)
+                  : null,
               child: const SizedBox.expand(),
             ),
           ),
@@ -786,23 +1041,42 @@ class _VillageMapViewState extends State<VillageMapView> {
   }
 }
 
-/// Night grade over the world: multiply a deep blue (50 %), then warm light pools in screen mode.
+/// Night grade over the world: multiply a deep blue (50 %, deep night 82 % plus a navy layer), then warm light pools in
+/// screen mode (a little larger in deep night).
 class _NightPainter extends CustomPainter {
-  _NightPainter({required this.g, required this.village, required this.origin});
+  _NightPainter({
+    required this.g,
+    required this.village,
+    required this.origin,
+    this.deep = 0,
+  });
   final VillageGeometry g;
   final Village village;
   final Offset origin;
+
+  /// 0 = evening, 1 = deep night (animated in between).
+  final double deep;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..color = const Color(0x804B4C93)
+        ..color = const Color(0xFF4B4C93).withValues(alpha: 0.5 + 0.32 * deep)
         ..blendMode = BlendMode.multiply,
     );
+    // Deep night: a second, darker navy layer (same as the web).
+    if (deep > 0) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..color = const Color(0xFF1A1F4A).withValues(alpha: 0.28 * deep)
+          ..blendMode = BlendMode.multiply,
+      );
+    }
     canvas.translate(-origin.dx, -origin.dy);
-    void pool(Offset c, double r) {
+    void pool(Offset c, double radius) {
+      final r = radius * (1 + 0.22 * deep);
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.scale(1, 0.5);
@@ -834,7 +1108,7 @@ class _NightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NightPainter old) =>
-      old.village != village || old.origin != origin;
+      old.village != village || old.origin != origin || old.deep != deep;
 }
 
 class _GroundPainter extends CustomPainter {

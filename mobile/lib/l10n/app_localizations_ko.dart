@@ -636,4 +636,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get seatResend => '다시 보내기';
+
+  @override
+  String get eventSnow => '눈 뿌리기';
+
+  @override
+  String get eventNightOn => '깊은 밤으로';
+
+  @override
+  String get eventNightOff => '저녁으로';
+
+  @override
+  String get eventBell => '종 울리기';
+
+  @override
+  String get eventFireworks => '폭죽 쏘기';
+
+  @override
+  String get knockButton => '똑똑 두드리기';
+
+  @override
+  String get knockBubble => '똑똑!';
+
+  @override
+  String get snowmanTitle => '다 같이 만드는 눈사람';
+
+  @override
+  String get snowmanLead =>
+      '주민은 하루에 한 번 눈덩이를 굴릴 수 있어요. 많이 굴릴수록 커지고 모자, 코, 목도리가 생겨요.';
+
+  @override
+  String snowmanProgress(int count, int left) {
+    return '눈덩이를 $count번 굴렸어요 · 완성까지 $left번';
+  }
+
+  @override
+  String snowmanDone(int count) {
+    return '눈사람이 완성됐어요! ⛄ 지금까지 $count번 굴렸어요';
+  }
+
+  @override
+  String snowmanToday(String names) {
+    return '오늘 굴린 이웃: $names';
+  }
+
+  @override
+  String get snowmanNobodyToday => '오늘은 아직 아무도 굴리지 않았어요';
+
+  @override
+  String get snowmanRoll => '눈덩이 굴리기';
+
+  @override
+  String get snowmanRolled => '오늘은 굴렸어요 · 내일 또 굴려 주세요';
+
+  @override
+  String get snowmanNeedHouse => '입주하면 같이 굴릴 수 있어요';
+
+  @override
+  String get snowmanFailed => '눈덩이를 굴리지 못했어요. 잠시 후 다시 해 주세요.';
+
+  @override
+  String snowmanMapLabel(int count) {
+    return '눈사람 (눈덩이 $count번 굴림)';
+  }
 }

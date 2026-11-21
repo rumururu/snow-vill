@@ -83,6 +83,7 @@ String trKey(AppLocalizations l, String key) => switch (key) {
   'errSeatGone' => l.seatGone,
   'errSeatFailed' => l.seatFailed,
   'errSeatSlotTaken' => l.seatSlotTaken,
+  'snowmanFailed' => l.snowmanFailed,
   _ => l.errServer,
 };
 

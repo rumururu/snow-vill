@@ -22,6 +22,12 @@ const double tile = 100;
 /// On-screen house size in tiles (same as the web).
 const double houseTiles = 1.7;
 
+/// Where the village snowman stands: district 0, in front-right of its tree, clear of lots 4 and 5.
+const snowmanSpot = Offset(10.25, 10.0);
+
+/// The snowman is drawn this much larger on the map than its base sizes (same as the web's SNOWMAN_SCALE).
+const snowmanScale = 1.35;
+
 /// Screen px per elevation unit; set from the geometry JSON on load.
 double elevationPx = 40;
 

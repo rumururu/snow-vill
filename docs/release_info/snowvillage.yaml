@@ -103,6 +103,12 @@ localizations:
       decorative snowfall that changes by date, the day's snow in the invite text, and a short "since you last visited" note
       when reopening a village (computed on the device). No new data types and no new services.
 
+      VILLAGE EVENTS (1.0.3): buttons at the bottom left of the map make it snow and switch to a deep night; a bell
+      (Dec 24-25) and fireworks (Dec 31-Jan 1) appear only on those dates. Long-pressing a neighbor's house (or 똑똑 두드리기
+      in its sheet) shows a small knock animation on this device only; nothing is sent. A snowman stands in the village:
+      each resident may roll it once a day (tap the snowman > 눈덩이 굴리기), and the whole village sees it grow. Only the
+      count and the nicknames of today's rollers are shown; no text or images.
+
       4. REGIONS: the app works the same in every region (10 languages).
 
       5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: not applicable; all artwork is original to this app.

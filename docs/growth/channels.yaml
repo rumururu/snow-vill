@@ -18,13 +18,12 @@ channels:
   - id: naver_blog
     name: 네이버 블로그 (사용법 글로 검색 선점)
     url: https://blog.naver.com
-    step: 3_draft
+    step: 6_measure
     verdict: GO
     verdict_reason: 2025-12-01~03 '내 트리를 꾸며줘 사용법 링크' 글이 몰림. 11월 말까지 올려야 함
     survey: {barrier: 블로그 계정, demand_3mo: high, promo_allowed: 자기 블로그, scale: 시즌 검색, checked_at: 2026-11-16}
-    next_action: "사용법 글 1편 초안 (샘플 마을 스크린샷) — 계정 정해야 함"
-    blocked_by: "게시할 블로그 계정 미정 (사람)"
-    posts: []
+    posts: ["2026-11-22 https://blog.naver.com/mktoolbox/224487344269"]
+    next_action: "11-25 D+3 조회·댓글 확인"
 
   - id: ruliweb_300034
     name: 루리웹 앱/인디 추천 홍보 게시판

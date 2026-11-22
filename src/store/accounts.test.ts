@@ -64,7 +64,7 @@ describe("sign-in and account linking", () => {
     expect(store.getState().myHouses.abcdefghjk).toBe("h1");
     expect(store.canEditLook("abcdefghjk")).toBe(true);
     expect(await store.setVillageLook("abcdefghjk", "brick", {})).toEqual({ ok: true });
-    expect(api.setVillageLook).toHaveBeenCalledWith(expect.any(String), "abcdefghjk", null, "brick", {});
+    expect(api.setVillageLook).toHaveBeenCalledWith(expect.any(String), "abcdefghjk", null, "brick", {}, []);
     expect(await store.uploadPhoto("abcdefghjk", "h1", "data:image/jpeg;base64,/9j/")).toEqual({ ok: true });
     expect(api.uploadPhoto).toHaveBeenCalledWith(expect.any(String), "h1", null, expect.any(Blob));
     await store.photoUrl("abcdefghjk", store.getState().villages.abcdefghjk.houses[0]);

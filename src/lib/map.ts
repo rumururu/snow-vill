@@ -9,8 +9,8 @@
  *   x = (i - j) * TILE / 2,  y = (i + j) * TILE / 4 - z * ELEVATION_PX      (2:1 isometric, plaza at 0,0)
  */
 import geo from "./village-geometry.json";
-import type { Direction, HouseStyle, Village } from "./village";
-import { districtState, isHalfOpen, MOVABLE_DECOR_ID } from "./village";
+import type { Direction, HouseStyle, ItemKind, Village } from "./village";
+import { districtState, isHalfOpen, ITEM_ID, itemId, MOVABLE_DECOR_ID } from "./village";
 import { localized, type Locale } from "./i18n/locales";
 
 export const TILE = 100;
@@ -194,7 +194,8 @@ export function spriteHull(sprite: string, i: number, j: number, tiles = 1, mirr
   });
 }
 
-type MapVillage = Pick<Village, "openHalves" | "houses" | "decor">;
+type MapVillage = Pick<Village, "openHalves" | "houses" | "decor" | "items">;
+type LookVillage = Pick<Village, "openHalves" | "decor" | "items">;
 
 /** Lots that exist in the village (opened halves). */
 export function visibleLots(village: Pick<Village, "openHalves">): LotDef[] {
@@ -205,7 +206,7 @@ export function visibleLots(village: Pick<Village, "openHalves">): LotDef[] {
  * Plaza facilities plus, for every district with an opened half, its facility and decoration. Decorations
  * the owner moved (`village.decor`) stand at their new spot.
  */
-export function facilitiesFor(village: Pick<Village, "openHalves" | "decor">): FacilityDef[] {
+export function facilitiesFor(village: LookVillage): FacilityDef[] {
   const out = plazaShown(village.openHalves) ? [...PLAZA] : [];
   for (const d of DISTRICTS) {
     if (districtState(village.openHalves, d.index) === 0) continue;
@@ -213,12 +214,66 @@ export function facilitiesFor(village: Pick<Village, "openHalves" | "decor">): F
     out.push(...d.decor.filter((x) => SPRITES[x.sprite]));
   }
   const moved = village.decor ?? {};
-  return out.map((f) => (moved[f.id] && MOVABLE_DECOR_ID.test(f.id) ? { ...f, at: moved[f.id] } : f));
+  return [...out.map((f) => (moved[f.id] && MOVABLE_DECOR_ID.test(f.id) ? { ...f, at: moved[f.id] } : f)), ...itemFacilities(village)];
 }
 
-/** Decorations the owner may move in this village (opened districts only), at their current spots. */
-export function movableDecor(village: Pick<Village, "openHalves" | "decor">): FacilityDef[] {
+/** Decorations the owner may move in this village (opened districts only), at their current spots. Items not included. */
+export function movableDecor(village: LookVillage): FacilityDef[] {
   return facilitiesFor(village).filter((f) => MOVABLE_DECOR_ID.test(f.id));
+}
+
+/** Sprite and size (tiles) of each decoration item. Same table in the app. */
+export const ITEM_ART: Record<ItemKind, { sprite: string; tiles: number }> = {
+  lamp: { sprite: "prop_lamp", tiles: 0.4 },
+  bench: { sprite: "prop_bench", tiles: 0.5 },
+  sled: { sprite: "decor_sled", tiles: 0.9 },
+  snowman_lantern: { sprite: "prop_snowman_lantern", tiles: 0.45 },
+  bush: { sprite: "prop_bush", tiles: 0.55 },
+  signpost: { sprite: "prop_signpost", tiles: 0.45 },
+  fir: { sprite: "prop_fir_small", tiles: 0.9 },
+  pines: { sprite: "prop_pines", tiles: 1.0 },
+  rock: { sprite: "prop_rock", tiles: 0.75 },
+};
+
+/** On the plaza top (the plaza must be there). */
+function onPlaza(openHalves: number, p: G): boolean {
+  return plazaShown(openHalves) && pointInPolygon(p, PLAZA_AREA.outline);
+}
+
+/** Ground height for an item at `at`: the plaza top, else the nearest opened district's clearing. */
+export function itemZ(openHalves: number, at: [number, number]): number {
+  if (onPlaza(openHalves, at)) return PLAZA_AREA.z;
+  let best = Infinity;
+  let z = 0;
+  for (const d of DISTRICTS) {
+    if (districtState(openHalves, d.index) === 0) continue;
+    const dist = Math.hypot(at[0] - d.at[0], at[1] - d.at[1]);
+    if (dist < best) {
+      best = dist;
+      z = d.z;
+    }
+  }
+  return z;
+}
+
+/** Placed items (ids `item-<index>`), only those standing inside the opened village or on the plaza. */
+export function itemFacilities(village: LookVillage): FacilityDef[] {
+  const items = village.items ?? [];
+  if (items.length === 0) return [];
+  const shape = villageShape(village);
+  const out: FacilityDef[] = [];
+  items.forEach((it, n) => {
+    const art = ITEM_ART[it.k];
+    if (!art || !SPRITES[art.sprite]) return;
+    if (!onPlaza(village.openHalves, it.at) && !pointInPolygon(it.at, shape)) return;
+    out.push({ id: itemId(n), sprite: art.sprite, at: it.at, z: itemZ(village.openHalves, it.at), tiles: art.tiles });
+  });
+  return out;
+}
+
+/** Everything the owner can drag in the look editor: movable decorations and placed items. */
+export function draggables(village: LookVillage): FacilityDef[] {
+  return facilitiesFor(village).filter((f) => MOVABLE_DECOR_ID.test(f.id) || ITEM_ID.test(f.id));
 }
 
 /** Screen point (world units) → ground tile at elevation z (inverse of `project`). */
@@ -228,8 +283,10 @@ export function groundAt(x: number, y: number, z = 0): [number, number] {
   return [(a + b) / 2, (b - a) / 2];
 }
 
-/** Clearances (tiles) for a moved decoration. */
-const DECOR_CLEAR = { lot: 1.2, path: 0.6, decor: 0.45, rim: 0.4, cathedral: 1.5, tree: 0.75 };
+/** Clearances (tiles) for a moved decoration (and a placed item; items also keep `snowman` clear of the village snowman). */
+const DECOR_CLEAR = { lot: 1.2, path: 0.6, decor: 0.45, rim: 0.4, cathedral: 1.5, tree: 0.75, snowman: 0.7 };
+/** Where the village snowman stands: district 0, in front of its tree (clear of lots 4 and 5). Same in the app. */
+export const SNOWMAN_SPOT: readonly [number, number, number] = [10.25, 10.0, 0];
 
 function distToLine(p: G, line: Array<[number, number, number]>): number {
   let best = Infinity;
@@ -270,10 +327,14 @@ function nearPoly(p: G, poly: G[], margin: number): boolean {
  * the tree); district decorations stay on the village ground off the mound and its back slope. Neither may
  * stand on a lot, a path, a landmark, a pond or another decoration. Same rule in the app (`decorSpotOk`).
  */
-export function decorSpotOk(village: Pick<Village, "openHalves" | "decor">, id: string, at: [number, number]): boolean {
-  if (!MOVABLE_DECOR_ID.test(id)) return false;
+export function decorSpotOk(village: LookVillage, id: string, at: [number, number]): boolean {
+  const item = ITEM_ID.test(id);
+  if (!item && !MOVABLE_DECOR_ID.test(id)) return false;
   const p: G = at;
-  if (id.startsWith("plaza-")) {
+  // Items follow the plaza rule on the plaza top and the district rule elsewhere; they also keep off the snowman.
+  const plazaRule = item ? onPlaza(village.openHalves, p) : id.startsWith("plaza-");
+  if (item && Math.hypot(p[0] - SNOWMAN_SPOT[0], p[1] - SNOWMAN_SPOT[1]) < DECOR_CLEAR.snowman) return false;
+  if (plazaRule) {
     if (!insideBy(p, PLAZA_AREA.outline, DECOR_CLEAR.rim + FENCE_INSET)) return false;
     const cathedral = PLAZA.find((f) => f.id === "cathedral");
     const tree = PLAZA.find((f) => f.id === "tree");
@@ -295,14 +356,34 @@ export function decorSpotOk(village: Pick<Village, "openHalves" | "decor">, id: 
   for (const d of DISTRICTS) {
     if (districtState(village.openHalves, d.index) === 0) continue;
     // Paths are drawn only off the mound (its top is all dirt yard), so only district decor checks them.
-    if (!id.startsWith("plaza-") && distToLine(p, d.path) < DECOR_CLEAR.path) return false;
+    if (!plazaRule && distToLine(p, d.path) < DECOR_CLEAR.path) return false;
     if (d.facility && Math.hypot(p[0] - d.at[0], p[1] - d.at[1]) < d.facility.tiles * 0.55 + 0.3) return false;
     if (d.pond && nearPoly(p, d.pond, 0.35)) return false;
   }
-  for (const f of movableDecor(village)) {
+  for (const f of draggables(village)) {
     if (f.id !== id && Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < DECOR_CLEAR.decor) return false;
   }
   return true;
+}
+
+/**
+ * Where a new item goes: the first valid spot on rings (0.5 tiles apart, points ~0.5 tiles apart, starting at
+ * angle 0 = +i and turning toward +j) around the village centre — the plaza centre once the plaza is there,
+ * district 0's centre in a free village. Rounded to 0.01 tiles like saved spots. Null when nothing is free.
+ * Same search in the app (`itemSpot`).
+ */
+export function itemSpot(village: LookVillage): [number, number] | null {
+  const c = plazaShown(village.openHalves) ? PLAZA_AREA.at : DISTRICTS[0].at;
+  const id = itemId((village.items ?? []).length);
+  for (let r = 0; r <= 14; r += 0.5) {
+    const n = r === 0 ? 1 : Math.ceil((2 * Math.PI * r) / 0.5);
+    for (let k = 0; k < n; k++) {
+      const a = (2 * Math.PI * k) / n;
+      const p: [number, number] = [Math.round((c[0] + r * Math.cos(a)) * 100) / 100, Math.round((c[1] + r * Math.sin(a)) * 100) / 100];
+      if (decorSpotOk(village, id, p)) return p;
+    }
+  }
+  return null;
 }
 
 // ---------- ground, paths and forest ----------

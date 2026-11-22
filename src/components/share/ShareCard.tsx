@@ -50,7 +50,7 @@ export const ShareCard = forwardRef<SVGSVGElement, { data: ShareCardData; story?
       <text x="540" y="200" textAnchor="middle" fontFamily={FONT} fontSize={fitFont(headline, 64, 980)} fontWeight="800" fill={PALETTE.indigo}>
         {headline}
       </text>
-      <VillageMapArt openHalves={data.openHalves} houses={data.houses} pathStyle={data.pathStyle} decor={data.decor} ghosts={false} frame={{ x: 48, y: 250, width: 984, height: 984 }} title={t("card.scene")} />
+      <VillageMapArt openHalves={data.openHalves} houses={data.houses} pathStyle={data.pathStyle} decor={data.decor} items={data.items} ghosts={false} frame={{ x: 48, y: 250, width: 984, height: 984 }} title={t("card.scene")} />
       <text x="540" y="1290" textAnchor="middle" fontFamily={FONT} fontSize={fitFont(tagline, 34, 980)} fill={PALETTE.indigo} opacity=".75">
         {tagline}
       </text>

@@ -1,5 +1,5 @@
 import type { MapHouseArt } from "@/components/scene/VillageMapArt";
-import { isFull, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
+import { isFull, type DecorSpots, type PathStyle, type Village, type VillageItem } from "@/lib/village";
 
 export const SHARE_CARD_WIDTH = 1080;
 export const SHARE_CARD_HEIGHT = 1350;
@@ -16,6 +16,7 @@ export interface ShareCardData {
   complete: boolean;
   pathStyle?: PathStyle;
   decor?: DecorSpots;
+  items?: VillageItem[];
 }
 
 export function toShareCardData(village: Village): ShareCardData {
@@ -25,6 +26,7 @@ export function toShareCardData(village: Village): ShareCardData {
     complete: isFull(village),
     pathStyle: village.pathStyle,
     decor: village.decor,
+    items: village.items,
   };
 }
 

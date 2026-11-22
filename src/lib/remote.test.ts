@@ -28,13 +28,22 @@ describe("remote api", () => {
     const api = createRemoteApi(config, (async () =>
       json(200, { id: "abcdefghjk", name: "마을", created_at: "2026-12-01T00:00:00Z", houses: [], path_style: "gold",
         decor: { "plaza-bench": [1, 2], cathedral: [0, 0], "d0-decor1": ["x", 1] } })) as typeof fetch);
-    expect(await api.getVillage("abcdefghjk")).toMatchObject({ pathStyle: "dirt", decor: { "plaza-bench": [1, 2] } });
+    expect(await api.getVillage("abcdefghjk")).toMatchObject({ pathStyle: "dirt", decor: { "plaza-bench": [1, 2] }, items: [] });
     const fetchMock = vi.fn(async () => json(200, { ok: true, path_style: "brick", decor: {} }));
     const api2 = createRemoteApi(config, fetchMock as unknown as typeof fetch);
-    expect(await api2.setVillageLook("i", "abcdefghjk", "sec", "brick", {})).toEqual({ ok: true });
+    expect(await api2.setVillageLook("i", "abcdefghjk", "sec", "brick", {}, [{ k: "bench", at: [9, 10.5] }])).toEqual({ ok: true });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://proj.supabase.co/rest/v1/rpc/snowvill_set_village_look");
-    expect(JSON.parse(init.body as string)).toEqual({ p_install_id: "i", p_village_id: "abcdefghjk", p_owner_secret: "sec", p_path_style: "brick", p_decor: {} });
+    expect(JSON.parse(init.body as string)).toEqual({
+      p_install_id: "i", p_village_id: "abcdefghjk", p_owner_secret: "sec", p_path_style: "brick", p_decor: {}, p_items: [{ k: "bench", at: [9, 10.5] }],
+    });
+  });
+
+  it("reads placed items (unknown kinds and bad spots dropped)", async () => {
+    const api = createRemoteApi(config, (async () =>
+      json(200, { id: "abcdefghjk", name: "마을", created_at: "2026-12-01T00:00:00Z", houses: [],
+        items: [{ k: "lamp", at: [9, 7] }, { k: "castle", at: [1, 1] }, { k: "rock", at: [99, 1] }, { k: "fir", at: [8.5, 11] }] })) as typeof fetch);
+    expect((await api.getVillage("abcdefghjk"))?.items).toEqual([{ k: "lamp", at: [9, 7] }, { k: "fir", at: [8.5, 11] }]);
   });
 
   it("returns null for a missing village", async () => {

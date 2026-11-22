@@ -412,6 +412,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lookSaved => 'Оформление деревни сохранено.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'Украшения $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ Убрать';
+
+  @override
+  String get itemsFull =>
+      'Все украшения расставлены. Уберите одно, чтобы добавить другое.';
+
+  @override
+  String get itemNoRoom =>
+      'Нет места. Передвиньте украшение, чтобы освободить место.';
+
+  @override
+  String get itemLamp => 'Фонарь';
+
+  @override
+  String get itemBench => 'Скамейка';
+
+  @override
+  String get itemSled => 'Санки';
+
+  @override
+  String get itemSnowmanLantern => 'Фонарь-снеговик';
+
+  @override
+  String get itemBush => 'Куст';
+
+  @override
+  String get itemSignpost => 'Указатель';
+
+  @override
+  String get itemFir => 'Маленькая ель';
+
+  @override
+  String get itemPines => 'Ельник';
+
+  @override
+  String get itemRock => 'Камень';
+
+  @override
   String get signIn => 'Войти';
 
   @override

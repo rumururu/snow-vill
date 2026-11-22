@@ -407,6 +407,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lookSaved => '마을 꾸미기를 저장했어요.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return '꾸미기 아이템 $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ 빼기';
+
+  @override
+  String get itemsFull => '아이템을 모두 놓았어요. 하나를 빼면 더 놓을 수 있어요.';
+
+  @override
+  String get itemNoRoom => '놓을 자리가 없어요. 장식을 옮겨 자리를 만들어 주세요.';
+
+  @override
+  String get itemLamp => '가로등';
+
+  @override
+  String get itemBench => '벤치';
+
+  @override
+  String get itemSled => '썰매';
+
+  @override
+  String get itemSnowmanLantern => '눈사람 등불';
+
+  @override
+  String get itemBush => '덤불';
+
+  @override
+  String get itemSignpost => '이정표';
+
+  @override
+  String get itemFir => '작은 전나무';
+
+  @override
+  String get itemPines => '전나무 덤불';
+
+  @override
+  String get itemRock => '바위';
+
+  @override
   String get signIn => '로그인';
 
   @override

@@ -103,12 +103,15 @@ class _SnowmanSheetState extends State<SnowmanSheet> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: ExcludeSemantics(
-                child: SnowmanFigure(
-                  key: const ValueKey('snowman-preview'),
-                  stage: s.stage,
-                  unit: 160,
-                  bump: _bump,
-                  baseInset: 18,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: SnowmanFigure(
+                    key: const ValueKey('snowman-preview'),
+                    stage: s.stage,
+                    bump: _bump,
+                    // Ground point of the snowman sprites (village-geometry.json snowman_s5 anchor).
+                    pivot: const Alignment(-0.05, 0.85),
+                  ),
                 ),
               ),
             ),

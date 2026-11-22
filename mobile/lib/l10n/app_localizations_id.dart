@@ -414,6 +414,49 @@ class AppLocalizationsId extends AppLocalizations {
   String get lookSaved => 'Dekorasi desa disimpan.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'Hiasan $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ Lepas';
+
+  @override
+  String get itemsFull =>
+      'Semua hiasan sudah dipasang. Lepas satu untuk menambah yang lain.';
+
+  @override
+  String get itemNoRoom =>
+      'Tidak ada tempat lagi. Pindahkan hiasan untuk memberi ruang.';
+
+  @override
+  String get itemLamp => 'Lampu jalan';
+
+  @override
+  String get itemBench => 'Bangku';
+
+  @override
+  String get itemSled => 'Kereta salju';
+
+  @override
+  String get itemSnowmanLantern => 'Lentera manusia salju';
+
+  @override
+  String get itemBush => 'Semak';
+
+  @override
+  String get itemSignpost => 'Papan penunjuk';
+
+  @override
+  String get itemFir => 'Cemara kecil';
+
+  @override
+  String get itemPines => 'Rumpun cemara';
+
+  @override
+  String get itemRock => 'Batu';
+
+  @override
   String get signIn => 'Masuk';
 
   @override

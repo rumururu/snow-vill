@@ -840,6 +840,84 @@ abstract class AppLocalizations {
   /// **'마을 꾸미기를 저장했어요.'**
   String get lookSaved;
 
+  /// No description provided for @itemsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'꾸미기 아이템 {count}/{max}'**
+  String itemsTitle(int count, int max);
+
+  /// No description provided for @removeItem.
+  ///
+  /// In ko, this message translates to:
+  /// **'✕ 빼기'**
+  String get removeItem;
+
+  /// No description provided for @itemsFull.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이템을 모두 놓았어요. 하나를 빼면 더 놓을 수 있어요.'**
+  String get itemsFull;
+
+  /// No description provided for @itemNoRoom.
+  ///
+  /// In ko, this message translates to:
+  /// **'놓을 자리가 없어요. 장식을 옮겨 자리를 만들어 주세요.'**
+  String get itemNoRoom;
+
+  /// No description provided for @itemLamp.
+  ///
+  /// In ko, this message translates to:
+  /// **'가로등'**
+  String get itemLamp;
+
+  /// No description provided for @itemBench.
+  ///
+  /// In ko, this message translates to:
+  /// **'벤치'**
+  String get itemBench;
+
+  /// No description provided for @itemSled.
+  ///
+  /// In ko, this message translates to:
+  /// **'썰매'**
+  String get itemSled;
+
+  /// No description provided for @itemSnowmanLantern.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈사람 등불'**
+  String get itemSnowmanLantern;
+
+  /// No description provided for @itemBush.
+  ///
+  /// In ko, this message translates to:
+  /// **'덤불'**
+  String get itemBush;
+
+  /// No description provided for @itemSignpost.
+  ///
+  /// In ko, this message translates to:
+  /// **'이정표'**
+  String get itemSignpost;
+
+  /// No description provided for @itemFir.
+  ///
+  /// In ko, this message translates to:
+  /// **'작은 전나무'**
+  String get itemFir;
+
+  /// No description provided for @itemPines.
+  ///
+  /// In ko, this message translates to:
+  /// **'전나무 덤불'**
+  String get itemPines;
+
+  /// No description provided for @itemRock.
+  ///
+  /// In ko, this message translates to:
+  /// **'바위'**
+  String get itemRock;
+
   /// No description provided for @signIn.
   ///
   /// In ko, this message translates to:

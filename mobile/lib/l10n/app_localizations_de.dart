@@ -420,6 +420,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lookSaved => 'Dorfgestaltung gespeichert.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'Deko $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ Entfernen';
+
+  @override
+  String get itemsFull =>
+      'Alle Deko-Teile sind platziert. Entferne eins, um ein neues hinzuzufügen.';
+
+  @override
+  String get itemNoRoom =>
+      'Kein Platz mehr. Verschiebe eine Dekoration, um Platz zu schaffen.';
+
+  @override
+  String get itemLamp => 'Laterne';
+
+  @override
+  String get itemBench => 'Bank';
+
+  @override
+  String get itemSled => 'Schlitten';
+
+  @override
+  String get itemSnowmanLantern => 'Schneemann-Laterne';
+
+  @override
+  String get itemBush => 'Busch';
+
+  @override
+  String get itemSignpost => 'Wegweiser';
+
+  @override
+  String get itemFir => 'Kleine Tanne';
+
+  @override
+  String get itemPines => 'Tannengruppe';
+
+  @override
+  String get itemRock => 'Felsen';
+
+  @override
   String get signIn => 'Anmelden';
 
   @override

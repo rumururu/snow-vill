@@ -579,6 +579,7 @@ class VillageNotifier extends AsyncNotifier<Village?> {
   Future<ActionOutcome> setLook(
     PathStyle pathStyle,
     Map<String, Offset> decor,
+    List<VillageItem> items,
   ) async {
     final secret = _identity.owners[villageId];
     if (secret == null && !_accountOwner) {
@@ -591,6 +592,7 @@ class VillageNotifier extends AsyncNotifier<Village?> {
         secret,
         pathStyle,
         decor,
+        items,
       );
       if (reason != null) {
         return ActionOutcome.fail(
@@ -599,7 +601,9 @@ class VillageNotifier extends AsyncNotifier<Village?> {
       }
       final v = state.value;
       if (v != null) {
-        state = AsyncData(v.copyWith(pathStyle: pathStyle, decor: decor));
+        state = AsyncData(
+          v.copyWith(pathStyle: pathStyle, decor: decor, items: items),
+        );
       }
       return const ActionOutcome.ok();
     } catch (e) {

@@ -415,6 +415,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookSaved => 'Saved the village look.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'Items $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ Remove';
+
+  @override
+  String get itemsFull => 'All items are placed. Remove one to add another.';
+
+  @override
+  String get itemNoRoom => 'No room left. Move a decoration to make space.';
+
+  @override
+  String get itemLamp => 'Lamp';
+
+  @override
+  String get itemBench => 'Bench';
+
+  @override
+  String get itemSled => 'Sled';
+
+  @override
+  String get itemSnowmanLantern => 'Snowman lantern';
+
+  @override
+  String get itemBush => 'Bush';
+
+  @override
+  String get itemSignpost => 'Signpost';
+
+  @override
+  String get itemFir => 'Small fir';
+
+  @override
+  String get itemPines => 'Fir cluster';
+
+  @override
+  String get itemRock => 'Rock';
+
+  @override
   String get signIn => 'Sign in';
 
   @override

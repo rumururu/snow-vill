@@ -154,6 +154,8 @@ describe("village events", () => {
     expect(screen.getByTestId("snowman-roll")).toHaveTextContent("입주하면 같이 굴릴 수 있어요");
     expect(screen.getByTestId("snowman-progress")).toHaveTextContent("눈사람이 완성됐어요!");
     expect(screen.getByTestId("snowman-today")).toHaveTextContent("오늘은 아직 아무도 굴리지 않았어요");
-    expect(document.querySelector('[data-snowman-part="scarf"]')).not.toBeNull();
+    // The finished snowman (with its scarf) is the stage-5 painting, in the sheet and on the map.
+    expect(screen.getByTestId("snowman-preview").querySelector("[data-snowman-stage]")).toHaveAttribute("href", "/assets/v2/prop/snowman_s5.webp");
+    expect(document.querySelector("[data-snowman] [data-snowman-stage]")).toHaveAttribute("href", "/assets/v2/prop/snowman_s5.webp");
   });
 });

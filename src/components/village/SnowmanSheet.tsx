@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SnowmanArt } from "@/components/scene/VillageMapArt";
+import { SnowmanArt, snowmanViewBox } from "@/components/scene/VillageMapArt";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useT } from "@/lib/i18n/I18nProvider";
 import { SNOWMAN_DONE, snowmanStage, type Village } from "@/lib/village";
@@ -57,7 +57,7 @@ export function SnowmanSheet({ village, open, myHouseId, blocked, onClose, onRol
       }
     >
       <div className="grid place-items-center rounded-2xl bg-[#DDE3F5] py-3">
-        <svg viewBox={stage <= 1 ? "-45 -60 90 70" : stage >= 3 ? "-70 -150 140 160" : "-60 -125 120 135"} className="h-36 w-36" aria-hidden data-testid="snowman-preview">
+        <svg viewBox={snowmanViewBox()} className="h-36 w-36" aria-hidden data-testid="snowman-preview">
           <SnowmanArt stage={stage} />
         </svg>
       </div>

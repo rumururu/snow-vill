@@ -39,13 +39,14 @@ import {
   PLAZA_AREA,
   project,
   SNOW_TEXTURE,
+  SNOWMAN_SPOT,
   RINK_FRAMES,
   SPRITES,
   TILE,
   tileDiamond,
   type Point,
 } from "@/lib/map";
-import { districtState, type DecorSpots, type Direction, type HouseStyle, type PathStyle } from "@/lib/village";
+import { districtState, type DecorSpots, type Direction, type HouseStyle, type PathStyle, type VillageItem } from "@/lib/village";
 
 export interface MapHouseArt {
   slot: number;
@@ -78,6 +79,8 @@ interface Props {
   pathStyle?: PathStyle;
   /** Decorations the owner moved (id → ground spot). */
   decor?: DecorSpots;
+  /** Decoration items the owner placed. */
+  items?: VillageItem[];
   /** Empty lots kept for a named friend: a dashed name tag on the lot (with `names`). */
   seats?: { slot: number; name: string }[];
   /** Deep night (viewer's toggle): darker grade, brighter lit houses, twinkling stars. */
@@ -86,60 +89,36 @@ interface Props {
   snowman?: { stage: number; rollKey?: number };
 }
 
-/** Where the village snowman stands: district 0, in front of its tree (clear of lots 4 and 5). Same in the app. */
-export const SNOWMAN_AT: readonly [number, number, number] = [10.25, 10.0, 0];
-/** Drawn this much larger on the map than in SnowmanArt's own units, so it reads next to the houses. Same in the app. */
-export const SNOWMAN_SCALE = 1.35;
-
+/** Where the village snowman stands (see SNOWMAN_SPOT in lib/map). */
+export const SNOWMAN_AT: readonly [number, number, number] = SNOWMAN_SPOT;
 /**
- * The village snowman at ground point (0, 0), drawn upward, in world units (TILE = 100).
- * 0 small snowball · 1 bigger ball · 2 body + head · 3 + hat · 4 + carrot nose · 5 + scarf.
+ * Size of the village snowman, in tiles across its snow mound. Every stage shares the finished snowman's
+ * anchor and tile width (build_village.py), so all stages are drawn at one scale and the early ones are just
+ * smaller. The finished snowman stands about as tall as the small fir prop, a bit lower than a house. Same in the app.
  */
+export const SNOWMAN_TILES = 0.85;
+/** The painted sprite for snowman stage 0–5: 0 small snowball · 1 bigger ball · 2 body + head · 3 + hat · 4 + carrot nose · 5 + scarf. */
+export const snowmanSprite = (stage: number): string => `snowman_s${Math.max(0, Math.min(5, Math.floor(stage)))}`;
+
+/** The village snowman with its ground point at (0, 0), in world units (TILE = 100). */
 export function SnowmanArt({ stage }: { stage: number }) {
-  const T = TILE;
-  const ball = (cx: number, cy: number, r: number, k: string) => (
-    <g key={k}>
-      <circle cx={cx} cy={cy} r={r} fill="url(#sv-snow)" stroke="#6F66A3" strokeWidth={3} />
-      <ellipse cx={cx - r * 0.3} cy={cy - r * 0.35} rx={r * 0.35} ry={r * 0.22} fill="#FFFFFF" opacity={0.8} />
-    </g>
-  );
-  if (stage <= 1) {
-    const r = (stage === 0 ? 0.16 : 0.24) * T;
-    return (
-      <g data-snowman-stage={stage}>
-        <ellipse cx={0} cy={2} rx={r * 1.25} ry={r * 0.45} fill="#5B4FA0" opacity={0.22} />
-        {ball(0, -r * 0.92, r, "b")}
-      </g>
-    );
-  }
-  const rb = 0.26 * T;
-  const rh = 0.17 * T;
-  const hy = -(rb * 2 + rh - 0.05 * T);
-  return (
-    <g data-snowman-stage={stage}>
-      <ellipse cx={0} cy={2} rx={rb * 1.25} ry={rb * 0.45} fill="#5B4FA0" opacity={0.22} />
-      {ball(0, -rb * 0.95, rb, "body")}
-      {ball(0, hy, rh, "head")}
-      <circle cx={-rh * 0.36} cy={hy - rh * 0.12} r={2.6} fill="#2A2440" />
-      <circle cx={rh * 0.36} cy={hy - rh * 0.12} r={2.6} fill="#2A2440" />
-      <circle cx={0} cy={-rb * 1.15} r={2.4} fill="#2A2440" />
-      <circle cx={0} cy={-rb * 0.75} r={2.4} fill="#2A2440" />
-      {stage >= 5 && (
-        <g data-snowman-part="scarf">
-          <path d={`M ${-rh * 0.95} ${hy + rh * 0.78} Q 0 ${hy + rh * 1.15} ${rh * 0.95} ${hy + rh * 0.78} L ${rh * 0.9} ${hy + rh * 1.08} Q 0 ${hy + rh * 1.45} ${-rh * 0.9} ${hy + rh * 1.08} Z`} fill="#D6453D" />
-          <path d={`M ${rh * 0.35} ${hy + rh * 1.1} l ${rh * 0.18} ${rh * 0.95} l ${rh * 0.32} -${rh * 0.08} l -${rh * 0.12} -${rh * 0.9} Z`} fill="#B8352F" />
-        </g>
-      )}
-      {stage >= 4 && <path data-snowman-part="nose" d={`M ${rh * 0.05} ${hy + rh * 0.08} L ${rh * 0.75} ${hy + rh * 0.22} L ${rh * 0.05} ${hy + rh * 0.34} Z`} fill="#F08A24" />}
-      {stage >= 3 && (
-        <g data-snowman-part="hat">
-          <rect x={-rh * 0.95} y={hy - rh * 0.98} width={rh * 1.9} height={rh * 0.2} rx={3} fill="#2A2440" />
-          <rect x={-rh * 0.6} y={hy - rh * 1.85} width={rh * 1.2} height={rh * 0.95} rx={3} fill="#2A2440" />
-          <rect x={-rh * 0.6} y={hy - rh * 1.15} width={rh * 1.2} height={rh * 0.16} fill="#C7473F" />
-        </g>
-      )}
-    </g>
-  );
+  const sprite = snowmanSprite(stage);
+  const r = placeSprite(sprite, 0, 0, SNOWMAN_TILES);
+  return <image data-snowman-stage={stage} href={SPRITES[sprite].src} x={r.x} y={r.y} width={r.width} height={r.height} preserveAspectRatio="none" />;
+}
+
+/** viewBox around the finished snowman (opaque box, a little margin), for showing any stage on its own at one scale. */
+export function snowmanViewBox(): string {
+  const sprite = snowmanSprite(5);
+  const g = SPRITES[sprite];
+  const r = placeSprite(sprite, 0, 0, SNOWMAN_TILES);
+  const x0 = r.x + g.bbox[0] * r.width;
+  const y0 = r.y + g.bbox[1] * r.height;
+  const w = (g.bbox[2] - g.bbox[0]) * r.width;
+  const h = (g.bbox[3] - g.bbox[1]) * r.height;
+  const m = 0.06 * Math.max(w, h);
+  const side = Math.max(w, h) + 2 * m;
+  return `${(x0 + w / 2 - side / 2).toFixed(1)} ${(y0 - m).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`;
 }
 
 const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
@@ -468,9 +447,12 @@ function glows(order: ReturnType<typeof mapOrder>, bySlot: Map<number, MapHouseA
 /** The snowman at its ground spot on the map; `mark` = the instance tests and the hit layer look for. */
 function SnowmanAt({ stage, rollKey, mark = false }: { stage: number; rollKey?: number; mark?: boolean }) {
   const c = project(SNOWMAN_AT[0], SNOWMAN_AT[1], SNOWMAN_AT[2]);
+  // The roll squashes about the ground point: the sprite's anchor, as a share of the image box (= its fill-box).
+  const g = SPRITES[snowmanSprite(stage)];
+  const origin = `${(g.anchor[0] * 100).toFixed(2)}% ${(g.anchor[1] * 100).toFixed(2)}%`;
   return (
-    <g transform={`translate(${c.x} ${c.y}) scale(${SNOWMAN_SCALE})`} data-snowman={mark ? "" : undefined}>
-      <g key={rollKey ?? 0} className={rollKey ? "sv-roll" : undefined}>
+    <g transform={`translate(${c.x} ${c.y})`} data-snowman={mark ? "" : undefined}>
+      <g key={rollKey ?? 0} className={rollKey ? "sv-roll" : undefined} style={rollKey ? { transformOrigin: origin } : undefined}>
         {mark ? <SnowmanArt stage={stage} /> : <g data-lit-snowman><SnowmanArt stage={stage} /></g>}
       </g>
     </g>
@@ -495,11 +477,11 @@ function withSnowman(order: OrderItem[], snowman: Props["snowman"], draw: (e: Or
   return out;
 }
 
-export function VillageMapArt({ openHalves, houses, view, names = false, ghosts = true, chipArea, igniteSlot = null, className, title, frame, pathStyle = "dirt", decor, seats, deepNight = false, snowman }: Props) {
+export function VillageMapArt({ openHalves, houses, view, names = false, ghosts = true, chipArea, igniteSlot = null, className, title, frame, pathStyle = "dirt", decor, items, seats, deepNight = false, snowman }: Props) {
   const rinkFrame = useRinkFrame();
   const t = useT();
   const bySlot = new Map(houses.map((h) => [h.slot, h]));
-  const village = { openHalves, houses: houses as never[], decor };
+  const village = { openHalves, houses: houses as never[], decor, items };
   const vb = view ?? defaultView(openHalves);
   const aurora = houses.length >= AURORA_MIN_HOUSES;
   const order = mapOrder(village as never);
@@ -649,7 +631,7 @@ export function VillageMapArt({ openHalves, houses, view, names = false, ghosts 
           const r = placeSprite(f.sprite, f.at[0], f.at[1], f.tiles, f.z);
           return (
             <image key={f.id} href={href} x={r.x} y={r.y} width={r.width} height={r.height} preserveAspectRatio="none"
-              data-facility={f.id === "cathedral" || f.id === "tree" ? f.id : f.sprite} />
+              data-facility={f.id === "cathedral" || f.id === "tree" ? f.id : f.sprite} data-item={f.id.startsWith("item-") ? f.id : undefined} />
           );
         }
         const lot = LOTS[e.slot];

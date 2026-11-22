@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/I18nProvider";
-import { areaOutline, decorSpotOk, districtName, DISTRICTS, fullView, groundAt, HOUSE_TILES, houseStyleLabel, houseView, LOTS, movableDecor, project, spriteHull, tileDiamond, visibleLots, type Point, clampToLand } from "@/lib/map";
-import { districtState, houseAt, seatAt, snowmanStage, type DecorSpots, type PathStyle, type Village } from "@/lib/village";
+import { areaOutline, decorSpotOk, districtName, DISTRICTS, draggables, fullView, groundAt, HOUSE_TILES, houseStyleLabel, houseView, itemZ, LOTS, project, spriteHull, tileDiamond, visibleLots, type Point, clampToLand } from "@/lib/map";
+import { districtState, houseAt, itemIndex, seatAt, snowmanStage, type DecorSpots, type PathStyle, type Village, type VillageItem } from "@/lib/village";
 import { defaultView, SNOWMAN_AT, VillageMapArt } from "./VillageMapArt";
 import { MapEvents } from "./MapEvents";
 import { Snowfall } from "./Snowfall";
@@ -30,7 +30,16 @@ interface Props {
    * Edit mode (village owner): the draft look is drawn, every movable decoration gets a drag handle, and
    * lots / districts are not tappable. A drop on a spot that breaks the placement rule snaps back.
    */
-  edit?: { pathStyle: PathStyle; decor: DecorSpots; onMove: (id: string, at: [number, number]) => void };
+  edit?: {
+    pathStyle: PathStyle;
+    decor: DecorSpots;
+    /** Placed items (ids `item-<index>`): dragged like decorations; the selected one shows a remove button. */
+    items?: VillageItem[];
+    selected?: string | null;
+    onMove: (id: string, at: [number, number]) => void;
+    onSelect?: (id: string) => void;
+    onRemove?: (id: string) => void;
+  };
   /** Tap on the village snowman (shown when set). */
   onSelectSnowman?: (trigger: Element) => void;
   /** Replays the roll animation when it changes. */
@@ -235,10 +244,15 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
   }));
   const lots = visibleLots(village);
   const interactive = Boolean(onSelectSlot) && !edit;
+  const movingItem = moving ? itemIndex(moving.id) : -1;
   const look = edit
-    ? { pathStyle: edit.pathStyle, decor: moving ? { ...edit.decor, [moving.id]: moving.at } : edit.decor }
-    : { pathStyle: village.pathStyle, decor: village.decor };
-  const handles = edit ? movableDecor({ openHalves: village.openHalves, decor: look.decor }) : [];
+    ? {
+        pathStyle: edit.pathStyle,
+        decor: moving && movingItem < 0 ? { ...edit.decor, [moving.id]: moving.at } : edit.decor,
+        items: (edit.items ?? []).map((it, n) => (n === movingItem && moving ? { ...it, at: moving.at } : it)),
+      }
+    : { pathStyle: village.pathStyle, decor: village.decor, items: village.items };
+  const handles = edit ? draggables({ openHalves: village.openHalves, decor: look.decor, items: look.items }) : [];
   // Drag handle: a ring ≥ 28 px across on screen, a 44 px touch circle, whatever the zoom.
   const handleR = Math.max(30, (14 * view[2]) / boxWidth);
   const touchR = Math.max(34, (22 * view[2]) / boxWidth);
@@ -251,7 +265,11 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
     const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
     return groundAt(p.x, p.y, z);
   };
-  const decorOk = (id: string, at: [number, number]) => decorSpotOk({ openHalves: village.openHalves, decor: look.decor }, id, at);
+  const decorOk = (id: string, at: [number, number]) => decorSpotOk({ openHalves: village.openHalves, decor: look.decor, items: look.items }, id, at);
+  const itemName = (id: string) => {
+    const it = look.items?.[itemIndex(id)];
+    return it ? t(`item.${it.k}`) : id;
+  };
   const zoomed = view[2] < fit[2] * 0.97;
 
   const select = (slot: number, el: Element) => {
@@ -278,6 +296,7 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
         igniteSlot={igniteSlot}
         pathStyle={look.pathStyle}
         decor={look.decor}
+        items={look.items}
         seats={village.seats}
         deepNight={night}
         snowman={onSelectSnowman ? { stage: snowmanStage(village.snowman?.rolls ?? 0), rollKey: snowmanRollKey } : undefined}
@@ -291,8 +310,10 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
             const c = project(f.at[0], f.at[1], f.z);
             const active = moving?.id === f.id;
             const bad = active && !moving.ok;
+            const isItem = itemIndex(f.id) >= 0;
+            const selected = isItem && edit.selected === f.id;
             return (
-              <g key={f.id} data-decor={f.id} data-state={bad ? "blocked" : active ? "moving" : "idle"}>
+              <g key={f.id} data-decor={f.id} data-state={bad ? "blocked" : active ? "moving" : selected ? "selected" : "idle"}>
                 <ellipse cx={c.x} cy={c.y} rx={handleR} ry={handleR / 2} fill={bad ? "#E0604A" : "#FFFFFF"} fillOpacity={bad ? 0.45 : 0.35}
                   stroke={bad ? "#C2412C" : "#5B4FA0"} strokeWidth={handleR * 0.09} strokeDasharray={active ? undefined : `${handleR * 0.18} ${handleR * 0.15}`} />
                 <circle
@@ -301,18 +322,25 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
                   r={touchR}
                   fill="transparent"
                   role="button"
-                  aria-label={t("map.moveDecor", { id: f.id })}
+                  aria-label={isItem ? t("map.moveItem", { name: itemName(f.id) }) : t("map.moveDecor", { id: f.id })}
                   className="cursor-grab touch-none outline-none"
                   onPointerDown={(e) => {
                     e.stopPropagation();
-                    e.currentTarget.setPointerCapture(e.pointerId);
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                    if (isItem) edit.onSelect?.(f.id);
                     setMoving({ id: f.id, pointer: e.pointerId, z: f.z, at: f.at, ok: true });
                   }}
                   onPointerMove={(e) => {
                     e.stopPropagation();
                     if (!moving || moving.pointer !== e.pointerId) return;
-                    const at = toGround(e.clientX, e.clientY, moving.z);
-                    if (at) setMoving({ ...moving, at, ok: decorOk(moving.id, at) });
+                    let at = toGround(e.clientX, e.clientY, moving.z);
+                    let z = moving.z;
+                    // An item stands on whatever ground it is over (plaza top or a clearing).
+                    if (at && itemIndex(moving.id) >= 0 && itemZ(village.openHalves, at) !== z) {
+                      z = itemZ(village.openHalves, at);
+                      at = toGround(e.clientX, e.clientY, z);
+                    }
+                    if (at) setMoving({ ...moving, z, at, ok: decorOk(moving.id, at) });
                   }}
                   onPointerUp={(e) => {
                     e.stopPropagation();
@@ -321,6 +349,31 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
                   }}
                   onPointerCancel={() => setMoving(null)}
                 />
+                {selected && edit.onRemove && !active && (
+                  <g
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t("map.removeItem", { name: itemName(f.id) })}
+                    data-testid="item-remove-handle"
+                    className="cursor-pointer outline-none"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => edit.onRemove?.(f.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        edit.onRemove?.(f.id);
+                      }
+                    }}
+                  >
+                    <circle cx={c.x + handleR * 1.15} cy={c.y - handleR * 0.6} r={handleR * 0.55} fill="#C2412C" stroke="#FFFFFF" strokeWidth={handleR * 0.08} />
+                    <path
+                      d={`M ${c.x + handleR * 0.93} ${c.y - handleR * 0.82} l ${handleR * 0.44} ${handleR * 0.44} m 0 ${-handleR * 0.44} l ${-handleR * 0.44} ${handleR * 0.44}`}
+                      stroke="#FFFFFF"
+                      strokeWidth={handleR * 0.1}
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
               </g>
             );
           })}
@@ -404,9 +457,9 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
             return (
               <ellipse
                 cx={c.x}
-                cy={c.y - 38}
-                rx={50}
-                ry={64}
+                cy={c.y - 58}
+                rx={54}
+                ry={74}
                 role="button"
                 tabIndex={0}
                 aria-label={t("snowman.mapLabel", { count: village.snowman?.rolls ?? 0 })}

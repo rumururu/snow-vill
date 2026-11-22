@@ -207,18 +207,52 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   Seat? _activeSeat(Village v) =>
       _seat != null && v.seatAt(_seat!.slot) != null ? _seat : null;
 
-  /// Village look being edited (owner): draft path style + moved decorations; null = not editing.
-  ({PathStyle pathStyle, Map<String, Offset> decor})? _look;
+  /// Village look being edited (owner): draft path style, moved decorations, placed items and the
+  /// selected item; null = not editing.
+  _LookDraft? _look;
   bool _savingLook = false;
 
-  void _startLook(Village v) =>
-      setState(() => _look = (pathStyle: v.pathStyle, decor: {...v.decor}));
+  void _startLook(Village v) => setState(
+    () => _look = _LookDraft(
+      pathStyle: v.pathStyle,
+      decor: {...v.decor},
+      items: [...v.items],
+    ),
+  );
+
+  /// Adds one [kind] item at the nearest free spot and selects it.
+  void _addItem(geo.VillageGeometry g, Village v, String kind) {
+    final look = _look;
+    if (look == null || look.items.length >= maxItems) return;
+    final at = g.freeItemSpot(v.openHalves, look.decor, look.items);
+    if (at == null) {
+      showToast(context, AppLocalizations.of(context).itemNoRoom);
+      return;
+    }
+    setState(
+      () => _look = look.copyWith(
+        items: [...look.items, VillageItem(kind, at)],
+        selected: look.items.length,
+      ),
+    );
+  }
+
+  void _removeItem(int index) {
+    final look = _look;
+    if (look == null || index >= look.items.length) return;
+    setState(
+      () => _look = look.copyWith(
+        items: [...look.items]..removeAt(index),
+        selected: null,
+      ),
+    );
+  }
 
   Future<void> _saveLook() async {
     final look = _look;
     if (look == null) return;
     setState(() => _savingLook = true);
-    final r = await _notifier.setLook(look.pathStyle, look.decor);
+    final r = await _notifier.setLook(look.pathStyle, look.decor, look.items);
     if (!mounted) return;
     setState(() => _savingLook = false);
     final l = AppLocalizations.of(context);
@@ -764,6 +798,38 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                       ),
                     ),
                   ),
+                  if (village.canUpgrade) ...[
+                    const SizedBox(width: 4),
+                    Semantics(
+                      button: true,
+                      label: l.growBig,
+                      excludeSemantics: true,
+                      child: Material(
+                        key: const ValueKey('expand-plus'),
+                        color: Colors.white,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => _openUpgrade(village),
+                          child: const SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Center(
+                              child: Text(
+                                '+',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1,
+                                  color: SvColors.night,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -875,12 +941,22 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   final look? => LookEdit(
                     pathStyle: look.pathStyle,
                     decor: look.decor,
+                    items: look.items,
+                    selectedItem: look.selected,
                     onMove: (id, at) => setState(
-                      () => _look = (
-                        pathStyle: look.pathStyle,
-                        decor: {...look.decor, id: at},
+                      () =>
+                          _look = look.copyWith(decor: {...look.decor, id: at}),
+                    ),
+                    onMoveItem: (k, at) => setState(
+                      () => _look = look.copyWith(
+                        items: [
+                          for (final (n, it) in look.items.indexed)
+                            n == k ? VillageItem(it.kind, at) : it,
+                        ],
                       ),
                     ),
+                    onSelectItem: (k) =>
+                        setState(() => _look = look.copyWith(selected: k)),
                   ),
                   null => null,
                 },
@@ -889,14 +965,25 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
             if (_look case final look?) ...[
               const SizedBox(height: 8),
               _LookPanel(
+                geometry: geometry,
                 pathStyle: look.pathStyle,
-                moved: look.decor.length,
+                moved: look.decor.length + look.items.length,
+                items: look.items.length,
+                selectedItem: look.selected,
                 saving: _savingLook,
                 onPathStyle: (ps) =>
-                    setState(() => _look = (pathStyle: ps, decor: look.decor)),
+                    setState(() => _look = look.copyWith(pathStyle: ps)),
                 onResetDecor: () => setState(
-                  () => _look = (pathStyle: look.pathStyle, decor: const {}),
+                  () => _look = look.copyWith(
+                    decor: const {},
+                    items: const [],
+                    selected: null,
+                  ),
                 ),
+                onAddItem: (kind) => _addItem(geometry, village, kind),
+                onRemoveItem: () {
+                  if (look.selected case final k?) _removeItem(k);
+                },
                 onCancel: () => setState(() => _look = null),
                 onSave: _saveLook,
               ),
@@ -1062,19 +1149,33 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
 /// Mirrors `LookEditor` in VillageView.tsx.
 class _LookPanel extends StatelessWidget {
   const _LookPanel({
+    required this.geometry,
     required this.pathStyle,
     required this.moved,
+    required this.items,
+    required this.selectedItem,
     required this.saving,
     required this.onPathStyle,
     required this.onResetDecor,
+    required this.onAddItem,
+    required this.onRemoveItem,
     required this.onCancel,
     required this.onSave,
   });
+  final geo.VillageGeometry geometry;
   final PathStyle pathStyle;
+
+  /// Moved decorations plus placed items (what "reset" would undo).
   final int moved;
+
+  /// Placed items and the selected one.
+  final int items;
+  final int? selectedItem;
   final bool saving;
   final ValueChanged<PathStyle> onPathStyle;
   final VoidCallback onResetDecor;
+  final ValueChanged<String> onAddItem;
+  final VoidCallback onRemoveItem;
   final VoidCallback onCancel;
   final VoidCallback onSave;
 
@@ -1140,6 +1241,44 @@ class _LookPanel extends StatelessWidget {
               ],
             ],
           ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                l.itemsTitle(items, maxItems),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: SvColors.night,
+                ),
+              ),
+              const Spacer(),
+              if (selectedItem != null)
+                TextButton(
+                  key: const ValueKey('item-remove'),
+                  onPressed: onRemoveItem,
+                  child: Text(l.removeItem),
+                ),
+            ],
+          ),
+          _ItemPalette(
+            geometry: geometry,
+            enabled: items < maxItems,
+            onAdd: onAddItem,
+          ),
+          if (items >= maxItems)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l.itemsFull,
+                key: const ValueKey('items-full'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: SvColors.night,
+                ),
+              ),
+            ),
           const SizedBox(height: 6),
           Text(
             l.lookHint,
@@ -2836,6 +2975,131 @@ class _NewsBanner extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Draft of the owner's look while editing.
+class _LookDraft {
+  const _LookDraft({
+    required this.pathStyle,
+    required this.decor,
+    required this.items,
+    this.selected,
+  });
+  final PathStyle pathStyle;
+  final Map<String, Offset> decor;
+  final List<VillageItem> items;
+
+  /// Selected item (index in [items]).
+  final int? selected;
+
+  static const _keep = Object();
+
+  _LookDraft copyWith({
+    PathStyle? pathStyle,
+    Map<String, Offset>? decor,
+    List<VillageItem>? items,
+    Object? selected = _keep,
+  }) => _LookDraft(
+    pathStyle: pathStyle ?? this.pathStyle,
+    decor: decor ?? this.decor,
+    items: items ?? this.items,
+    selected: identical(selected, _keep) ? this.selected : selected as int?,
+  );
+}
+
+/// Item kind → its name in the current language.
+String itemName(AppLocalizations l, String kind) => switch (kind) {
+  'lamp' => l.itemLamp,
+  'bench' => l.itemBench,
+  'sled' => l.itemSled,
+  'snowman_lantern' => l.itemSnowmanLantern,
+  'bush' => l.itemBush,
+  'signpost' => l.itemSignpost,
+  'fir' => l.itemFir,
+  'pines' => l.itemPines,
+  'rock' => l.itemRock,
+  _ => kind,
+};
+
+/// Horizontally scrolling item palette: sprite thumbnail + name; a tap adds one.
+class _ItemPalette extends StatelessWidget {
+  const _ItemPalette({
+    required this.geometry,
+    required this.enabled,
+    required this.onAdd,
+  });
+  final geo.VillageGeometry geometry;
+  final bool enabled;
+  final ValueChanged<String> onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final kinds = [
+      for (final MapEntry(:key, :value) in itemSprites.entries)
+        if (geometry.sprites.containsKey(value)) key,
+    ];
+    return SizedBox(
+      key: const ValueKey('item-palette'),
+      height: 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: kinds.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (context, k) {
+          final kind = kinds[k];
+          final name = itemName(l, kind);
+          return Semantics(
+            button: true,
+            enabled: enabled,
+            label: name,
+            excludeSemantics: true,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.45,
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  key: ValueKey('item-add-$kind'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: enabled ? () => onAdd(kind) : null,
+                  child: SizedBox(
+                    width: 72,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          geometry.sprites[itemSprites[kind]]!.asset,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                        const SizedBox(height: 2),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: SvColors.night,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

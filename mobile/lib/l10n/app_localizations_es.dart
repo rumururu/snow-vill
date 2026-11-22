@@ -418,6 +418,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lookSaved => 'Se guardó la decoración del pueblo.';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'Objetos $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ Quitar';
+
+  @override
+  String get itemsFull =>
+      'Ya colocaste todos los objetos. Quita uno para añadir otro.';
+
+  @override
+  String get itemNoRoom =>
+      'No queda sitio. Mueve una decoración para hacer espacio.';
+
+  @override
+  String get itemLamp => 'Farola';
+
+  @override
+  String get itemBench => 'Banco';
+
+  @override
+  String get itemSled => 'Trineo';
+
+  @override
+  String get itemSnowmanLantern => 'Farol de muñeco de nieve';
+
+  @override
+  String get itemBush => 'Arbusto';
+
+  @override
+  String get itemSignpost => 'Señal';
+
+  @override
+  String get itemFir => 'Abeto pequeño';
+
+  @override
+  String get itemPines => 'Grupo de abetos';
+
+  @override
+  String get itemRock => 'Roca';
+
+  @override
   String get signIn => 'Iniciar sesión';
 
   @override

@@ -374,3 +374,18 @@ Owner: the fewer-beams version still looked plain and too close to the other gab
 
 #### flat_b
 첫 번째 첨부 그림은 새로 그린 '평평한 지붕 반목조 집' 방향 A(정면)야. 두 번째 그림은 다른 디자인의 집인데 '방향 B'의 시점·받침 타일 크기·캔버스 안 위치 기준으로만 참고해(디자인은 따라 하지 말 것). 이미지 생성 도구로 첫 번째 집을 그대로 180도 돌린 모습(방향 B)을 그려서 이 폴더에 flat_b.png 로 저장해 줘: 현관문은 화면 오른쪽 위를 향해 보이지 않고 뒷면과 왼쪽 옆면이 보이게. 건물 디자인·평평한 옥상과 눈 더미·굴뚝·벽 색·골조(모서리 기둥과 층 사이 가로보만)·창문 스타일·조명(왼쪽 위 부드러운 빛)·크기·받침 타일 크기는 첫 번째 그림과 똑같이. 뒷면엔 문 없이 창문 불빛만, 리스 없음, 받침 타일 위에는 눈만. 진짜 투명 배경(알파) PNG, 체크무늬 그림 없이, 정사각형 1254x1254, 글자·워터마크 없음. 저장 후 경로만 답해.
+
+## Village snowman stages (2026-11-22)
+
+Generated with **ChatGPT image generation** (owner's account, web UI driven over CDP from this repo's session) in one chat, using our own `prop_snowman_lantern` and `decor_snowfamily` as style references (owned assets). Stages replace the flat SVG snowman (`SnowmanArt`), one image per `snowmanStage` 0–5:
+
+- `snowman_s5.webp` — master: knit hat, carrot nose, sage scarf, twig arms.
+- `snowman_s4.webp` — edit of s5 without the scarf (alpha IoU vs s5 0.975).
+- `snowman_s3.webp` — edit of s4 without the nose. The generator returned an opaque white background; the alpha of s4 was applied (mean RGB difference inside the s4 mask 8.9/255).
+- `snowman_s2.webp` — edit of s3 without the hat (face, buttons, arms remain).
+- `snowman_s1.webp` — edit: the body snowball alone on its snow mound.
+- `snowman_s0.webp` — s1 scaled to 0.58 about the bottom centre of the mound (the generator did not answer this step).
+
+All 1254×1254, transparent, same canvas position (bottom of the mound at y≈1163).
+
+Delivered by `scripts/build_village.py` (`SNOWMAN_STAGES`) like the other props: `public/assets/v2/prop/snowman_s0…5.webp` (512×512, WebP q84, copied to `mobile/assets/v2/prop/`). All six share the finished snowman's measured anchor (bottom centre of the mound) and tile width, so the renderers (`SNOWMAN_TILES` / `snowmanTiles` = 0.85) draw every stage at one scale on the same spot.

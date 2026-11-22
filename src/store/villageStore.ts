@@ -16,6 +16,8 @@ import {
   createSampleVillage,
   createVillage as createVillageRule,
   capacityOf,
+  cleanItems,
+  ITEM_MAX,
   MAX_CAPACITY,
   openNextHalf,
   FREE_CAPACITY,
@@ -35,6 +37,7 @@ import {
   type PathStyle,
   type HouseInput,
   type Village,
+  type VillageItem,
 } from "@/lib/village";
 import { LOTS } from "@/lib/map";
 
@@ -190,7 +193,7 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
         const villages = Object.fromEntries(
           Object.entries(saved.villages ?? {})
             .filter(([id]) => isLocal(id))
-            .map(([id, v]) => [id, { ...v, capacity: v.capacity ?? FREE_CAPACITY, houses: v.houses.map((h) => ({ ...h, hasPhoto: h.hasPhoto ?? Boolean(h.photo) })) }]),
+            .map(([id, v]) => [id, { ...v, capacity: v.capacity ?? FREE_CAPACITY, ...(v.items ? { items: cleanItems(v.items) } : {}), houses: v.houses.map((h) => ({ ...h, hasPhoto: h.hasPhoto ?? Boolean(h.photo) })) }]),
         );
         state = {
           ...state,
@@ -537,22 +540,24 @@ export function createVillageStore(opts: VillageStoreOptions = {}) {
       return isLocal(villageId) || Boolean(identity.owners[villageId]) || isServerOwner(villageId);
     },
 
-    /** Owner only: one path style for the whole village and the moved decorations. */
-    async setVillageLook(villageId: string, pathStyle: PathStyle, decor: DecorSpots): Promise<ActionResult> {
+    /** Owner only: one path style for the whole village, the moved decorations and the placed items (one call). */
+    async setVillageLook(villageId: string, pathStyle: PathStyle, decor: DecorSpots, items: VillageItem[] = state.villages[villageId]?.items ?? []): Promise<ActionResult> {
       const village = state.villages[villageId];
       if (!village) return { ok: false, message: tr("store.villageNotFound") };
-      const spots = Object.fromEntries(Object.entries(decor).map(([k, [i, j]]) => [k, [Math.round(i * 100) / 100, Math.round(j * 100) / 100]])) as DecorSpots;
+      const r2 = (v: number) => Math.round(v * 100) / 100;
+      const spots = Object.fromEntries(Object.entries(decor).map(([k, [i, j]]) => [k, [r2(i), r2(j)]])) as DecorSpots;
+      const placed = cleanItems(items.slice(0, ITEM_MAX).map((it) => ({ k: it.k, at: [r2(it.at[0]), r2(it.at[1])] })));
       if (!isLocal(villageId)) {
         const secret = identity.owners[villageId] ?? null;
         if (!secret && !isServerOwner(villageId)) return { ok: false, message: tr("store.ownerOnlyLook") };
         try {
-          const r = await remote!.setVillageLook(identity.installId, villageId, secret, pathStyle, spots);
+          const r = await remote!.setVillageLook(identity.installId, villageId, secret, pathStyle, spots, placed);
           if (!r.ok) return { ok: false, message: r.reason === "FORBIDDEN" ? tr("store.ownerOnlyLook") : tr("store.villageNotFound") };
         } catch (err) {
           return { ok: false, message: remoteErrorMessage(err) };
         }
       }
-      set(withVillage({ ...state.villages[villageId]!, pathStyle, decor: spots }));
+      set(withVillage({ ...state.villages[villageId]!, pathStyle, decor: spots, items: placed }));
       return { ok: true };
     },
 

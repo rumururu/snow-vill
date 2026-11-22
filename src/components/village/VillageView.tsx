@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ClaimHouseSheet } from "@/components/house/ClaimHouseSheet";
 import { PhotoFrameSheet } from "@/components/house/PhotoFrameSheet";
 import { VillageMap } from "@/components/scene/VillageMap";
-import { districtName, LOTS } from "@/lib/map";
+import { districtName, ITEM_ART, itemSpot, LOTS, SPRITES } from "@/lib/map";
 import { InviteSheet } from "@/components/share/InviteSheet";
 import { ShareSheet } from "@/components/share/ShareSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -14,7 +14,7 @@ import { SimulatedBadge } from "@/components/ui/SimulatedBadge";
 import { villagePath } from "@/lib/share";
 import { nextMilestone } from "@/lib/milestones";
 import { hasNews, markSeen, takeNews, type VillageNews } from "@/lib/neighbors";
-import { canUpgrade, claimableSlots, houseAt, isFull, seatAt, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type PathStyle } from "@/lib/village";
+import { canUpgrade, claimableSlots, houseAt, isFull, ITEM_KINDS, ITEM_MAX, itemId, itemIndex, seatAt, lockedSlots, PATH_STYLES, remainingHouses, SAMPLE_VILLAGE_ID, type DecorSpots, type House, type ItemKind, type PathStyle, type VillageItem } from "@/lib/village";
 import { UpgradeSheet } from "./UpgradeSheet";
 import { SnowmanSheet } from "./SnowmanSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
@@ -68,8 +68,8 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   const [shareOpen, setShareOpen] = useState(false);
   const [igniteSlot, setIgniteSlot] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  // Village look being edited (owner): draft path style + moved decorations; null = not editing.
-  const [look, setLook] = useState<{ pathStyle: PathStyle; decor: DecorSpots } | null>(null);
+  // Village look being edited (owner): draft path style + moved decorations + placed items; null = not editing.
+  const [look, setLook] = useState<{ pathStyle: PathStyle; decor: DecorSpots; items: VillageItem[]; selected: string | null } | null>(null);
   const [savingLook, setSavingLook] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -262,12 +262,31 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   }
 
   function startEditLook() {
-    setLook({ pathStyle: village!.pathStyle ?? "dirt", decor: { ...(village!.decor ?? {}) } });
+    setLook({ pathStyle: village!.pathStyle ?? "dirt", decor: { ...(village!.decor ?? {}) }, items: [...(village!.items ?? [])], selected: null });
+  }
+  function addItem(k: ItemKind) {
+    if (!look || look.items.length >= ITEM_MAX) return;
+    const at = itemSpot({ openHalves: village!.openHalves, decor: look.decor, items: look.items });
+    if (!at) {
+      notify(t("look.itemNoRoom"));
+      return;
+    }
+    setLook({ ...look, items: [...look.items, { k, at }], selected: itemId(look.items.length) });
+  }
+  function removeItem(id: string) {
+    const n = itemIndex(id);
+    setLook((l) => (l && n >= 0 ? { ...l, items: l.items.filter((_, k) => k !== n), selected: null } : l));
+  }
+  function moveLook(id: string, at: [number, number]) {
+    const n = itemIndex(id);
+    setLook((l) =>
+      !l ? l : n >= 0 ? { ...l, items: l.items.map((it, k) => (k === n ? { ...it, at } : it)) } : { ...l, decor: { ...l.decor, [id]: at } },
+    );
   }
   async function saveLook() {
     if (!look) return;
     setSavingLook(true);
-    const r = await store.setVillageLook(villageId, look.pathStyle, look.decor);
+    const r = await store.setVillageLook(villageId, look.pathStyle, look.decor, look.items);
     setSavingLook(false);
     if (!r.ok) {
       notify(r.message);
@@ -328,6 +347,17 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
               <span className="sr-only">{t("view.housesSr")} </span>
               {village.houses.length}/{village.capacity}
             </span>
+            {canUpgrade(village) && (
+              <button
+                type="button"
+                onClick={() => setUpgradeOpen(true)}
+                aria-label={t("common.expand")}
+                data-testid="expand-plus"
+                className="-ml-1 grid h-8 w-8 place-items-center rounded-full bg-white text-lg font-bold leading-none text-night shadow-sm"
+              >
+                <span aria-hidden>+</span>
+              </button>
+            )}
             {isPrivate && (
               <span className="rounded-full bg-white px-2 py-1 text-xs shadow-sm" role="img" aria-label={t("private.badge")}>
                 🔒
@@ -384,7 +414,15 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
             events
             edit={
               look
-                ? { pathStyle: look.pathStyle, decor: look.decor, onMove: (id, at) => setLook((l) => (l ? { ...l, decor: { ...l.decor, [id]: at } } : l)) }
+                ? {
+                    pathStyle: look.pathStyle,
+                    decor: look.decor,
+                    items: look.items,
+                    selected: look.selected,
+                    onMove: moveLook,
+                    onSelect: (id) => setLook((l) => (l ? { ...l, selected: id } : l)),
+                    onRemove: removeItem,
+                  }
                 : undefined
             }
             fill
@@ -419,10 +457,14 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
         {look ? (
           <LookEditor
             pathStyle={look.pathStyle}
-            moved={Object.keys(look.decor).length}
+            moved={Object.keys(look.decor).length + look.items.length}
+            items={look.items.length}
+            selectedItem={look.selected && look.items[itemIndex(look.selected)] ? look.items[itemIndex(look.selected)].k : null}
             saving={savingLook}
             onPathStyle={(ps) => setLook({ ...look, pathStyle: ps })}
-            onResetDecor={() => setLook({ ...look, decor: {} })}
+            onAddItem={addItem}
+            onRemoveItem={() => look.selected && removeItem(look.selected)}
+            onResetDecor={() => setLook({ ...look, decor: {}, items: [], selected: null })}
             onCancel={() => setLook(null)}
             onSave={saveLook}
           />
@@ -739,20 +781,32 @@ function OverflowMenu({
 function LookEditor({
   pathStyle,
   moved,
+  items,
+  selectedItem,
   saving,
   onPathStyle,
+  onAddItem,
+  onRemoveItem,
   onResetDecor,
   onCancel,
   onSave,
 }: {
   pathStyle: PathStyle;
+  /** Moved decorations + placed items (enables the reset). */
   moved: number;
+  /** Placed items. */
+  items: number;
+  /** Kind of the selected item, if any. */
+  selectedItem: ItemKind | null;
   saving: boolean;
   onPathStyle: (ps: PathStyle) => void;
+  onAddItem: (k: ItemKind) => void;
+  onRemoveItem: () => void;
   onResetDecor: () => void;
   onCancel: () => void;
   onSave: () => void;
 }) {
+  const full = items >= ITEM_MAX;
   const t = useT();
   return (
     <section
@@ -780,6 +834,44 @@ function LookEditor({
           </button>
         ))}
       </div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-night">
+          {t("look.items")} <span className="font-semibold text-night/60">{items}/{ITEM_MAX}</span>
+        </h2>
+        {selectedItem && (
+          <button
+            type="button"
+            onClick={onRemoveItem}
+            aria-label={t("map.removeItem", { name: t(`item.${selectedItem}`) })}
+            data-testid="item-remove"
+            className="min-h-9 rounded-full bg-white px-3 text-xs font-semibold text-[#C2412C] shadow-sm"
+          >
+            {t("look.removeItem")}
+          </button>
+        )}
+      </div>
+      <ul aria-label={t("look.items")} data-testid="item-palette" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+        {ITEM_KINDS.map((k) => (
+          <li key={k} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => onAddItem(k)}
+              disabled={full}
+              data-item-kind={k}
+              className="flex min-h-11 w-[4.5rem] flex-col items-center gap-0.5 rounded-xl bg-white px-1 py-1.5 text-[11px] font-semibold leading-tight text-night shadow-sm disabled:opacity-40"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={SPRITES[ITEM_ART[k].sprite].src} alt="" aria-hidden className="h-9 w-9 object-contain" />
+              <span className="text-center">{t(`item.${k}`)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {full && (
+        <p role="status" className="text-center text-xs font-semibold text-night/80">
+          {t("look.itemsFull", { max: ITEM_MAX })}
+        </p>
+      )}
       <p className="text-center text-xs text-night/70">{t("look.hint")}</p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={onCancel} disabled={saving} className="min-h-12 rounded-2xl bg-white font-semibold text-night shadow-sm">

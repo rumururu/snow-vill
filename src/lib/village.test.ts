@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanItems,
+  ITEM_MAX,
+  itemIndex,
   charLength,
   claimHouse,
   createSampleVillage,
@@ -157,5 +160,45 @@ describe("sample village", () => {
     expect(v.houses).toHaveLength(7);
     expect(v.houses.every((h) => h.photo === null)).toBe(true);
     expect(v.isSample).toBe(true);
+  });
+});
+
+describe("cleanItems (placed decoration items)", () => {
+  it("keeps well-formed items in order", () => {
+    expect(cleanItems([{ k: "lamp", at: [9, 7.5] }, { k: "snowman_lantern", at: [-40, 40] }])).toEqual([
+      { k: "lamp", at: [9, 7.5] },
+      { k: "snowman_lantern", at: [-40, 40] },
+    ]);
+  });
+  it("drops unknown kinds, bad spots and non-objects", () => {
+    expect(
+      cleanItems([
+        { k: "castle", at: [1, 1] },
+        { k: "rock", at: [41, 0] },
+        { k: "rock", at: [0, -40.5] },
+        { k: "rock", at: [1] },
+        { k: "rock", at: ["1", 2] },
+        { k: "rock", at: [Number.NaN, 2] },
+        { k: "rock" },
+        null,
+        "rock",
+        [1, 2],
+        { k: "bench", at: [8, 9] },
+      ]),
+    ).toEqual([{ k: "bench", at: [8, 9] }]);
+  });
+  it("anything but an array is no items", () => {
+    for (const raw of [null, undefined, {}, "[]", 3, { 0: { k: "rock", at: [1, 1] } }]) expect(cleanItems(raw)).toEqual([]);
+  });
+  it("keeps at most 12", () => {
+    const many = Array.from({ length: 15 }, (_, n) => ({ k: "fir", at: [n, n] }));
+    expect(cleanItems(many)).toHaveLength(ITEM_MAX);
+    expect(ITEM_MAX).toBe(12);
+  });
+  it("item ids are item-<index>", () => {
+    expect(itemIndex("item-0")).toBe(0);
+    expect(itemIndex("item-11")).toBe(11);
+    expect(itemIndex("plaza-bench")).toBe(-1);
+    expect(itemIndex("item-x")).toBe(-1);
   });
 });

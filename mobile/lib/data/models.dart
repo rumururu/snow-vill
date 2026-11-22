@@ -220,6 +220,66 @@ Map<String, Offset> cleanDecor(Object? raw) {
   return out;
 }
 
+/// Decoration items the owner can add from the look editor: kind → sprite (existing art only).
+/// Same table as `ITEM_KINDS` on the web and `snowvill_valid_items` on the server.
+const itemSprites = <String, String>{
+  'lamp': 'prop_lamp',
+  'bench': 'prop_bench',
+  'sled': 'decor_sled',
+  'snowman_lantern': 'prop_snowman_lantern',
+  'bush': 'prop_bush',
+  'signpost': 'prop_signpost',
+  'fir': 'prop_fir_small',
+  'pines': 'prop_pines',
+  'rock': 'prop_rock',
+};
+
+/// Items per village (free or expanded).
+const maxItems = 12;
+
+/// An item the owner placed: [kind] (a key of [itemSprites]) at a ground spot in tiles.
+/// On the client its id is `item-<index in the list>`; the id is not stored.
+class VillageItem {
+  const VillageItem(this.kind, this.at);
+  final String kind;
+  final Offset at;
+
+  @override
+  bool operator ==(Object other) =>
+      other is VillageItem && other.kind == kind && other.at == at;
+
+  @override
+  int get hashCode => Object.hash(kind, at);
+}
+
+/// Client id of the item at [index].
+String itemId(int index) => 'item-$index';
+
+/// Index from a client item id (null when [id] is not one).
+int? itemIndex(String id) {
+  final m = RegExp(r'^item-([0-9]{1,2})$').firstMatch(id);
+  return m == null ? null : int.parse(m.group(1)!);
+}
+
+/// Server items → only well-formed entries (unknown kinds and bad numbers dropped), at most [maxItems].
+List<VillageItem> cleanItems(Object? raw) {
+  final out = <VillageItem>[];
+  if (raw is! List) return out;
+  for (final x in raw) {
+    if (out.length >= maxItems) break;
+    if (x is! Map) continue;
+    final k = x['k'];
+    final at = x['at'];
+    if (k is! String || !itemSprites.containsKey(k)) continue;
+    if (at is! List || at.length != 2) continue;
+    final (i, j) = (at[0], at[1]);
+    if (i is num && j is num && i.abs() <= 40 && j.abs() <= 40) {
+      out.add(VillageItem(k, Offset(i.toDouble(), j.toDouble())));
+    }
+  }
+  return out;
+}
+
 class Village {
   const Village({
     required this.id,
@@ -229,6 +289,7 @@ class Village {
     this.openHalves = freeOpenHalves,
     this.pathStyle = PathStyle.dirt,
     this.decor = const {},
+    this.items = const [],
     this.isPrivate = false,
     this.locked = false,
     this.myRole,
@@ -261,6 +322,9 @@ class Village {
   /// Decorations the owner moved: decoration id → ground spot (tiles).
   final Map<String, Offset> decor;
 
+  /// Decoration items the owner placed (at most [maxItems]).
+  final List<VillageItem> items;
+
   final String id;
   final String name;
   final DateTime createdAt;
@@ -290,6 +354,7 @@ class Village {
       openHalves: open != null && open > 0 ? open : halvesForCapacity(cap),
       pathStyle: pathStyleFrom(j['path_style']),
       decor: cleanDecor(j['decor']),
+      items: cleanItems(j['items']),
       houses:
           ((j['houses'] as List?) ?? const [])
               .map((h) => House.fromJson(h as Map<String, dynamic>))
@@ -315,6 +380,7 @@ class Village {
     List<House>? houses,
     PathStyle? pathStyle,
     Map<String, Offset>? decor,
+    List<VillageItem>? items,
     bool? isPrivate,
     List<Seat>? seats,
     Snowman? snowman,
@@ -326,6 +392,7 @@ class Village {
     openHalves: openHalves ?? this.openHalves,
     pathStyle: pathStyle ?? this.pathStyle,
     decor: decor ?? this.decor,
+    items: items ?? this.items,
     isPrivate: isPrivate ?? this.isPrivate,
     locked: locked,
     myRole: myRole,

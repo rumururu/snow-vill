@@ -25,8 +25,10 @@ const double houseTiles = 1.7;
 /// Where the village snowman stands: district 0, in front-right of its tree, clear of lots 4 and 5.
 const snowmanSpot = Offset(10.25, 10.0);
 
-/// The snowman is drawn this much larger on the map than its base sizes (same as the web's SNOWMAN_SCALE).
-const snowmanScale = 1.35;
+/// Size of the village snowman in tiles across its snow mound (same as the web's SNOWMAN_TILES). Every stage
+/// shares the finished snowman's anchor and tile width, so the early stages are simply smaller; the finished
+/// snowman stands about as tall as the small fir prop, a bit lower than a house.
+const snowmanTiles = 0.85;
 
 /// Screen px per elevation unit; set from the geometry JSON on load.
 double elevationPx = 40;
@@ -438,10 +440,12 @@ class VillageGeometry {
   ];
 
   /// Plaza facilities plus, for every opened district, its facility and decoration. Decorations the
-  /// owner moved ([decor]) stand at their new spot. Mirrors `facilitiesFor` in map.ts.
+  /// owner moved ([decor]) stand at their new spot; the owner's [items] follow. Mirrors `facilitiesFor`
+  /// in map.ts.
   List<FacilityDef> facilitiesFor(
     int openHalves, [
     Map<String, Offset> decor = const {},
+    List<VillageItem> items = const [],
   ]) => [
     for (final f in [
       if (plazaShown(openHalves)) ...plaza,
@@ -461,6 +465,7 @@ class VillageGeometry {
         )
       else
         f,
+    ...placedItems(openHalves, items),
   ];
 
   /// Decorations the owner may move (opened districts only), at their current spots.
@@ -472,18 +477,138 @@ class VillageGeometry {
       if (movableDecorId.hasMatch(f.id)) f,
   ];
 
+  /// The owner's items as map facilities (id `item-<index>`). An item shows only inside the opened
+  /// village (an open district or the plaza when it is there); on the plaza it stands at plaza height.
+  List<FacilityDef> placedItems(
+    int openHalves, [
+    List<VillageItem> items = const [],
+  ]) {
+    if (items.isEmpty) return const [];
+    final shape = villageShape(openHalves);
+    return [
+      for (final (k, it) in items.indexed)
+        if (sprites.containsKey(itemSprites[it.kind]) &&
+            pointInPolygon(it.at, shape))
+          FacilityDef(
+            id: itemId(k),
+            sprite: itemSprites[it.kind]!,
+            i: it.at.dx,
+            j: it.at.dy,
+            z: itemZ(openHalves, it.at),
+            tiles: itemTiles[it.kind] ?? 0.5,
+          ),
+    ];
+  }
+
+  /// Ground height for an item at [at]: the plaza top when it stands on the shown plaza, else the
+  /// nearest opened district's clearing. Mirrors `itemZ` in map.ts.
+  double itemZ(int openHalves, Offset at) {
+    if (plazaShown(openHalves) && pointInPolygon(at, plazaArea.outline)) {
+      return plazaArea.z;
+    }
+    var best = double.infinity;
+    var z = 0.0;
+    for (final d in openDistricts(openHalves)) {
+      final dist = (Offset(d.i, d.j) - at).distance;
+      if (dist < best) {
+        best = dist;
+        z = d.z;
+      }
+    }
+    return z;
+  }
+
   /// Can decoration [id] stand at [at]? Plaza decorations stay on the plaza mound (clear of the
   /// cathedral and the tree); district decorations stay on the village ground off the mound and its
-  /// back slope. Neither may stand on a lot, a path, a landmark, a pond or another decoration.
-  /// Mirrors `decorSpotOk` in map.ts.
+  /// back slope. Neither may stand on a lot, a path, a landmark, a pond, another decoration or an
+  /// item. Mirrors `decorSpotOk` in map.ts.
   bool decorSpotOk(
     int openHalves,
     Map<String, Offset> decor,
     String id,
+    Offset at, [
+    List<VillageItem> items = const [],
+  ]) {
+    if (!movableDecorId.hasMatch(id)) return false;
+    if (!_spotOk(openHalves, at, onPlaza: id.startsWith('plaza-'))) {
+      return false;
+    }
+    return _clearOfOthers(openHalves, decor, items, id, at);
+  }
+
+  /// Can item [index] stand at [at]? Same clearances as a moved decoration: on the shown plaza by the
+  /// plaza rules, otherwise by the district rules (village ground off the mound).
+  bool itemSpotOk(
+    int openHalves,
+    Map<String, Offset> decor,
+    List<VillageItem> items,
+    int index,
     Offset at,
   ) {
-    if (!movableDecorId.hasMatch(id)) return false;
-    final onPlaza = id.startsWith('plaza-');
+    final onPlaza =
+        plazaShown(openHalves) && pointInPolygon(at, plazaArea.outline);
+    if (!_spotOk(openHalves, at, onPlaza: onPlaza)) return false;
+    return _clearOfOthers(openHalves, decor, items, itemId(index), at);
+  }
+
+  /// Nearest spot for a new item around the middle of the opened village (district 0 in a free
+  /// village), or null when there is no room. A spot where the new item stays in sight (not right
+  /// behind a landmark, a little apart from other decorations) comes first; any valid spot after that.
+  Offset? freeItemSpot(
+    int openHalves,
+    Map<String, Offset> decor,
+    List<VillageItem> items,
+  ) {
+    final open = openDistricts(openHalves);
+    if (open.isEmpty) return null;
+    final centres = [
+      if (plazaShown(openHalves)) Offset.zero,
+      for (final d in open) Offset(d.i, d.j),
+    ];
+    final c = centres.reduce((a, b) => a + b) / centres.length.toDouble();
+    final next = items.length;
+    final big = [
+      ...facilitiesFor(
+        openHalves,
+        decor,
+      ).where((f) => !movableDecorId.hasMatch(f.id)),
+    ];
+    final others = [
+      for (final f in movableDecor(openHalves, decor)) Offset(f.i, f.j),
+      for (final f in placedItems(openHalves, items)) Offset(f.i, f.j),
+    ];
+    bool inSight(Offset at) {
+      for (final f in big) {
+        final d = (Offset(f.i, f.j) - at).distance;
+        if (at.dx + at.dy < f.depth && d < f.tiles * 1.3) return false;
+      }
+      for (final o in others) {
+        if ((o - at).distance < _roomyItem) return false;
+      }
+      return true;
+    }
+
+    for (final roomy in [true, false]) {
+      for (var r = 0.0; r <= 24; r += 0.3) {
+        final n = r == 0 ? 1 : math.max(8, (2 * math.pi * r / 0.3).round());
+        for (var k = 0; k < n; k++) {
+          final a = k * 2 * math.pi / n;
+          final at = Offset(
+            ((c.dx + r * math.cos(a)) * 100).roundToDouble() / 100,
+            ((c.dy + r * math.sin(a)) * 100).roundToDouble() / 100,
+          );
+          if ((!roomy || inSight(at)) &&
+              itemSpotOk(openHalves, decor, items, next, at)) {
+            return at;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /// The ground rules for a moved decoration or an item at [at] (no other decorations considered).
+  bool _spotOk(int openHalves, Offset at, {required bool onPlaza}) {
     if (onPlaza) {
       if (!_insideBy(at, plazaArea.outline, _clearRim + _fenceInset)) {
         return false;
@@ -525,7 +650,21 @@ class VillageGeometry {
       final pond = d.pond;
       if (pond != null && _nearPoly(at, pond, 0.35)) return false;
     }
-    for (final f in movableDecor(openHalves, decor)) {
+    return true;
+  }
+
+  /// [at] keeps clear of every movable decoration and item other than [id].
+  bool _clearOfOthers(
+    int openHalves,
+    Map<String, Offset> decor,
+    List<VillageItem> items,
+    String id,
+    Offset at,
+  ) {
+    for (final f in [
+      ...movableDecor(openHalves, decor),
+      ...placedItems(openHalves, items),
+    ]) {
       if (f.id != id && (Offset(f.i, f.j) - at).distance < _clearDecor) {
         return false;
       }
@@ -591,7 +730,8 @@ class VillageGeometry {
     return <MapEntity>[
       for (final l in visibleLots(open))
         taken.contains(l.slot) ? HouseEntity(l) : LotEntity(l),
-      for (final f in facilitiesFor(open, village.decor)) FacilityEntity(f),
+      for (final f in facilitiesFor(open, village.decor, village.items))
+        FacilityEntity(f),
       for (final t in forestFor(open, shape)) TreeEntity(t),
     ]..sort((a, b) {
       final c = a.depth.compareTo(b.depth);
@@ -1064,10 +1204,26 @@ List<List<Offset>> _fenceRuns(List<Offset?> posts) {
   return runs.where((r) => r.length >= 2).toList();
 }
 
+/// Drawn size (tiles across) of each item kind; same as `ITEM_ART` in map.ts.
+const itemTiles = <String, double>{
+  'lamp': 0.4,
+  'bench': 0.5,
+  'sled': 0.9,
+  'snowman_lantern': 0.45,
+  'bush': 0.55,
+  'signpost': 0.45,
+  'fir': 0.9,
+  'pines': 1.0,
+  'rock': 0.75,
+};
+
 // Clearances (tiles) for a moved decoration; same as DECOR_CLEAR in map.ts.
 const _clearLot = 1.2;
 const _clearPath = 0.6;
 const _clearDecor = 0.45;
+
+// Spacing a new item gets from other decorations when there is room for it.
+const _roomyItem = 0.9;
 const _clearRim = 0.4;
 const _clearCathedral = 1.5;
 const _clearTree = 0.75;

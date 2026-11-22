@@ -407,6 +407,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lookSaved => '村の飾りを保存しました。';
 
   @override
+  String itemsTitle(int count, int max) {
+    return 'かざりアイテム $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ はずす';
+
+  @override
+  String get itemsFull => 'アイテムをすべて置きました。ひとつはずすと追加できます。';
+
+  @override
+  String get itemNoRoom => '置ける場所がありません。かざりを動かして場所を空けてください。';
+
+  @override
+  String get itemLamp => '街灯';
+
+  @override
+  String get itemBench => 'ベンチ';
+
+  @override
+  String get itemSled => 'そり';
+
+  @override
+  String get itemSnowmanLantern => '雪だるまランタン';
+
+  @override
+  String get itemBush => 'しげみ';
+
+  @override
+  String get itemSignpost => '道しるべ';
+
+  @override
+  String get itemFir => '小さなモミの木';
+
+  @override
+  String get itemPines => 'モミの木の茂み';
+
+  @override
+  String get itemRock => '岩';
+
+  @override
   String get signIn => 'ログイン';
 
   @override

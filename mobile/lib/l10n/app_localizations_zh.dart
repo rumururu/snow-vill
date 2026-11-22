@@ -404,6 +404,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lookSaved => '小镇装饰已保存。';
 
   @override
+  String itemsTitle(int count, int max) {
+    return '装饰物品 $count/$max';
+  }
+
+  @override
+  String get removeItem => '✕ 移除';
+
+  @override
+  String get itemsFull => '物品已全部放置。移除一个即可再添加。';
+
+  @override
+  String get itemNoRoom => '没有空位了。请移动装饰腾出位置。';
+
+  @override
+  String get itemLamp => '路灯';
+
+  @override
+  String get itemBench => '长椅';
+
+  @override
+  String get itemSled => '雪橇';
+
+  @override
+  String get itemSnowmanLantern => '雪人灯笼';
+
+  @override
+  String get itemBush => '灌木';
+
+  @override
+  String get itemSignpost => '路标';
+
+  @override
+  String get itemFir => '小冷杉';
+
+  @override
+  String get itemPines => '冷杉丛';
+
+  @override
+  String get itemRock => '岩石';
+
+  @override
   String get signIn => '登录';
 
   @override

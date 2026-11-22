@@ -378,14 +378,16 @@ class RemoteApi {
     return r['ok'] == true ? null : r['reason'] as String?;
   }
 
-  /// Owner only: one path style for the whole village and the moved decorations (replaces the old map).
-  /// Returns null on success or 'FORBIDDEN' | 'NOT_FOUND'.
+  /// Owner only: one path style for the whole village, the moved decorations (replaces the old map)
+  /// and the placed items (replaces the old list).
+  /// Returns null on success or 'FORBIDDEN' | 'NOT_FOUND' | the server's validation reason.
   Future<String?> setVillageLook(
     String installId,
     String villageId,
     String? ownerSecret,
     PathStyle pathStyle,
     Map<String, Offset> decor,
+    List<VillageItem> items,
   ) async {
     double r2(double v) => (v * 100).roundToDouble() / 100;
     final r = Map<String, dynamic>.from(
@@ -398,6 +400,13 @@ class RemoteApi {
               for (final MapEntry(:key, :value) in decor.entries)
                 key: [r2(value.dx), r2(value.dy)],
             },
+            'p_items': [
+              for (final it in items)
+                {
+                  'k': it.kind,
+                  'at': [r2(it.at.dx), r2(it.at.dy)],
+                },
+            ],
           })
           as Map,
     );

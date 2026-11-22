@@ -5,7 +5,7 @@
  * user sends the access token (docs/12-accounts-and-private-villages.md, "Client contract").
  */
 import { tr } from "./i18n";
-import { isGiftKind, type GiftKind, capacityOf, cleanDecor, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Snowman, type Village } from "./village";
+import { isGiftKind, type GiftKind, capacityOf, cleanDecor, cleanItems, type MemberRole, type VillageVisibility, FREE_CAPACITY, halvesForCapacity, isDirection, isHouseStyle, isPathStyle, MAX_CAPACITY, type DecorSpots, type Direction, type House, type HouseStyle, type PathStyle, type Snowman, type Village, type VillageItem } from "./village";
 
 /** Opened district halves from the server (falls back to halves in order for older responses). */
 function districtsOf(v: RemoteVillage): { capacity: number; openHalves: number } {
@@ -203,13 +203,14 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
       return r.ok ? { ok: true, house: toHouse(r.house), claimSecret: r.claim_secret } : r;
     },
 
-    /** Owner only: path style for the whole village and the moved decorations. `ownerSecret` null = signed-in owner. */
+    /** Owner only: path style for the whole village, the moved decorations and the placed items. `ownerSecret` null = signed-in owner. */
     async setVillageLook(
       installId: string,
       villageId: string,
       ownerSecret: string | null,
       pathStyle: PathStyle,
       decor: DecorSpots,
+      items: VillageItem[],
     ): Promise<{ ok: true } | { ok: false; reason: "NOT_FOUND" | "FORBIDDEN" }> {
       const r = await rpc<{ ok: true } | { ok: false; reason: "NOT_FOUND" | "FORBIDDEN" }>("snowvill_set_village_look", {
         p_install_id: installId,
@@ -217,6 +218,7 @@ export function createRemoteApi(config: RemoteConfig, fetchImpl: Fetch = (...a) 
         p_owner_secret: ownerSecret,
         p_path_style: pathStyle,
         p_decor: decor,
+        p_items: items.map((it) => ({ k: it.k, at: it.at })),
       });
       return r.ok ? { ok: true } : { ok: false, reason: r.reason };
     },
@@ -386,6 +388,7 @@ interface RemoteVillage {
   open_halves?: number;
   path_style?: string;
   decor?: unknown;
+  items?: unknown;
   houses: RemoteHouse[];
   seats?: { slot?: unknown; name?: unknown; since?: unknown }[];
   snowman?: { rolls?: unknown; today?: { house?: unknown; name?: unknown }[] };
@@ -423,6 +426,7 @@ function toVillage(v: RemoteVillage): Village {
     ...districtsOf(v),
     pathStyle: isPathStyle(v.path_style) ? v.path_style : "dirt",
     decor: cleanDecor(v.decor),
+    items: cleanItems(v.items),
     houses: (v.houses ?? []).map(toHouse),
     seats: (Array.isArray(v.seats) ? v.seats : [])
       .filter((x) => Number.isInteger(x?.slot) && typeof x.name === "string" && x.name !== "")

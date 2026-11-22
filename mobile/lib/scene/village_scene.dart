@@ -16,18 +16,28 @@ import 'weather.dart';
 /// district, its landmark, decoration, houses facing their chosen direction and empty lots as a dashed
 /// outline + "+". Closed districts stay forest with a dashed outline and their name. Pan and pinch-zoom;
 /// taps resolve to a lot or a closed district.
-/// Edit mode (village owner): the draft look is drawn, every movable decoration gets a drag handle,
-/// and lots / districts are not tappable. A drop on a spot that breaks the placement rule snaps back.
-/// Mirrors `edit` in VillageMap.tsx.
+/// Edit mode (village owner): the draft look is drawn, every movable decoration and placed item gets a
+/// drag handle, and lots / districts are not tappable. A drop on a spot that breaks the placement rule
+/// snaps back. Tapping an item's handle selects it. Mirrors `edit` in VillageMap.tsx.
 class LookEdit {
   const LookEdit({
     required this.pathStyle,
     required this.decor,
     required this.onMove,
+    this.items = const [],
+    this.selectedItem,
+    this.onMoveItem,
+    this.onSelectItem,
   });
   final PathStyle pathStyle;
   final Map<String, Offset> decor;
   final void Function(String id, Offset at) onMove;
+
+  /// Draft items and the selected one (index).
+  final List<VillageItem> items;
+  final int? selectedItem;
+  final void Function(int index, Offset at)? onMoveItem;
+  final ValueChanged<int>? onSelectItem;
 }
 
 class VillageMapView extends StatefulWidget {
@@ -371,15 +381,20 @@ class _VillageMapViewState extends State<VillageMapView> {
   Village get _drawn {
     final base = widget.village;
     final edit = widget.edit;
-    final key = (base, edit?.pathStyle, edit?.decor, _moving);
+    final key = (base, edit?.pathStyle, edit?.decor, edit?.items, _moving);
     if (key != _lookKey || _shown == null) {
       _lookKey = key;
       final m = _moving;
+      final mi = m == null ? null : itemIndex(m.id);
       _shown = edit == null
           ? base
           : base.copyWith(
               pathStyle: edit.pathStyle,
-              decor: {...edit.decor, if (m != null) m.id: m.at},
+              decor: {...edit.decor, if (m != null && mi == null) m.id: m.at},
+              items: [
+                for (final (k, it) in edit.items.indexed)
+                  k == mi ? VillageItem(it.kind, m!.at) : it,
+              ],
             );
     }
     return _shown!;
@@ -419,32 +434,24 @@ class _VillageMapViewState extends State<VillageMapView> {
 
   /// The village snowman (taps resolve in the map's tap handler; this node is for screen readers and tests).
   Widget _snowman(Rect world, MapEvents events, {bool lit = false}) {
-    final c = project(snowmanSpot.dx, snowmanSpot.dy) - world.topLeft;
-    const box = Size(tile * 1.0 * snowmanScale, tile * 1.3 * snowmanScale);
-    const base = tile * 0.15 * snowmanScale;
+    final name = snowmanSprite(events.snowmanStage);
+    final rect = g
+        .placeSprite(name, snowmanSpot.dx, snowmanSpot.dy, snowmanTiles)
+        .shift(-world.topLeft);
+    final a = g.sprites[name]!.anchor;
     final figure = IgnorePointer(
       child: SnowmanFigure(
         stage: events.snowmanStage,
-        unit: tile * snowmanScale,
         bump: events.snowmanBump,
-        baseInset: base,
+        pivot: Alignment(a.dx * 2 - 1, a.dy * 2 - 1),
       ),
     );
     if (lit) {
       // Drawn again in the lit pass so lit things behind it (the district-0 tree) do not cover it.
-      return Positioned(
-        left: c.dx - box.width / 2,
-        top: c.dy - box.height + base,
-        width: box.width,
-        height: box.height,
-        child: figure,
-      );
+      return Positioned.fromRect(rect: rect, child: figure);
     }
-    return Positioned(
-      left: c.dx - box.width / 2,
-      top: c.dy - box.height + base,
-      width: box.width,
-      height: box.height,
+    return Positioned.fromRect(
+      rect: rect,
       child: Semantics(
         key: const ValueKey('snowman'),
         button: true,
@@ -530,6 +537,13 @@ class _VillageMapViewState extends State<VillageMapView> {
 
   Widget _handles(Rect world, Village v) {
     final edit = widget.edit!;
+    final open = v.openHalves;
+    final plazaZ = g.plazaArea.z;
+    // Every draft item gets a handle, also one dragged off the village (its sprite hides there).
+    final items = [
+      for (final (k, it) in v.items.indexed)
+        (id: itemId(k), i: it.at.dx, j: it.at.dy, z: g.itemZ(open, it.at)),
+    ];
     return Positioned.fill(
       child: AnimatedBuilder(
         animation: _controller,
@@ -538,86 +552,122 @@ class _VillageMapViewState extends State<VillageMapView> {
           final scale = _controller.value.getMaxScaleOnAxis();
           final ring = math.max(30.0, 14 / scale);
           final touch = math.max(34.0, 22 / scale);
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final f in g.movableDecor(v.openHalves, v.decor))
-                () {
-                  final c = project(f.i, f.j, f.z) - world.topLeft;
-                  final active = _moving?.id == f.id;
-                  final bad = active && !_moving!.ok;
-                  return Positioned(
-                    key: ValueKey('decor-${f.id}'),
-                    left: c.dx - touch,
-                    top: c.dy - touch,
-                    width: touch * 2,
-                    height: touch * 2,
-                    child: Semantics(
-                      label: 'decor ${f.id}',
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onPanStart: (_) => setState(
-                          () => _moving = (
-                            id: f.id,
-                            z: f.z,
-                            at: Offset(f.i, f.j),
-                            ok: true,
-                          ),
-                        ),
-                        onPanUpdate: (d) {
-                          final m = _moving;
-                          final box =
-                              _worldKey.currentContext?.findRenderObject()
-                                  as RenderBox?;
-                          if (m == null || box == null) return;
-                          final p =
-                              box.globalToLocal(d.globalPosition) +
-                              world.topLeft;
-                          final at = groundAt(p, m.z);
-                          setState(
-                            () => _moving = (
-                              id: m.id,
-                              z: m.z,
-                              at: at,
-                              ok: g.decorSpotOk(
-                                v.openHalves,
+          Widget handle(String id, double i, double j, double z) {
+            final c = project(i, j, z) - world.topLeft;
+            final index = itemIndex(id);
+            final active = _moving?.id == id;
+            final bad = active && !_moving!.ok;
+            final selected = index != null && edit.selectedItem == index;
+            return Positioned(
+              key: ValueKey(index != null ? 'item-handle-$index' : 'decor-$id'),
+              left: c.dx - touch,
+              top: c.dy - touch,
+              width: touch * 2,
+              height: touch * 2,
+              child: Semantics(
+                label: index != null ? 'item $index' : 'decor $id',
+                selected: selected,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: index == null
+                      ? null
+                      : () => edit.onSelectItem?.call(index),
+                  onPanStart: (_) {
+                    if (index != null) edit.onSelectItem?.call(index);
+                    setState(
+                      () =>
+                          _moving = (id: id, z: z, at: Offset(i, j), ok: true),
+                    );
+                  },
+                  onPanUpdate: (d) {
+                    final m = _moving;
+                    final box =
+                        _worldKey.currentContext?.findRenderObject()
+                            as RenderBox?;
+                    if (m == null || box == null) return;
+                    final p =
+                        box.globalToLocal(d.globalPosition) + world.topLeft;
+                    var z = m.z;
+                    var at = groundAt(p, z);
+                    if (index != null) {
+                      // An item stands on the plaza top when the finger is over the shown plaza.
+                      final up = groundAt(p, plazaZ);
+                      final onPlaza =
+                          plazaShown(open) &&
+                          pointInPolygon(up, g.plazaArea.outline);
+                      z = onPlaza ? plazaZ : 0;
+                      at = onPlaza ? up : groundAt(p, 0);
+                    }
+                    setState(
+                      () => _moving = (
+                        id: m.id,
+                        z: z,
+                        at: at,
+                        ok: index != null
+                            ? g.itemSpotOk(
+                                open,
+                                edit.decor,
+                                edit.items,
+                                index,
+                                at,
+                              )
+                            : g.decorSpotOk(
+                                open,
                                 edit.decor,
                                 m.id,
                                 at,
+                                edit.items,
                               ),
-                            ),
-                          );
-                        },
-                        onPanEnd: (_) {
-                          final m = _moving;
-                          if (m != null && m.ok) edit.onMove(m.id, m.at);
-                          setState(() => _moving = null);
-                        },
-                        onPanCancel: () => setState(() => _moving = null),
-                        child: Center(
-                          child: Container(
-                            width: ring * 2,
-                            height: ring,
-                            decoration: BoxDecoration(
-                              color: bad
-                                  ? const Color(0x73E0604A)
-                                  : const Color(0x59FFFFFF),
-                              borderRadius: BorderRadius.all(
-                                Radius.elliptical(ring, ring / 2),
-                              ),
-                              border: Border.all(
-                                color: bad
-                                    ? const Color(0xFFC2412C)
-                                    : const Color(0xFF5B4FA0),
-                                width: ring * 0.09,
-                              ),
-                            ),
-                          ),
+                      ),
+                    );
+                  },
+                  onPanEnd: (_) {
+                    final m = _moving;
+                    if (m != null && m.ok) {
+                      if (index != null) {
+                        edit.onMoveItem?.call(index, m.at);
+                      } else {
+                        edit.onMove(m.id, m.at);
+                      }
+                    }
+                    setState(() => _moving = null);
+                  },
+                  onPanCancel: () => setState(() => _moving = null),
+                  child: Center(
+                    child: Container(
+                      width: ring * 2,
+                      height: ring,
+                      decoration: BoxDecoration(
+                        color: bad
+                            ? const Color(0x73E0604A)
+                            : selected
+                            ? const Color(0x99FFFFFF)
+                            : const Color(0x59FFFFFF),
+                        borderRadius: BorderRadius.all(
+                          Radius.elliptical(ring, ring / 2),
+                        ),
+                        border: Border.all(
+                          color: bad
+                              ? const Color(0xFFC2412C)
+                              : selected
+                              ? const Color(0xFFE0A030)
+                              : const Color(0xFF5B4FA0),
+                          width: ring * (selected ? 0.14 : 0.09),
                         ),
                       ),
                     ),
-                  );
-                }(),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final f in g.movableDecor(open, v.decor))
+                handle(f.id, f.i, f.j, f.z),
+              for (final it in items) handle(it.id, it.i, it.j, it.z),
             ],
           );
         },
@@ -1096,7 +1146,11 @@ class _NightPainter extends CustomPainter {
       canvas.restore();
     }
 
-    for (final f in g.facilitiesFor(village.openHalves, village.decor)) {
+    for (final f in g.facilitiesFor(
+      village.openHalves,
+      village.decor,
+      village.items,
+    )) {
       final r = _GroundPainter._glow[f.sprite];
       if (r != null) pool(project(f.i, f.j, f.z), r);
     }
@@ -1357,7 +1411,7 @@ class _GroundPainter extends CustomPainter {
       );
     }
 
-    for (final f in g.facilitiesFor(open, village.decor)) {
+    for (final f in g.facilitiesFor(open, village.decor, village.items)) {
       final r = _glow[f.sprite];
       if (r != null) glow(project(f.i, f.j, f.z), r);
     }

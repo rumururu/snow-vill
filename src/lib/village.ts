@@ -127,6 +127,8 @@ export interface Village {
   pathStyle?: PathStyle;
   /** Decorations the owner moved: decoration id → ground spot (tiles). */
   decor?: DecorSpots;
+  /** Decoration items the owner placed (at most ITEM_MAX). Client ids are `item-<index>`. */
+  items?: VillageItem[];
   /** Server villages: public (anyone with the link) or private (owner, residents, approved members). */
   visibility?: VillageVisibility;
   /** Private village this visitor may not see: only id, name, visibility and `me` are filled in. */
@@ -187,6 +189,42 @@ export function cleanDecor(raw: unknown): DecorSpots {
     if (!MOVABLE_DECOR_ID.test(k) || !Array.isArray(v) || v.length !== 2) continue;
     const [i, j] = v;
     if (typeof i === "number" && typeof j === "number" && Math.abs(i) <= 40 && Math.abs(j) <= 40) out[k] = [i, j];
+  }
+  return out;
+}
+
+/** Decoration items the owner can place from the look editor (docs/13-decor-items.md). Same list on the server. */
+export const ITEM_KINDS = ["lamp", "bench", "sled", "snowman_lantern", "bush", "signpost", "fir", "pines", "rock"] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+export const isItemKind = (k: unknown): k is ItemKind => typeof k === "string" && (ITEM_KINDS as readonly string[]).includes(k);
+/** Items per village (free or expanded). Same limit on the server (snowvill_valid_items). */
+export const ITEM_MAX = 12;
+export interface VillageItem {
+  k: ItemKind;
+  /** Ground spot (tiles), same coordinates as `decor`. */
+  at: [number, number];
+}
+/** Client id of the item at `index` (not stored). */
+export const itemId = (index: number) => `item-${index}`;
+export const ITEM_ID = /^item-([0-9]{1,2})$/;
+/** Index of an item id, or -1 for any other id. */
+export function itemIndex(id: string): number {
+  const m = ITEM_ID.exec(id);
+  return m ? Number(m[1]) : -1;
+}
+
+/** Server/stored items → only well-formed entries (unknown kinds and bad numbers dropped), at most ITEM_MAX. */
+export function cleanItems(raw: unknown): VillageItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: VillageItem[] = [];
+  for (const x of raw) {
+    if (out.length >= ITEM_MAX) break;
+    if (!x || typeof x !== "object" || Array.isArray(x)) continue;
+    const { k, at } = x as { k?: unknown; at?: unknown };
+    if (!isItemKind(k) || !Array.isArray(at) || at.length !== 2) continue;
+    const [i, j] = at;
+    if (typeof i === "number" && typeof j === "number" && Number.isFinite(i) && Number.isFinite(j) && Math.abs(i) <= 40 && Math.abs(j) <= 40)
+      out.push({ k, at: [i, j] });
   }
   return out;
 }

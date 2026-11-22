@@ -1,6 +1,7 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { itemSpot, LOTS, project } from "@/lib/map";
 import type { RemoteApi } from "@/lib/remote";
 import { SEEN_KEY } from "@/lib/neighbors";
 import { routerMock, renderWithStore } from "@/test/render";
@@ -157,7 +158,7 @@ describe("VillageView (sample village)", () => {
     expect(screen.queryByRole("button", { name: "내 집 만들기" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "공유 카드 만들기" })).toBeInTheDocument();
     // A full village that can still grow offers the expansion next to the share card.
-    expect(screen.getByRole("button", { name: "마을 넓히기" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "마을 넓히기" })).toHaveLength(2); // the + by the occupancy and the big button
   });
 
   it("free village: district 0 only; expanding opens 3 lots of the district the buyer picks", async () => {
@@ -184,6 +185,17 @@ describe("VillageView (sample village)", () => {
     expect(document.querySelector('[data-facility="landmark_santa"]')).not.toBeNull();
     // The Santa district's second half stays locked until it is opened too.
     expect(document.querySelectorAll('polygon[data-state="locked"]')).toHaveLength(3);
+  });
+
+  it("the + next to the occupancy opens the expand sheet before the village is full", async () => {
+    const user = userEvent.setup();
+    const store = createVillageStore({ storage: null });
+    const r = await store.createVillage("무료 마을");
+    if (!r.ok) throw new Error();
+    renderWithStore(<VillageView villageId={r.id} />, store);
+    expect(screen.getByText("0/6")).toBeInTheDocument();
+    await user.click(screen.getByTestId("expand-plus"));
+    expect(screen.getByRole("dialog", { name: "마을 넓히기" })).toBeInTheDocument();
   });
 
   it("facilities come with their districts", () => {
@@ -356,5 +368,117 @@ describe("VillageView (a spot kept for a friend)", () => {
     expect(within(rows[0]).getByRole("button", { name: "다시 보내기" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("오늘 맡아 뒀어요");
     expect(within(rows[1]).getByRole("button", { name: "링크 복사" })).toBeInTheDocument();
+  });
+});
+
+describe("VillageView (decoration items in a free village)", () => {
+  // jsdom has no SVG geometry: screen point = world point (identity transform).
+  const realCTM = SVGSVGElement.prototype.getScreenCTM;
+  beforeEach(() => {
+    vi.stubGlobal(
+      "DOMPoint",
+      class {
+        constructor(public x = 0, public y = 0) {}
+        matrixTransform() {
+          return { x: this.x, y: this.y };
+        }
+      },
+    );
+    SVGSVGElement.prototype.getScreenCTM = function () {
+      return { inverse: () => ({}) } as unknown as DOMMatrix;
+    };
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    SVGSVGElement.prototype.getScreenCTM = realCTM;
+  });
+
+  async function freeVillage() {
+    const user = userEvent.setup();
+    const store = createVillageStore({ storage: null });
+    const r = await store.createVillage("무료 마을");
+    if (!r.ok) throw new Error();
+    renderWithStore(<VillageView villageId={r.id} />, store);
+    await user.click(screen.getByRole("button", { name: "🎨 꾸미기" }));
+    const editor = screen.getByTestId("look-editor");
+    return { user, store, id: r.id, editor, palette: within(screen.getByTestId("item-palette")) };
+  }
+  const placed = () => Array.from(document.querySelectorAll("image[data-item]")).map((n) => n.getAttribute("data-item"));
+  /** Drag the handle of `id` to ground point `at` (at elevation 0). */
+  function drag(name: string, at: [number, number]) {
+    const handle = screen.getByRole("button", { name });
+    const p = project(at[0], at[1], 0);
+    fireEvent.pointerDown(handle, { pointerId: 7, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(handle, { pointerId: 7, clientX: p.x, clientY: p.y });
+    fireEvent.pointerUp(handle, { pointerId: 7, clientX: p.x, clientY: p.y });
+  }
+
+  it("the palette shows every item; tapping one places it on the map, selected, and Save stores it", async () => {
+    const { user, store, id, editor, palette } = await freeVillage();
+    expect(palette.getAllByRole("button")).toHaveLength(9);
+    expect(within(editor).getByText("0/12")).toBeInTheDocument();
+    await user.click(palette.getByRole("button", { name: "벤치" }));
+    expect(placed()).toEqual(["item-0"]);
+    expect(document.querySelector('[data-decor="item-0"]')).toHaveAttribute("data-state", "selected");
+    expect(screen.getByTestId("item-remove-handle")).toBeInTheDocument();
+    expect(within(editor).getByText("1/12")).toBeInTheDocument();
+    expect(store.getState().villages[id].items ?? []).toEqual([]); // not saved yet
+    await user.click(within(editor).getByRole("button", { name: "저장" }));
+    expect(store.getState().villages[id].items).toEqual([{ k: "bench", at: itemSpot({ openHalves: 3 }) }]);
+    expect(screen.queryByTestId("look-editor")).toBeNull();
+    expect(placed()).toEqual(["item-0"]); // still on the map for everyone
+  });
+
+  it("Cancel discards placed items", async () => {
+    const { user, store, id, editor, palette } = await freeVillage();
+    await user.click(palette.getByRole("button", { name: "바위" }));
+    await user.click(within(editor).getByRole("button", { name: "취소" }));
+    expect(placed()).toEqual([]);
+    expect(store.getState().villages[id].items ?? []).toEqual([]);
+  });
+
+  it("an item can be dragged to a free spot; a drop on a house lot snaps back", async () => {
+    const { user, store, id, editor, palette } = await freeVillage();
+    await user.click(palette.getByRole("button", { name: "가로등" }));
+    const first = itemSpot({ openHalves: 3 })!;
+    // A drop on lot 0 is refused.
+    drag("가로등 옮기기", LOTS[0].at);
+    const cx = () => Number(document.querySelector('[data-decor="item-0"] ellipse')!.getAttribute("cx"));
+    expect(cx()).toBeCloseTo(project(first[0], first[1], 0).x, 1);
+    // A free spot: where a second item would go.
+    const target = itemSpot({ openHalves: 3, items: [{ k: "lamp", at: first }] })!;
+    drag("가로등 옮기기", target);
+    expect(cx()).toBeCloseTo(project(target[0], target[1], 0).x, 1);
+    await user.click(within(editor).getByRole("button", { name: "저장" }));
+    const at = store.getState().villages[id].items![0].at;
+    expect(at[0]).toBeCloseTo(target[0], 2);
+    expect(at[1]).toBeCloseTo(target[1], 2);
+  });
+
+  it("a selected item can be removed (editor button or the ✕ on its handle); reset removes all items", async () => {
+    const { user, editor, palette } = await freeVillage();
+    await user.click(palette.getByRole("button", { name: "썰매" }));
+    await user.click(within(editor).getByRole("button", { name: "썰매 빼기" }));
+    expect(placed()).toEqual([]);
+    await user.click(palette.getByRole("button", { name: "덤불" }));
+    await user.click(screen.getByTestId("item-remove-handle"));
+    expect(placed()).toEqual([]);
+    await user.click(palette.getByRole("button", { name: "이정표" }));
+    await user.click(palette.getByRole("button", { name: "작은 전나무" }));
+    expect(placed()).toEqual(["item-0", "item-1"]);
+    await user.click(within(editor).getByRole("button", { name: "장식 처음 자리로" }));
+    expect(placed()).toEqual([]);
+    expect(within(editor).getByRole("button", { name: "장식 처음 자리로" })).toBeDisabled();
+  });
+
+  it("stops at 12 items: the palette is disabled with a short note", async () => {
+    const { user, store, id, editor, palette } = await freeVillage();
+    for (let n = 0; n < 12; n++) await user.click(palette.getAllByRole("button")[n % 9]);
+    expect(placed()).toHaveLength(12);
+    expect(within(editor).getByText("12/12")).toBeInTheDocument();
+    for (const b of palette.getAllByRole("button")) expect(b).toBeDisabled();
+    expect(within(editor).getByText("아이템은 12개까지 놓을 수 있어요.")).toBeInTheDocument();
+    await user.click(within(editor).getByRole("button", { name: "저장" }));
+    expect(store.getState().villages[id].items).toHaveLength(12);
   });
 });

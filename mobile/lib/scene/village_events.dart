@@ -102,225 +102,58 @@ class EventButton extends StatelessWidget {
 
 // ---------------------------------------------------------------- snowman
 
-/// The village snowman, drawn in vector. [unit] = px per ground tile; the base (ground point) is at the
-/// bottom centre of the box minus [baseInset]. [squash] (0–1) squashes and stretches it while it grows.
-class SnowmanPainter extends CustomPainter {
-  SnowmanPainter({
-    required this.stage,
-    required this.unit,
-    this.baseInset = 0,
-    this.squash = 0,
-  });
-  final int stage;
-  final double unit;
-  final double baseInset;
-  final double squash;
-
-  static const _coal = Color(0xFF22232B);
-
-  void _ball(Canvas canvas, Offset c, double r) {
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.35, -0.45),
-          radius: 1.1,
-          colors: const [
-            Color(0xFFFFFFFF),
-            Color(0xFFE9EEF7),
-            Color(0xFFC3CCE0),
-          ],
-          stops: const [0, 0.55, 1],
-        ).createShader(Rect.fromCircle(center: c, radius: r)),
-    );
-    // A firm outline so the white ball reads on the snowy ground (~3 world units on the map).
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = unit * 0.022
-        ..color = const Color(0xFF6F66A3),
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final u = unit;
-    final base = Offset(size.width / 2, size.height - baseInset);
-    final bodyR = stage == 0 ? 0.16 * u : (stage == 1 ? 0.24 * u : 0.26 * u);
-
-    // Soft shadow on the snow.
-    canvas.drawOval(
-      Rect.fromCenter(center: base, width: bodyR * 2.5, height: bodyR * 0.7),
-      Paint()
-        ..color = const Color(0x3A1C284A)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, u * 0.03),
-    );
-
-    canvas.save();
-    // Squash: wider and lower, then back (about the ground point).
-    final s = math.sin(squash * math.pi);
-    canvas.translate(base.dx, base.dy);
-    canvas.scale(1 + 0.16 * s, 1 - 0.14 * s);
-    canvas.translate(-base.dx, -base.dy);
-
-    final body = base.translate(0, -bodyR * 0.96);
-    _ball(canvas, body, bodyR);
-    if (stage < 2) {
-      canvas.restore();
-      return;
-    }
-
-    final headR = 0.17 * u;
-    final head = body.translate(0, -bodyR - headR * 0.72);
-    _ball(canvas, head, headR);
-
-    // Scarf (finished): a red band at the neck and a hanging end.
-    if (stage >= 5) {
-      final neck = body.translate(0, -bodyR * 0.9);
-      final scarf = Paint()..color = const Color(0xFFD23B3B);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: neck, width: headR * 2.05, height: u * 0.065),
-          Radius.circular(u * 0.03),
-        ),
-        scarf,
-      );
-      canvas.save();
-      canvas.translate(neck.dx + headR * 0.55, neck.dy);
-      canvas.rotate(-0.18);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(-u * 0.028, 0, u * 0.056, u * 0.15),
-          Radius.circular(u * 0.02),
-        ),
-        scarf,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(-u * 0.028, u * 0.13, u * 0.056, u * 0.012),
-        Paint()..color = const Color(0xFFF6F0E4),
-      );
-      canvas.restore();
-    }
-
-    // Coal eyes.
-    final eye = Paint()..color = _coal;
-    canvas.drawCircle(
-      head.translate(-headR * 0.34, -headR * 0.18),
-      u * 0.022,
-      eye,
-    );
-    canvas.drawCircle(
-      head.translate(headR * 0.34, -headR * 0.18),
-      u * 0.022,
-      eye,
-    );
-
-    // Carrot nose, pointing to the front-right.
-    if (stage >= 4) {
-      final n = head.translate(0, headR * 0.08);
-      canvas.drawPath(
-        Path()
-          ..moveTo(n.dx, n.dy - u * 0.026)
-          ..lineTo(n.dx + u * 0.14, n.dy + u * 0.01)
-          ..lineTo(n.dx, n.dy + u * 0.026)
-          ..close(),
-        Paint()..color = const Color(0xFFF08A24),
-      );
-    }
-
-    // Black top hat.
-    if (stage >= 3) {
-      final hat = Paint()..color = const Color(0xFF1E1F27);
-      final brimY = head.dy - headR * 0.78;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(head.dx, brimY),
-            width: headR * 2.1,
-            height: u * 0.04,
-          ),
-          Radius.circular(u * 0.02),
-        ),
-        hat,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(
-            head.dx - headR * 0.68,
-            brimY - u * 0.17,
-            head.dx + headR * 0.68,
-            brimY,
-          ),
-          Radius.circular(u * 0.015),
-        ),
-        hat,
-      );
-      canvas.drawRect(
-        Rect.fromLTRB(
-          head.dx - headR * 0.68,
-          brimY - u * 0.05,
-          head.dx + headR * 0.68,
-          brimY - u * 0.025,
-        ),
-        Paint()..color = const Color(0xFFB3363A),
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(SnowmanPainter old) =>
-      old.stage != stage ||
-      old.unit != unit ||
-      old.squash != squash ||
-      old.baseInset != baseInset;
-}
-
-/// The snowman with its grow animation: a new [bump] squashes it and grows it back (~0.6 s; still under
-/// reduced motion).
+/// The painted village snowman for [stage] (0 small snowball … 5 finished), filling its box: the whole
+/// sprite canvas (assets/v2/prop/snowman_s0…5, one canvas registration for all stages, so a fixed box shows
+/// the snowman growing). A new [bump] squashes and stretches it about [pivot] (its ground point in the box)
+/// and grows it back (~0.6 s; still under reduced motion).
 class SnowmanFigure extends StatelessWidget {
   const SnowmanFigure({
     super.key,
     required this.stage,
-    required this.unit,
     this.bump = 0,
-    this.baseInset = 0,
+    this.pivot = Alignment.bottomCenter,
   });
   final int stage;
-  final double unit;
   final int bump;
-  final double baseInset;
+  final Alignment pivot;
 
   @override
   Widget build(BuildContext context) {
+    final image = Image.asset(
+      snowmanAsset(stage),
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+    );
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (still || bump == 0) {
-      return CustomPaint(
-        painter: SnowmanPainter(stage: stage, unit: unit, baseInset: baseInset),
-      );
-    }
+    if (still || bump == 0) return image;
     return TweenAnimationBuilder<double>(
       key: ValueKey('snowman-bump-$bump'),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 600),
-      builder: (_, t, _) => Transform.scale(
-        scale: 0.86 + 0.14 * Curves.easeOutBack.transform(t),
-        alignment: Alignment.bottomCenter,
-        child: CustomPaint(
-          painter: SnowmanPainter(
-            stage: stage,
-            unit: unit,
-            baseInset: baseInset,
-            squash: t,
+      child: image,
+      builder: (_, t, child) {
+        final k = 0.86 + 0.14 * Curves.easeOutBack.transform(t);
+        final s = math.sin(t * math.pi);
+        return Transform(
+          alignment: pivot,
+          transform: Matrix4.diagonal3Values(
+            k * (1 + 0.16 * s),
+            k * (1 - 0.14 * s),
+            1,
           ),
-        ),
-      ),
+          child: child,
+        );
+      },
     );
   }
 }
+
+/// Bundled sprite of snowman [stage] (clamped to 0–5); the map places it with the geometry's `snowman_s…`.
+String snowmanAsset(int stage) => 'assets/v2/prop/${snowmanSprite(stage)}.webp';
+
+/// Sprite name of snowman [stage] in village-geometry.json.
+String snowmanSprite(int stage) => 'snowman_s${stage.clamp(0, 5)}';
 
 // ---------------------------------------------------------------- one-shot effects
 

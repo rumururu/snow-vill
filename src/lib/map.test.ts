@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cameraView, decorSpotOk, DISTRICTS, FOREST, facilitiesFor, forestFor, groundAt, houseView, LOTS, mapOrder, MIN_VIEW_WIDTH, movableDecor, pathSteps, PLAZA, plazaFence, plazaShown, pointInPolygon, project, SPRITES, villageFence, villageShape, visibleLots } from "./map";
-import { FREE_OPEN_HALVES, HOUSE_STYLES, MAX_CAPACITY, openNextHalf } from "./village";
+import { cameraView, decorSpotOk, DISTRICTS, draggables, ITEM_ART, itemFacilities, itemSpot, itemZ, PLAZA_AREA, SNOWMAN_SPOT, FOREST, facilitiesFor, forestFor, groundAt, houseView, LOTS, mapOrder, MIN_VIEW_WIDTH, movableDecor, pathSteps, PLAZA, plazaFence, plazaShown, pointInPolygon, project, SPRITES, villageFence, villageShape, visibleLots } from "./map";
+import { FREE_OPEN_HALVES, HOUSE_STYLES, ITEM_KINDS, ITEM_MAX, MAX_CAPACITY, openNextHalf, type VillageItem } from "./village";
 
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -164,5 +164,62 @@ describe("village look (owner moves decorations, picks one path style)", () => {
     expect(pathSteps(DISTRICTS[0].path).length).toBe(3); // front path: steps
     expect(pathSteps(DISTRICTS[1].path).length).toBe(0); // back path: down the slope
     expect(plazaFence([DISTRICTS[0].path, DISTRICTS[1].path]).length).toBeGreaterThanOrEqual(runs.length);
+  });
+});
+
+describe("decoration items (docs/13-decor-items.md)", () => {
+  /** Place `n` items one after another the way the editor does. */
+  const fill = (openHalves: number, n: number): VillageItem[] => {
+    const items: VillageItem[] = [];
+    for (let k = 0; k < n; k++) {
+      const at = itemSpot({ openHalves, items });
+      if (!at) break;
+      items.push({ k: ITEM_KINDS[k % ITEM_KINDS.length], at });
+    }
+    return items;
+  };
+  it("every item kind has a delivered sprite", () => {
+    for (const k of ITEM_KINDS) expect(SPRITES[ITEM_ART[k].sprite], k).toBeDefined();
+  });
+  it("a free village has room for all 12 items, each on a valid spot inside district 0", () => {
+    const v = { openHalves: FREE_OPEN_HALVES };
+    const items = fill(FREE_OPEN_HALVES, ITEM_MAX);
+    expect(items).toHaveLength(ITEM_MAX);
+    const shape = villageShape(v);
+    items.forEach((it, n) => {
+      expect(decorSpotOk({ ...v, items }, `item-${n}`, it.at), `item-${n}`).toBe(true);
+      expect(pointInPolygon(it.at, shape)).toBe(true);
+      expect(dist(it.at, [SNOWMAN_SPOT[0], SNOWMAN_SPOT[1]])).toBeGreaterThanOrEqual(0.7);
+    });
+    // Items are drawn as facilities and can be dragged.
+    expect(itemFacilities({ ...v, items }).map((f) => f.id)).toEqual(items.map((_, n) => `item-${n}`));
+    expect(draggables({ ...v, items }).filter((f) => f.id.startsWith("item-"))).toHaveLength(ITEM_MAX);
+    expect(mapOrder({ ...v, houses: [], items }).filter((e) => e.kind === "facility" && e.facility.id.startsWith("item-"))).toHaveLength(ITEM_MAX);
+  });
+  it("the first item of a free village goes next to district 0's centre; with the plaza, next to the plaza centre on its top", () => {
+    const free = itemSpot({ openHalves: FREE_OPEN_HALVES })!;
+    expect(dist(free, DISTRICTS[0].at)).toBeLessThan(3);
+    const open = openNextHalf(FREE_OPEN_HALVES, 1)!;
+    const big = itemSpot({ openHalves: open })!;
+    expect(dist(big, PLAZA_AREA.at)).toBeLessThan(3);
+    expect(itemZ(open, big)).toBe(PLAZA_AREA.z);
+    expect(itemZ(FREE_OPEN_HALVES, free)).toBe(DISTRICTS[0].z);
+  });
+  it("items keep off lots, other items, decorations, the snowman and the outside", () => {
+    const v = { openHalves: FREE_OPEN_HALVES };
+    const items: VillageItem[] = [{ k: "rock", at: itemSpot(v)! }];
+    expect(decorSpotOk({ ...v, items }, "item-1", LOTS[0].at)).toBe(false);
+    expect(decorSpotOk({ ...v, items }, "item-1", items[0].at)).toBe(false); // on another item
+    expect(decorSpotOk({ ...v, items }, "item-0", items[0].at)).toBe(true); // itself
+    expect(decorSpotOk({ ...v, items }, "item-1", movableDecor(v)[0].at)).toBe(false); // on a decoration
+    expect(decorSpotOk({ ...v, items }, "item-1", [SNOWMAN_SPOT[0], SNOWMAN_SPOT[1]])).toBe(false);
+    expect(decorSpotOk({ ...v, items }, "item-1", [-14, -14])).toBe(false);
+    expect(decorSpotOk({ ...v, items }, "item-1", [0, 0])).toBe(false); // the plaza is not there in a free village
+    // A decoration may not be moved onto an item either.
+    const d = movableDecor(v)[0];
+    expect(decorSpotOk({ ...v, items }, d.id, items[0].at)).toBe(false);
+  });
+  it("items outside the opened village are not drawn", () => {
+    expect(itemFacilities({ openHalves: FREE_OPEN_HALVES, items: [{ k: "lamp", at: [-14, -14] }] })).toEqual([]);
   });
 });

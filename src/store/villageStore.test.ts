@@ -198,12 +198,24 @@ describe("remote village store", () => {
     expect(store.canEditLook("someoneelse")).toBe(false);
     const r = await store.setVillageLook("abcdefghjk", "brick", { "plaza-bench": [1.234, 2.5] });
     expect(r).toEqual({ ok: true });
-    expect(api.setVillageLook).toHaveBeenCalledWith(expect.any(String), "abcdefghjk", "owner-secret", "brick", { "plaza-bench": [1.23, 2.5] });
+    expect(api.setVillageLook).toHaveBeenCalledWith(expect.any(String), "abcdefghjk", "owner-secret", "brick", { "plaza-bench": [1.23, 2.5] }, []);
     expect(store.getState().villages.abcdefghjk).toMatchObject({ pathStyle: "brick", decor: { "plaza-bench": [1.23, 2.5] } });
     const denied = createVillageStore({ remote: fakeApi({ setVillageLook: vi.fn(async () => ({ ok: false as const, reason: "FORBIDDEN" as const })) }), identityStorage: memoryStorage() });
     await denied.createVillage("남의 마을");
     const d = await denied.setVillageLook("abcdefghjk", "snow", {});
     expect(d).toMatchObject({ ok: false });
+  });
+
+  it("village look: placed items are saved with the path style in one call (rounded, at most 12)", async () => {
+    const api = fakeApi();
+    const store = createVillageStore({ remote: api, identityStorage: memoryStorage() });
+    await store.createVillage("아이템");
+    const many = Array.from({ length: 14 }, (_, n) => ({ k: "lamp" as const, at: [8 + n * 0.111, 7.006] as [number, number] }));
+    expect(await store.setVillageLook("abcdefghjk", "snow", {}, many)).toEqual({ ok: true });
+    const sent = (api.setVillageLook as ReturnType<typeof vi.fn>).mock.calls[0][5];
+    expect(sent).toHaveLength(12);
+    expect(sent[1]).toEqual({ k: "lamp", at: [8.11, 7.01] });
+    expect(store.getState().villages.abcdefghjk.items).toEqual(sent);
   });
 
   it("maps server failures to Korean messages", async () => {

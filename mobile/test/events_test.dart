@@ -189,7 +189,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Nobody has rolled it yet today'), findsOneWidget);
+      // The finished snowman is the stage-5 painting.
+      final img = tester.widget<Image>(
+        find.descendant(
+          of: find.byKey(const ValueKey('snowman-preview')),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(
+        (img.image as AssetImage).assetName,
+        'assets/v2/prop/snowman_s5.webp',
+      );
     });
+  });
+
+  test('every snowman stage has a bundled sprite sharing one anchor', () {
+    final geo =
+        jsonDecode(File('assets/v2/village-geometry.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final sprites = geo['sprites'] as Map<String, dynamic>;
+    final done = sprites[snowmanSprite(5)] as Map<String, dynamic>;
+    for (var k = 0; k <= 5; k++) {
+      final sp = sprites[snowmanSprite(k)] as Map<String, dynamic>;
+      expect(File(snowmanAsset(k)).existsSync(), isTrue, reason: 'stage $k');
+      expect(assetOf(sp['src'] as String), snowmanAsset(k));
+      expect(sp['anchor'], done['anchor']);
+      expect(sp['tileWidth'], done['tileWidth']);
+    }
+    expect(snowmanSprite(9), 'snowman_s5');
   });
 
   group('rolling the snowman', () {

@@ -66,6 +66,10 @@ ELEVATION_PX = 40                    # screen px (at TILE=100) per elevation uni
 SNOW_TEXTURE = "snow_texture"
 PARTS = {"fence": "fence_straight", "post": "fence_post", "gate": "gate_arch"}   # kept for the plaza gate
 DECOR_PROPS = ["prop_bench", "prop_bush", "prop_snowman_lantern", "prop_signpost"]
+# The village snowman, one sprite per stage (src/lib/village.ts snowmanStage 0–5). All six share one canvas
+# registration (assets/source/PROVENANCE.md), so they share the finished snowman's anchor and tile width: the
+# renderer draws every stage at the same scale and spot, and the early stages are simply smaller.
+SNOWMAN_STAGES = [f"snowman_s{k}" for k in range(6)]
 PLAZA_RADIUS = 4.4
 PLAZA_Z = 0.55                       # the cathedral mound; everything else is on the base level (z = 0)
 PLAZA = [
@@ -331,6 +335,8 @@ def measure(name: str, kind: str, size: int) -> dict:
     if name.startswith(("prop_fir", "prop_rock")):
         cy = ys.max() - 0.03 * (ys.max() - ys.min())   # stand on the trunk / rock bottom
         cx = (xs.min() + xs.max()) / 2
+    if name.startswith("snowman_s"):
+        cy = ys.max()   # stand on the bottom of the snow mound; cx stays the centre of the mound (widest row)
     folder = OUT / kind
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"{name}.webp"
@@ -457,6 +463,11 @@ def main() -> None:
             geo["sprites"][name] = measure(name, "part", SPRITE_SIZE)
         else:
             print("missing part", name)
+    for name in SNOWMAN_STAGES:
+        geo["sprites"][name] = measure(name, "prop", SPRITE_SIZE)
+    done = geo["sprites"][SNOWMAN_STAGES[-1]]
+    for name in SNOWMAN_STAGES[:-1]:
+        geo["sprites"][name].update(anchor=done["anchor"], tileWidth=done["tileWidth"])
     tex = SRC / f"{SNOW_TEXTURE}.webp"
     if tex.exists():
         (OUT / "texture").mkdir(parents=True, exist_ok=True)

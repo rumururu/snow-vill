@@ -2292,10 +2292,35 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
       if (districtState(widget.village.openHalves, d) < 2) d,
   ];
 
+  /// Re-reads the wallet when a pending payment completes or the app returns to the foreground.
+  StreamSubscription<void>? _changes;
+
+  /// While a pass is awaited the wallet is re-read on a timer: the webhook credits it some time
+  /// after the store reports the payment, with no event to the app.
+  Timer? _poll;
+
+  bool get _awaitingPass =>
+      _tier > 0 &&
+      (_credits[_tier] ?? 0) == 0 &&
+      ref.read(purchaseServiceProvider).isPending(_installId, _tier);
+
   @override
   void initState() {
     super.initState();
+    _changes = ref.read(purchaseServiceProvider).changes.listen((_) {
+      if (!_busy) _load();
+    });
+    _poll = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!_busy && !_loading && _awaitingPass) _load();
+    });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    _changes?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -2307,14 +2332,22 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
           : Future<Package?>.value(null),
     ]);
     if (!mounted) return;
+    final credits = results[0] as Map<int, int>;
+    for (final e in credits.entries) {
+      if (e.value > 0) purchases.clearPending(_installId, e.key);
+    }
     setState(() {
-      _credits = results[0] as Map<int, int>;
+      _credits = credits;
       _package = results[1] as Package?;
       _loading = false;
     });
   }
 
-  Future<void> _apply(Future<ActionOutcome> Function() action) async {
+  /// [paidAt]: the store just took this payment (when its sheet was opened).
+  Future<void> _apply(
+    Future<ActionOutcome> Function() action, {
+    DateTime? paidAt,
+  }) async {
     final l = AppLocalizations.of(context);
     setState(() {
       _busy = true;
@@ -2325,6 +2358,16 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
     if (!mounted) return;
     if (r.ok) {
       Navigator.pop(context, _selected);
+      return;
+    }
+    if (paidAt != null && r.error == VillageNotifier.passNotInWallet) {
+      // Paid, but the pass hasn't reached the wallet yet: same as an awaited payment, so the buy
+      // button stays blocked (no second purchase) until the pass arrives.
+      ref.read(purchaseServiceProvider).markPending(_installId, _tier, paidAt);
+      setState(() {
+        _busy = false;
+        _status = null;
+      });
       return;
     }
     setState(() {
@@ -2343,13 +2386,23 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
       _busy = true;
       _error = null;
     });
+    final startedAt = DateTime.now();
     final outcome = await ref
         .read(purchaseServiceProvider)
         .buy(_installId, package);
     if (!mounted) return;
     switch (outcome) {
       case PurchaseOutcome.purchased:
-        await _apply(() => _n.applyUpgradeAfterPurchase(_tier, district));
+        await _apply(
+          () => _n.applyUpgradeAfterPurchase(_tier, district),
+          paidAt: startedAt,
+        );
+      case PurchaseOutcome.pending:
+        // Not a failure: the store credits the pass once the payment is approved.
+        ref
+            .read(purchaseServiceProvider)
+            .markPending(_installId, _tier, startedAt);
+        setState(() => _busy = false);
       case PurchaseOutcome.cancelled:
         setState(() => _busy = false);
       case PurchaseOutcome.failed || PurchaseOutcome.unavailable:
@@ -2427,9 +2480,10 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
         child: Text(l.useCredit),
       );
     } else if (_package != null) {
+      final pending = purchases.isPending(_installId, _tier);
       action = FilledButton(
         key: const ValueKey('buy-upgrade'),
-        onPressed: _busy || _selected == null ? null : _buy,
+        onPressed: _busy || pending || _selected == null ? null : _buy,
         child: Text(l.buyDistrict(_package!.storeProduct.priceString)),
       );
     } else {
@@ -2541,6 +2595,13 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
           const SizedBox(height: 16),
           if (_status != null) ...[
             Text(_status!, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+          ] else if (_awaitingPass) ...[
+            Text(
+              l.purchasePendingApproval,
+              key: const ValueKey('purchase-pending'),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
           ],
           if (_error != null) ...[ErrorBox(_error!), const SizedBox(height: 8)],

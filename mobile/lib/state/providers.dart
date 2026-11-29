@@ -132,7 +132,7 @@ final deepNightProvider = NotifierProvider<DeepNightNotifier, bool>(
 );
 
 final purchaseServiceProvider = Provider<PurchaseService>(
-  (ref) => PurchaseService(),
+  (ref) => PurchaseService(ref.watch(prefsProvider)),
 );
 
 final villageGeometryProvider = FutureProvider<VillageGeometry>(
@@ -485,8 +485,12 @@ class VillageNotifier extends AsyncNotifier<Village?> {
     }
   }
 
+  /// [applyUpgradeAfterPurchase] gave up waiting for the pass. Not a message key: the upgrade
+  /// sheet turns it into the awaited-payment state.
+  static const passNotInWallet = 'passNotInWallet';
+
   /// After a store purchase the webhook credits the wallet asynchronously: wait for a credit of
-  /// [tier] (≤ ~45s), then open the next half of [district].
+  /// [tier] (≤ ~45s), then open the next half of [district]; [passNotInWallet] if none came.
   Future<ActionOutcome> applyUpgradeAfterPurchase(
     int tier,
     int district,
@@ -499,7 +503,7 @@ class VillageNotifier extends AsyncNotifier<Village?> {
       } catch (_) {}
       await Future<void>.delayed(const Duration(milliseconds: 1500));
     }
-    return const ActionOutcome.fail('errPurchasePending');
+    return const ActionOutcome.fail(passNotInWallet);
   }
 
   /// Owner only: one path style for the whole village and the moved decorations.

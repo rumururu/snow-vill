@@ -310,6 +310,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get upgradeWaiting => 'Подтверждаем покупку…';
 
   @override
+  String get purchasePendingApproval =>
+      'Ожидаем подтверждения оплаты. Пропуск добавится автоматически после подтверждения.';
+
+  @override
+  String get purchasePassArrived =>
+      'Оплата подтверждена, пропуск добавлен. Используйте его в разделе «Расширить деревню».';
+
+  @override
   String get restorePurchases => 'Восстановить покупки';
 
   @override
@@ -326,10 +334,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errPurchaseFailed => 'Покупка не завершена. Попробуй ещё раз.';
-
-  @override
-  String get errPurchasePending =>
-      'Оплата прошла, но подтверждение задерживается. Открой чуть позже — всё применится.';
 
   @override
   String get doorDirection => 'Направление двери';

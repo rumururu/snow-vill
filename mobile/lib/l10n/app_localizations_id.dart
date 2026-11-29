@@ -311,6 +311,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get upgradeWaiting => 'Mengonfirmasi pembelian…';
 
   @override
+  String get purchasePendingApproval =>
+      'Menunggu persetujuan pembayaran. Tiket akan ditambahkan otomatis setelah disetujui.';
+
+  @override
+  String get purchasePassArrived =>
+      'Pembayaranmu disetujui dan tiketmu sudah masuk. Gunakan di Perluas desa.';
+
+  @override
   String get restorePurchases => 'Pulihkan pembelian';
 
   @override
@@ -327,10 +335,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get errPurchaseFailed => 'Pembelian tidak selesai. Silakan coba lagi.';
-
-  @override
-  String get errPurchasePending =>
-      'Sudah dibayar, tapi konfirmasinya tertunda. Buka lagi nanti, pembelian akan diterapkan otomatis.';
 
   @override
   String get doorDirection => 'Arah pintu';

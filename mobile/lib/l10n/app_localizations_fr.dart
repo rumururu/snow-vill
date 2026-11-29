@@ -314,6 +314,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get upgradeWaiting => 'Confirmation de l\'achat…';
 
   @override
+  String get purchasePendingApproval =>
+      'Paiement en attente d\'approbation. Ton pass sera ajouté automatiquement une fois approuvé.';
+
+  @override
+  String get purchasePassArrived =>
+      'Ton paiement est approuvé et ton pass est arrivé. Utilise-le dans « Agrandir le village ».';
+
+  @override
   String get restorePurchases => 'Restaurer les achats';
 
   @override
@@ -331,10 +339,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errPurchaseFailed => 'L\'achat n\'a pas abouti. Réessaie.';
-
-  @override
-  String get errPurchasePending =>
-      'Paiement effectué, mais la confirmation tarde. Rouvre dans un moment, ce sera appliqué automatiquement.';
 
   @override
   String get doorDirection => 'Orientation de la porte';

@@ -305,6 +305,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get upgradeWaiting => '購入を確認しています…';
 
   @override
+  String get purchasePendingApproval => '支払いの承認を待っています。承認されると利用券が自動で追加されます。';
+
+  @override
+  String get purchasePassArrived => '支払いが承認され、利用券が届きました。「村を広げる」で使えます。';
+
+  @override
   String get restorePurchases => '購入を復元';
 
   @override
@@ -321,10 +327,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errPurchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
-
-  @override
-  String get errPurchasePending =>
-      '支払いは完了しましたが、確認に時間がかかっています。少ししてから開き直すと自動で反映されます。';
 
   @override
   String get doorDirection => 'ドアの向き';

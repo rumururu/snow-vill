@@ -303,6 +303,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upgradeWaiting => '正在确认购买…';
 
   @override
+  String get purchasePendingApproval => '正在等待付款批准。批准后，扩建券会自动添加。';
+
+  @override
+  String get purchasePassArrived => '付款已批准，扩建券已到账。可在“扩建小镇”中使用。';
+
+  @override
   String get restorePurchases => '恢复购买';
 
   @override
@@ -319,9 +325,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errPurchaseFailed => '购买未完成，请重试。';
-
-  @override
-  String get errPurchasePending => '已付款，但确认有些延迟。稍后重新打开即会自动生效。';
 
   @override
   String get doorDirection => '门的朝向';

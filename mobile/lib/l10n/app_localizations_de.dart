@@ -315,6 +315,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get upgradeWaiting => 'Kauf wird bestätigt…';
 
   @override
+  String get purchasePendingApproval =>
+      'Zahlung wartet auf Freigabe. Dein Pass wird nach der Freigabe automatisch hinzugefügt.';
+
+  @override
+  String get purchasePassArrived =>
+      'Deine Zahlung wurde freigegeben und dein Pass ist da. Nutze ihn unter „Dorf vergrößern“.';
+
+  @override
   String get restorePurchases => 'Käufe wiederherstellen';
 
   @override
@@ -333,10 +341,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errPurchaseFailed =>
       'Der Kauf wurde nicht abgeschlossen. Bitte versuch es erneut.';
-
-  @override
-  String get errPurchasePending =>
-      'Bezahlt, aber die Bestätigung dauert noch. Schau gleich noch einmal rein, dann wird der Kauf automatisch übernommen.';
 
   @override
   String get doorDirection => 'Türrichtung';

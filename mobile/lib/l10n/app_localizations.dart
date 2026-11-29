@@ -654,6 +654,18 @@ abstract class AppLocalizations {
   /// **'결제를 확인하는 중이에요…'**
   String get upgradeWaiting;
 
+  /// No description provided for @purchasePendingApproval.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제 승인을 기다리고 있어요. 승인되면 이용권이 자동으로 들어와요.'**
+  String get purchasePendingApproval;
+
+  /// No description provided for @purchasePassArrived.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제가 승인돼 이용권이 들어왔어요. 마을 넓히기에서 쓸 수 있어요.'**
+  String get purchasePassArrived;
+
   /// No description provided for @restorePurchases.
   ///
   /// In ko, this message translates to:
@@ -689,12 +701,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'결제를 완료하지 못했어요. 다시 시도해 주세요.'**
   String get errPurchaseFailed;
-
-  /// No description provided for @errPurchasePending.
-  ///
-  /// In ko, this message translates to:
-  /// **'결제는 됐지만 확인이 늦어지고 있어요. 잠시 후 다시 열면 자동으로 적용돼요.'**
-  String get errPurchasePending;
 
   /// No description provided for @doorDirection.
   ///

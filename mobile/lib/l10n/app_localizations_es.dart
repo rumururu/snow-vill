@@ -318,6 +318,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esperando la aprobación del pago. Tu pase se añadirá automáticamente cuando se apruebe.';
 
   @override
+  String get purchaseWillArrive =>
+      'Cuando se confirme el pago, tu pase se añadirá automáticamente. También puedes intentarlo de nuevo.';
+
+  @override
   String get purchasePassArrived =>
       'Tu pago se aprobó y tu pase ya está aquí. Úsalo en «Ampliar el pueblo».';
 

@@ -106,16 +106,19 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
 
   /// Billing sync, then: if a payment that was awaiting approval has put its pass in the wallet,
   /// say so (the wallet is otherwise only visible in the upgrade sheet).
-  Future<void> _syncPurchases(Future<void> Function(String) sync) async {
+  Future<void> _syncPurchases(
+    Future<void> Function(String) sync, {
+    bool resumed = false,
+  }) async {
     final installId = _installId;
     await sync(installId);
     // The webhook credits the pass some seconds after this sync posts the approved payment
     // (22 s measured on a phone): keep asking for about a minute.
-    await _settle(attempts: 20);
+    await _settle(attempts: 20, always: resumed);
   }
 
   /// Reads the wallet while a pass is awaited and announces the ones that arrived.
-  Future<void> _settle({required int attempts}) async {
+  Future<void> _settle({required int attempts, bool always = false}) async {
     final installId = _installId;
     final api = ref.read(remoteApiProvider);
     if (api == null) return;
@@ -125,6 +128,7 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
           installId,
           () => api.wallet(installId),
           attempts: attempts,
+          always: always,
         );
     final context = _messenger.currentContext;
     if (arrived.isEmpty || context == null || !context.mounted) return;
@@ -161,7 +165,8 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
-      _syncPurchases(ref.read(purchaseServiceProvider).refresh);
+      // Always, with or without a pending mark: an approval can come hours later.
+      _syncPurchases(ref.read(purchaseServiceProvider).refresh, resumed: true);
     }
   }
 

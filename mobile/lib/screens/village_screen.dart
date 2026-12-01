@@ -2304,6 +2304,13 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
       (_credits[_tier] ?? 0) == 0 &&
       ref.read(purchaseServiceProvider).isPending(_installId, _tier);
 
+  /// A purchase of this tier ended without success in the last ten minutes: the wallet is still
+  /// re-read (the payment may have been requested all the same) but nothing is blocked.
+  bool get _checkingPass =>
+      _tier > 0 &&
+      (_credits[_tier] ?? 0) == 0 &&
+      ref.read(purchaseServiceProvider).isChecking(_installId, _tier);
+
   @override
   void initState() {
     super.initState();
@@ -2311,7 +2318,7 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
       if (!_busy) _load();
     });
     _poll = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!_busy && !_loading && _awaitingPass) _load();
+      if (!_busy && !_loading && (_awaitingPass || _checkingPass)) _load();
     });
     _load();
   }
@@ -2333,9 +2340,7 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
     ]);
     if (!mounted) return;
     final credits = results[0] as Map<int, int>;
-    for (final e in credits.entries) {
-      if (e.value > 0) purchases.clearPending(_installId, e.key);
-    }
+    purchases.noteWallet(_installId, credits);
     setState(() {
       _credits = credits;
       _package = results[1] as Package?;
@@ -2404,8 +2409,22 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
             .markPending(_installId, _tier, startedAt);
         setState(() => _busy = false);
       case PurchaseOutcome.cancelled:
+        // Says nothing, but an Ask to Buy request can come back as a cancel: keep checking.
+        ref
+            .read(purchaseServiceProvider)
+            .markChecking(_installId, _tier, startedAt);
         setState(() => _busy = false);
-      case PurchaseOutcome.failed || PurchaseOutcome.unavailable:
+      case PurchaseOutcome.failed:
+        // Not declared a failure: the payment may still be approved.
+        ref
+            .read(purchaseServiceProvider)
+            .markChecking(_installId, _tier, startedAt);
+        setState(() {
+          _busy = false;
+          _status = l.purchaseWillArrive;
+        });
+      case PurchaseOutcome.unavailable:
+        // The store was never reached.
         setState(() {
           _busy = false;
           _error = l.errPurchaseFailed;

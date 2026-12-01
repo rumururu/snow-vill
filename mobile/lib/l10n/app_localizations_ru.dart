@@ -314,6 +314,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ожидаем подтверждения оплаты. Пропуск добавится автоматически после подтверждения.';
 
   @override
+  String get purchaseWillArrive =>
+      'Когда оплата подтвердится, пропуск добавится автоматически. Можно также попробовать ещё раз.';
+
+  @override
   String get purchasePassArrived =>
       'Оплата подтверждена, пропуск добавлен. Используйте его в разделе «Расширить деревню».';
 

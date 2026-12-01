@@ -315,6 +315,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menunggu persetujuan pembayaran. Tiket akan ditambahkan otomatis setelah disetujui.';
 
   @override
+  String get purchaseWillArrive =>
+      'Setelah pembayaran dikonfirmasi, tiket akan ditambahkan otomatis. Kamu juga bisa mencoba lagi.';
+
+  @override
   String get purchasePassArrived =>
       'Pembayaranmu disetujui dan tiketmu sudah masuk. Gunakan di Perluas desa.';
 

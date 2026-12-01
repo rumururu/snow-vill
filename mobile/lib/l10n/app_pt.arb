@@ -91,6 +91,7 @@
   "useCredit": "Usar um passe que você tem",
   "upgradeWaiting": "Confirmando sua compra…",
   "purchasePendingApproval": "Aguardando a aprovação do pagamento. Seu passe será adicionado automaticamente quando for aprovado.",
+  "purchaseWillArrive": "Quando o pagamento for confirmado, seu passe será adicionado automaticamente. Você também pode tentar de novo.",
   "purchasePassArrived": "Seu pagamento foi aprovado e seu passe chegou. Use-o em Ampliar a vila.",
   "restorePurchases": "Restaurar compras",
   "restored": "Compras restauradas.",

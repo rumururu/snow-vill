@@ -306,6 +306,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchasePendingApproval => '正在等待付款批准。批准后，扩建券会自动添加。';
 
   @override
+  String get purchaseWillArrive => '付款确认后，扩建券会自动添加。你也可以再试一次。';
+
+  @override
   String get purchasePassArrived => '付款已批准，扩建券已到账。可在“扩建小镇”中使用。';
 
   @override

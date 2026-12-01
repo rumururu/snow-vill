@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,11 +33,24 @@ PurchaseOutcome outcomeOfError(PurchasesErrorCode code) => switch (code) {
 /// install id, which owns the wallet) + product id; value = when that purchase's payment started. Clears when the
 /// wallet shows the credit, or [ttl] after the payment started (the payment was declined or expired).
 class PendingPurchases {
-  PendingPurchases(this._prefs, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  PendingPurchases(
+    this._prefs, {
+    DateTime Function()? now,
+    this.prefsKey = pendingKey,
+    this.ttl = pendingTtl,
+  }) : _now = now ?? DateTime.now;
 
-  static const prefsKey = 'snowvill.purchasePending.v1';
-  static const ttl = Duration(hours: 72);
+  static const pendingKey = 'snowvill.purchasePending.v1';
+  static const pendingTtl = Duration(hours: 72);
+
+  /// "Checking" marks: a purchase that ended without success (closed sheet, any error). On iOS
+  /// an Ask to Buy request can come back as a cancel or an unclassified error, so for ten
+  /// minutes the wallet is re-read as if it were pending. These never block the buy button.
+  static const checkingKey = 'snowvill.purchaseChecking.v1';
+  static const checkingTtl = Duration(minutes: 10);
+
+  final String prefsKey;
+  final Duration ttl;
 
   final SharedPreferences _prefs;
   final DateTime Function() _now;
@@ -84,7 +98,16 @@ class PendingPurchases {
 }
 
 class PurchaseService {
-  PurchaseService(SharedPreferences prefs) : pending = PendingPurchases(prefs);
+  PurchaseService(SharedPreferences prefs)
+    : _prefs = prefs,
+      pending = PendingPurchases(prefs),
+      checking = PendingPurchases(
+        prefs,
+        prefsKey: PendingPurchases.checkingKey,
+        ttl: PendingPurchases.checkingTtl,
+      );
+
+  final SharedPreferences _prefs;
 
   static const _iosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
   static const _androidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
@@ -92,6 +115,7 @@ class PurchaseService {
   Future<void>? _configuring;
 
   final PendingPurchases pending;
+  final PendingPurchases checking;
   final _changes = StreamController<void>.broadcast();
 
   /// Fires when RevenueCat reports new customer info (e.g. a pending payment completed) or the
@@ -109,10 +133,23 @@ class PurchaseService {
     if (product != null) pending.mark(installId, product, startedAt);
   }
 
+  /// A purchase of [tier] ended without success: watch the wallet for it for ten minutes.
+  void markChecking(String installId, int tier, DateTime startedAt) {
+    final product = tierProduct[tier];
+    if (product != null) checking.mark(installId, product, startedAt);
+  }
+
+  bool isChecking(String installId, int tier) {
+    final product = tierProduct[tier];
+    return product != null && checking.isPending(installId, product);
+  }
+
   /// The wallet shows a credit of [tier]: its pending payment (if any) went through.
   void clearPending(String installId, int tier) {
     final product = tierProduct[tier];
-    if (product != null) pending.clear(installId, product);
+    if (product == null) return;
+    pending.clear(installId, product);
+    checking.clear(installId, product);
   }
 
   List<int> pendingTiers(String installId) => [
@@ -120,34 +157,80 @@ class PurchaseService {
       if (pending.isPending(installId, e.value)) e.key,
   ];
 
+  /// Tiers whose pass may still arrive: pending ones and those being checked.
+  List<int> awaitedTiers(String installId) => [
+    for (final e in tierProduct.entries)
+      if (pending.isPending(installId, e.value) ||
+          checking.isPending(installId, e.value))
+        e.key,
+  ];
+
+  static const walletSeenKey = 'snowvill.walletSeen.v1';
+
+  Map<int, int>? _walletSeen(String installId) {
+    try {
+      final raw = _prefs.getString(walletSeenKey);
+      if (raw == null) return null;
+      final m = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      if (m['id'] != installId) return null;
+      return Map<String, dynamic>.from(
+        m['tiers'] as Map,
+      ).map((k, v) => MapEntry(int.parse(k), (v as num).toInt()));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Records a wallet reading and returns the tiers whose pass has newly arrived: an awaited
+  /// tier that now has a credit, or any tier with more credits than the last reading (a payment
+  /// approved hours later, with no mark left). Clears the marks of every tier with a credit.
+  List<int> noteWallet(String installId, Map<int, int> credits) {
+    final seen = _walletSeen(installId);
+    final awaited = awaitedTiers(installId);
+    final arrived = [
+      for (final e in credits.entries)
+        if (e.value > 0 &&
+            (awaited.contains(e.key) ||
+                (seen != null && e.value > (seen[e.key] ?? 0))))
+          e.key,
+    ];
+    for (final e in credits.entries) {
+      if (e.value > 0) clearPending(installId, e.key);
+    }
+    _prefs.setString(
+      walletSeenKey,
+      jsonEncode({
+        'id': installId,
+        'tiers': {for (final e in credits.entries) '${e.key}': e.value},
+      }),
+    );
+    return arrived;
+  }
+
   bool _settling = false;
 
   /// App start / foreground, outside the upgrade sheet: reads the wallet ([attempts] times,
   /// [gap] apart, because the webhook credits a little after the store reports the payment) and
   /// returns the tiers whose awaited pass has arrived, clearing their pending marks. Empty when
   /// nothing is awaited (the wallet is then not read at all) or nothing has arrived yet.
+  /// [always] reads the wallet once even when nothing is awaited (foreground return: an approval
+  /// can come hours after any mark has expired).
   Future<List<int>> settlePending(
     String installId,
     Future<Map<int, int>> Function() wallet, {
     int attempts = 1,
     Duration gap = const Duration(seconds: 3),
+    bool always = false,
   }) async {
     if (_settling) return const [];
     _settling = true;
     try {
       for (var i = 0; i < attempts; i++) {
-        final waiting = pendingTiers(installId);
-        if (waiting.isEmpty) return const [];
+        final waiting = awaitedTiers(installId);
+        if (waiting.isEmpty && !(always && i == 0)) return const [];
         try {
-          final credits = await wallet();
-          final arrived = [
-            for (final t in waiting)
-              if ((credits[t] ?? 0) > 0) t,
-          ];
+          final arrived = noteWallet(installId, await wallet());
           if (arrived.isNotEmpty) {
-            for (final t in arrived) {
-              clearPending(installId, t);
-            }
             _changes.add(null);
             return arrived;
           }
@@ -241,7 +324,13 @@ class PurchaseService {
       await Purchases.purchase(PurchaseParams.package(package));
       return PurchaseOutcome.purchased;
     } on PlatformException catch (e) {
-      return outcomeOfError(PurchasesErrorHelper.getErrorCode(e));
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      debugPrint('purchase ended without success: ${code.index} ${e.code}');
+      return outcomeOfError(code);
+    } catch (e) {
+      // Not a store error code: still not proof that no payment was requested.
+      debugPrint('purchase threw ${e.runtimeType}');
+      return PurchaseOutcome.failed;
     }
   }
 

@@ -91,6 +91,7 @@
   "useCredit": "Pakai tiket yang kamu punya",
   "upgradeWaiting": "Mengonfirmasi pembelian…",
   "purchasePendingApproval": "Menunggu persetujuan pembayaran. Tiket akan ditambahkan otomatis setelah disetujui.",
+  "purchaseWillArrive": "Setelah pembayaran dikonfirmasi, tiket akan ditambahkan otomatis. Kamu juga bisa mencoba lagi.",
   "purchasePassArrived": "Pembayaranmu disetujui dan tiketmu sudah masuk. Gunakan di Perluas desa.",
   "restorePurchases": "Pulihkan pembelian",
   "restored": "Pembelian dipulihkan.",

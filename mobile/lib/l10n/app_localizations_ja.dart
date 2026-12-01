@@ -308,6 +308,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get purchasePendingApproval => '支払いの承認を待っています。承認されると利用券が自動で追加されます。';
 
   @override
+  String get purchaseWillArrive => '支払いが確認されると利用券が自動で追加されます。もう一度試すこともできます。';
+
+  @override
   String get purchasePassArrived => '支払いが承認され、利用券が届きました。「村を広げる」で使えます。';
 
   @override

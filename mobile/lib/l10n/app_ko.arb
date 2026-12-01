@@ -181,6 +181,7 @@
   "useCredit": "보유한 이용권으로 넓히기",
   "upgradeWaiting": "결제를 확인하는 중이에요…",
   "purchasePendingApproval": "결제 승인을 기다리고 있어요. 승인되면 이용권이 자동으로 들어와요.",
+  "purchaseWillArrive": "결제가 확인되면 이용권이 자동으로 들어와요. 다시 시도할 수도 있어요.",
   "purchasePassArrived": "결제가 승인돼 이용권이 들어왔어요. 마을 넓히기에서 쓸 수 있어요.",
   "restorePurchases": "구매 복원",
   "restored": "구매 내역을 다시 불러왔어요.",

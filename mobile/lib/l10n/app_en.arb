@@ -91,6 +91,7 @@
   "useCredit": "Use a pass you own",
   "upgradeWaiting": "Confirming your purchase…",
   "purchasePendingApproval": "Waiting for payment approval. Your pass will be added automatically once it's approved.",
+  "purchaseWillArrive": "Once the payment is confirmed, your pass is added automatically. You can also try again.",
   "purchasePassArrived": "Your payment was approved and your pass is here. Use it in Grow the village.",
   "restorePurchases": "Restore purchases",
   "restored": "Purchases restored.",

@@ -318,6 +318,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Paiement en attente d\'approbation. Ton pass sera ajouté automatiquement une fois approuvé.';
 
   @override
+  String get purchaseWillArrive =>
+      'Dès que le paiement est confirmé, ton pass est ajouté automatiquement. Tu peux aussi réessayer.';
+
+  @override
   String get purchasePassArrived =>
       'Ton paiement est approuvé et ton pass est arrivé. Utilise-le dans « Agrandir le village ».';
 

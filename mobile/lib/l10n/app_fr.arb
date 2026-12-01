@@ -91,6 +91,7 @@
   "useCredit": "Utiliser un de tes pass",
   "upgradeWaiting": "Confirmation de l'achat…",
   "purchasePendingApproval": "Paiement en attente d'approbation. Ton pass sera ajouté automatiquement une fois approuvé.",
+  "purchaseWillArrive": "Dès que le paiement est confirmé, ton pass est ajouté automatiquement. Tu peux aussi réessayer.",
   "purchasePassArrived": "Ton paiement est approuvé et ton pass est arrivé. Utilise-le dans « Agrandir le village ».",
   "restorePurchases": "Restaurer les achats",
   "restored": "Achats restaurés.",

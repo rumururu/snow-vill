@@ -91,6 +91,7 @@
   "useCredit": "Vorhandenen Pass nutzen",
   "upgradeWaiting": "Kauf wird bestätigt…",
   "purchasePendingApproval": "Zahlung wartet auf Freigabe. Dein Pass wird nach der Freigabe automatisch hinzugefügt.",
+  "purchaseWillArrive": "Sobald die Zahlung bestätigt ist, wird dein Pass automatisch hinzugefügt. Du kannst es auch erneut versuchen.",
   "purchasePassArrived": "Deine Zahlung wurde freigegeben und dein Pass ist da. Nutze ihn unter „Dorf vergrößern“.",
   "restorePurchases": "Käufe wiederherstellen",
   "restored": "Käufe wiederhergestellt.",

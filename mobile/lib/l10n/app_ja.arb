@@ -91,6 +91,7 @@
   "useCredit": "持っている利用券で広げる",
   "upgradeWaiting": "購入を確認しています…",
   "purchasePendingApproval": "支払いの承認を待っています。承認されると利用券が自動で追加されます。",
+  "purchaseWillArrive": "支払いが確認されると利用券が自動で追加されます。もう一度試すこともできます。",
   "purchasePassArrived": "支払いが承認され、利用券が届きました。「村を広げる」で使えます。",
   "restorePurchases": "購入を復元",
   "restored": "購入履歴を復元しました。",

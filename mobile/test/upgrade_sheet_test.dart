@@ -249,18 +249,44 @@ void main() {
     expect(find.byType(ErrorBox), findsNothing);
     expect(buyEnabled(tester), isTrue);
     expect(purchases.isPending(_installId, 1), isFalse);
+    expect(purchases.isChecking(_installId, 1), isTrue);
     await unmount(tester);
   });
 
-  testWidgets('a failed purchase shows the error, not the pending notice', (
-    tester,
-  ) async {
+  testWidgets('cancel that was really an Ask to Buy request: the pass arriving '
+      'later shows up without a restart', (tester) async {
+    await pumpScreen(tester, PurchaseOutcome.cancelled);
+    await openSheet(tester);
+    await tapBuy(tester);
+    expect(find.byKey(_useKey), findsNothing);
+    passes = 1;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.byKey(_useKey), findsOneWidget);
+    expect(purchases.isChecking(_installId, 1), isFalse);
+    await unmount(tester);
+  });
+
+  testWidgets('an error is not declared a failure: neutral line, buy stays '
+      'open, the wallet is still watched', (tester) async {
     await pumpScreen(tester, PurchaseOutcome.failed);
     await openSheet(tester);
     await tapBuy(tester);
     expect(find.byKey(_pendingKey), findsNothing);
-    expect(find.byType(ErrorBox), findsOneWidget);
+    expect(find.byType(ErrorBox), findsNothing);
+    expect(
+      find.text(
+        'Once the payment is confirmed, your pass is added automatically. '
+        'You can also try again.',
+      ),
+      findsOneWidget,
+    );
     expect(buyEnabled(tester), isTrue);
+    expect(purchases.isChecking(_installId, 1), isTrue);
+    passes = 1;
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.byKey(_useKey), findsOneWidget);
     await unmount(tester);
   });
 }

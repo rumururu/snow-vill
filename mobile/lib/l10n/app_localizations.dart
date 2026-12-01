@@ -660,6 +660,12 @@ abstract class AppLocalizations {
   /// **'결제 승인을 기다리고 있어요. 승인되면 이용권이 자동으로 들어와요.'**
   String get purchasePendingApproval;
 
+  /// No description provided for @purchaseWillArrive.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제가 확인되면 이용권이 자동으로 들어와요. 다시 시도할 수도 있어요.'**
+  String get purchaseWillArrive;
+
   /// No description provided for @purchasePassArrived.
   ///
   /// In ko, this message translates to:

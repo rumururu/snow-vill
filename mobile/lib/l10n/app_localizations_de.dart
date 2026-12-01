@@ -319,6 +319,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zahlung wartet auf Freigabe. Dein Pass wird nach der Freigabe automatisch hinzugefügt.';
 
   @override
+  String get purchaseWillArrive =>
+      'Sobald die Zahlung bestätigt ist, wird dein Pass automatisch hinzugefügt. Du kannst es auch erneut versuchen.';
+
+  @override
   String get purchasePassArrived =>
       'Deine Zahlung wurde freigegeben und dein Pass ist da. Nutze ihn unter „Dorf vergrößern“.';
 

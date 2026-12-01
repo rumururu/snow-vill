@@ -308,6 +308,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get purchasePendingApproval => '결제 승인을 기다리고 있어요. 승인되면 이용권이 자동으로 들어와요.';
 
   @override
+  String get purchaseWillArrive => '결제가 확인되면 이용권이 자동으로 들어와요. 다시 시도할 수도 있어요.';
+
+  @override
   String get purchasePassArrived => '결제가 승인돼 이용권이 들어왔어요. 마을 넓히기에서 쓸 수 있어요.';
 
   @override

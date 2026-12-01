@@ -142,10 +142,32 @@ void main() {
     await wait(tester, 10);
   });
 
-  testWidgets('nothing awaited → the wallet is never read', (tester) async {
-    creditAfter = 0;
+  testWidgets('no pending record: returning to the foreground still reads the '
+      'wallet, and a pass approved meanwhile is announced', (tester) async {
+    creditAfter = 200;
     await pumpApp(tester, awaited: false);
-    await wait(tester, 120);
+    await wait(tester, 60);
     expect(walletReads, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await wait(tester, 2);
+    expect(walletReads, 1, reason: 'read on every return');
+    expect(find.text(_notice), findsNothing);
+    await wait(tester, 200);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await wait(tester, 2);
+    expect(find.text(_notice), findsOneWidget);
+    await wait(tester, 10);
   });
+
+  testWidgets(
+    'nothing awaited → the wallet is never read while the app just stays open',
+    (tester) async {
+      creditAfter = 0;
+      await pumpApp(tester, awaited: false);
+      await wait(tester, 120);
+      expect(walletReads, 0);
+    },
+  );
 }

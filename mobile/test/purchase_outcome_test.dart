@@ -31,6 +31,96 @@ void main() {
     );
   });
 
+  test('every error code: only 20 blocks as pending, only 1 is silent, '
+      'none of the rest is proof that nothing was paid', () {
+    for (final code in PurchasesErrorCode.values) {
+      final expected = switch (code.index) {
+        20 => PurchaseOutcome.pending,
+        1 => PurchaseOutcome.cancelled,
+        _ => PurchaseOutcome.failed,
+      };
+      expect(outcomeOfError(code), expected, reason: '$code');
+    }
+    expect(PurchasesErrorCode.paymentPendingError.index, 20);
+    expect(PurchasesErrorCode.purchaseCancelledError.index, 1);
+  });
+
+  group('checking after a purchase that ended without success', () {
+    const me = '00000000-0000-4000-8000-000000000001';
+
+    test(
+      'watched for ten minutes, never blocks, pass arriving is noticed',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final s = PurchaseService(prefs);
+        s.markChecking(me, 1, DateTime.now());
+        expect(s.isChecking(me, 1), isTrue);
+        expect(s.isPending(me, 1), isFalse, reason: 'the button stays open');
+        expect(s.awaitedTiers(me), [1]);
+        expect(await s.settlePending(me, () async => {1: 0}), isEmpty);
+        expect(await s.settlePending(me, () async => {1: 1}), [1]);
+        expect(s.isChecking(me, 1), isFalse);
+      },
+    );
+
+    test('the mark is gone after ten minutes', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final started = DateTime(2026, 12, 1, 22);
+      var now = started;
+      final c = PendingPurchases(
+        prefs,
+        now: () => now,
+        prefsKey: PendingPurchases.checkingKey,
+        ttl: PendingPurchases.checkingTtl,
+      );
+      c.mark(me, 'snowvillage_big_village', started);
+      now = started.add(const Duration(minutes: 9, seconds: 59));
+      expect(c.isPending(me, 'snowvillage_big_village'), isTrue);
+      now = started.add(const Duration(minutes: 10));
+      expect(c.isPending(me, 'snowvillage_big_village'), isFalse);
+    });
+
+    test(
+      'no mark at all: a foreground read still notices a pass that was not '
+      'there at the last reading, and an unused pass is not announced twice',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final s = PurchaseService(prefs);
+        var reads = 0;
+        Future<Map<int, int>> wallet(int n) async {
+          reads++;
+          return {1: n};
+        }
+
+        expect(await s.settlePending(me, () => wallet(0)), isEmpty);
+        expect(reads, 0, reason: 'not read unless asked to');
+        expect(
+          await s.settlePending(me, () => wallet(0), always: true),
+          isEmpty,
+        );
+        expect(reads, 1);
+        expect(await s.settlePending(me, () => wallet(1), always: true), [1]);
+        expect(
+          await s.settlePending(me, () => wallet(1), always: true),
+          isEmpty,
+        );
+      },
+    );
+
+    test('the first reading on a device announces nothing', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final s = PurchaseService(prefs);
+      expect(
+        await s.settlePending(me, () async => {2: 1}, always: true),
+        isEmpty,
+      );
+    });
+  });
+
   group('pending purchases on the device', () {
     const me = '00000000-0000-4000-8000-000000000001';
     const other = '00000000-0000-4000-8000-000000000002';
@@ -82,7 +172,7 @@ void main() {
       expect(store().isPending(me, 'snowvillage_expand_2'), isTrue);
       now = now.add(const Duration(seconds: 1));
       expect(store().isPending(me, 'snowvillage_expand_2'), isFalse);
-      expect(prefs.getString(PendingPurchases.prefsKey), isNull);
+      expect(prefs.getString(PendingPurchases.pendingKey), isNull);
     });
   });
 

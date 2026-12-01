@@ -317,6 +317,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aguardando a aprovação do pagamento. Seu passe será adicionado automaticamente quando for aprovado.';
 
   @override
+  String get purchaseWillArrive =>
+      'Quando o pagamento for confirmado, seu passe será adicionado automaticamente. Você também pode tentar de novo.';
+
+  @override
   String get purchasePassArrived =>
       'Seu pagamento foi aprovado e seu passe chegou. Use-o em Ampliar a vila.';
 

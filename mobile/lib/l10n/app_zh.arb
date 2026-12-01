@@ -91,6 +91,7 @@
   "useCredit": "使用已有的扩建券",
   "upgradeWaiting": "正在确认购买…",
   "purchasePendingApproval": "正在等待付款批准。批准后，扩建券会自动添加。",
+  "purchaseWillArrive": "付款确认后，扩建券会自动添加。你也可以再试一次。",
   "purchasePassArrived": "付款已批准，扩建券已到账。可在“扩建小镇”中使用。",
   "restorePurchases": "恢复购买",
   "restored": "已恢复购买记录。",

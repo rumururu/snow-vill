@@ -200,6 +200,12 @@ class PurchaseService {
   /// open screen re-reads the wallet. Also configures the SDK if that failed at app start.
   Future<void> refresh(String installId) async {
     if (!await _ensure(installId)) return;
+    try {
+      // getCustomerInfo answers from a ~5 minute cache in the foreground.
+      await Purchases.invalidateCustomerInfoCache();
+    } on PlatformException {
+      // Best effort.
+    }
     await _syncCustomerInfo();
     _changes.add(null);
   }

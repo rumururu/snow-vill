@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -82,6 +84,9 @@ final _router = GoRouter(
   ],
 );
 
+/// How often the wallet is re-read while the app is open and a pass is awaited.
+const pendingPollGap = Duration(seconds: 30);
+
 class SnowVillageApp extends ConsumerStatefulWidget {
   const SnowVillageApp({super.key, this.locale});
 
@@ -96,12 +101,22 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
     with WidgetsBindingObserver {
   String get _installId => ref.read(identityProvider).installId;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+  Timer? _poll;
+  bool _foreground = true;
 
   /// Billing sync, then: if a payment that was awaiting approval has put its pass in the wallet,
   /// say so (the wallet is otherwise only visible in the upgrade sheet).
   Future<void> _syncPurchases(Future<void> Function(String) sync) async {
     final installId = _installId;
     await sync(installId);
+    // The webhook credits the pass some seconds after this sync posts the approved payment
+    // (22 s measured on a phone): keep asking for about a minute.
+    await _settle(attempts: 20);
+  }
+
+  /// Reads the wallet while a pass is awaited and announces the ones that arrived.
+  Future<void> _settle({required int attempts}) async {
+    final installId = _installId;
     final api = ref.read(remoteApiProvider);
     if (api == null) return;
     final arrived = await ref
@@ -109,9 +124,7 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
         .settlePending(
           installId,
           () => api.wallet(installId),
-          // The webhook credits the pass some seconds after this sync posts the approved
-          // payment (22 s measured on a phone): keep asking for about a minute.
-          attempts: 20,
+          attempts: attempts,
         );
     final context = _messenger.currentContext;
     if (arrived.isEmpty || context == null || !context.mounted) return;
@@ -130,16 +143,23 @@ class _SnowVillageAppState extends ConsumerState<SnowVillageApp>
     // Billing at app start, not only in the upgrade sheet: purchases approved while the app was
     // closed get acknowledged and credited (Play refunds unacknowledged ones after 3 days).
     _syncPurchases(ref.read(purchaseServiceProvider).start);
+    // A payment approved while the app stays open, later than that first minute: keep checking
+    // for as long as a pass is awaited (settlePending does nothing otherwise).
+    _poll = Timer.periodic(pendingPollGap, (_) {
+      if (_foreground) _settle(attempts: 1);
+    });
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
       _syncPurchases(ref.read(purchaseServiceProvider).refresh);
     }

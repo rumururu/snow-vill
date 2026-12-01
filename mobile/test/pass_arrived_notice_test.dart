@@ -30,6 +30,7 @@ void main() {
   /// Seconds after app start at which the webhook credits the tier 2 pass (null = never).
   int? creditAfter;
   late DateTime started;
+  var walletReads = 0;
 
   Future<_NoStore> pumpApp(WidgetTester tester, {required bool awaited}) async {
     SharedPreferences.setMockInitialValues({
@@ -44,7 +45,7 @@ void main() {
     final purchases = _NoStore(prefs);
     if (awaited) purchases.markPending(_installId, 2, DateTime.now());
     started = tester.binding.clock.now();
-    var walletReads = 0;
+    walletReads = 0;
     final api = RemoteApi(
       const RemoteConfig(url: 'https://p.supabase.co', anonKey: 'anon'),
       client: MockClient((req) async {
@@ -112,18 +113,39 @@ void main() {
     expect(find.text(_notice), findsNothing);
   });
 
-  testWidgets('pass arrives after returning to the foreground → notice', (
-    tester,
-  ) async {
+  testWidgets('approved minutes later while the app stays open → notice '
+      'without a restart', (tester) async {
     creditAfter = 300;
     final purchases = await pumpApp(tester, awaited: true);
-    await wait(tester, 400);
-    expect(find.text(_notice), findsNothing, reason: 'the app stopped asking');
+    await wait(tester, 299);
+    expect(find.text(_notice), findsNothing);
+    // Past the first minute the wallet is re-read every 30 s: at 300 s here.
+    await wait(tester, 3);
+    expect(find.text(_notice), findsOneWidget);
+    expect(purchases.isPending(_installId, 2), isFalse);
+    await wait(tester, 10);
+  });
+
+  testWidgets('in the background the wallet is not polled; returning to the '
+      'foreground reads it → notice', (tester) async {
+    creditAfter = 300;
+    final purchases = await pumpApp(tester, awaited: true);
+    await wait(tester, 100);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await wait(tester, 300);
+    expect(find.text(_notice), findsNothing);
+    expect(purchases.isPending(_installId, 2), isTrue);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await wait(tester, 3);
     expect(find.text(_notice), findsOneWidget);
     expect(purchases.isPending(_installId, 2), isFalse);
     await wait(tester, 10);
+  });
+
+  testWidgets('nothing awaited → the wallet is never read', (tester) async {
+    creditAfter = 0;
+    await pumpApp(tester, awaited: false);
+    await wait(tester, 120);
+    expect(walletReads, 0);
   });
 }

@@ -181,6 +181,12 @@ class PurchaseService {
     }
   }
 
+  /// Something the owner should open the upgrade sheet for: a payment awaiting approval, or a
+  /// pass in the wallet (as of the last reading) that hasn't been used.
+  bool needsAttention(String installId) =>
+      pendingTiers(installId).isNotEmpty ||
+      (_walletSeen(installId)?.values.any((n) => n > 0) ?? false);
+
   /// Records a wallet reading and returns the tiers whose pass has newly arrived: an awaited
   /// tier that now has a credit, or any tier with more credits than the last reading (a payment
   /// approved hours later, with no mark left). Clears the marks of every tier with a credit.

@@ -24,6 +24,7 @@ const _installId = '00000000-0000-4000-8000-000000000000';
 const _pendingText =
     "Waiting for payment approval. Your pass will be added automatically once it's approved.";
 
+const _dotKey = ValueKey('expand-dot');
 const _buyKey = ValueKey('buy-upgrade');
 const _useKey = ValueKey('use-credit');
 const _pendingKey = ValueKey('purchase-pending');
@@ -196,7 +197,9 @@ void main() {
     expect(find.byType(ErrorBox), findsNothing);
     expect(purchases.isPending(_installId, 1), isTrue);
 
+    expect(find.byKey(_dotKey), findsNothing, reason: 'nothing to see yet');
     await closeSheet(tester);
+    expect(find.byKey(_dotKey), findsOneWidget, reason: 'payment awaited');
     await openSheet(tester);
     expect(find.byKey(_pendingKey), findsOneWidget);
     expect(buyEnabled(tester), isFalse);
@@ -210,6 +213,29 @@ void main() {
     expect(find.byKey(_pendingKey), findsNothing);
     expect(purchases.isPending(_installId, 1), isFalse);
     expect(purchases.buys, 1);
+    Navigator.of(tester.element(find.byKey(_useKey))).pop();
+    await settle(tester);
+    expect(find.byKey(_dotKey), findsOneWidget, reason: 'unused pass');
+    await unmount(tester);
+  });
+
+  testWidgets('the + button: 48 px touch area, no dot when nothing is awaited, '
+      'fits a 320 px wide screen', (tester) async {
+    await pumpScreen(tester, PurchaseOutcome.cancelled);
+    final plus = find.byKey(const ValueKey('expand-plus'));
+    expect(tester.getSize(plus), const Size(48, 48));
+    expect(find.byKey(_dotKey), findsNothing);
+    // 320 × 667: the + row and the sheet's district cards both fit.
+    tester.view.physicalSize = const Size(960, 2000);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(plus), const Size(48, 48));
+    purchases.markPending(_installId, 1, DateTime.now());
+    await openSheet(tester);
+    expect(tester.takeException(), isNull);
+    await closeSheet(tester);
+    expect(find.byKey(_dotKey), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await unmount(tester);
   });
 

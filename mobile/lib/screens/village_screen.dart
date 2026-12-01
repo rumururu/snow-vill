@@ -188,8 +188,20 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   VillageNews? _news;
   Timer? _newsTimer;
 
+  StreamSubscription<void>? _purchaseChanges;
+
+  @override
+  void initState() {
+    super.initState();
+    // A pass arriving while this screen shows (app root wallet check) lights the + button's dot.
+    _purchaseChanges = ref.read(purchaseServiceProvider).changes.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   @override
   void dispose() {
+    _purchaseChanges?.cancel();
     _newsTimer?.cancel();
     super.dispose();
   }
@@ -517,6 +529,8 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       builder: (_) =>
           _UpgradeSheet(village: v, geometry: g, district: district),
     );
+    // The + button's dot follows what happened in the sheet (pending payment, unused pass).
+    if (mounted) setState(() {});
     if (opened != null && mounted) {
       final lang = Localizations.localeOf(context).languageCode;
       final d = g.districts[opened];
@@ -798,39 +812,69 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                       ),
                     ),
                   ),
-                  if (village.canUpgrade) ...[
-                    const SizedBox(width: 4),
+                  if (village.canUpgrade)
+                    // 48 × 48 touch area around the 32 px circle (it takes the gaps on both sides).
                     Semantics(
                       button: true,
                       label: l.growBig,
                       excludeSemantics: true,
-                      child: Material(
+                      child: InkResponse(
                         key: const ValueKey('expand-plus'),
-                        color: Colors.white,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => _openUpgrade(village),
-                          child: const SizedBox(
-                            width: 32,
-                            height: 32,
-                            child: Center(
-                              child: Text(
-                                '+',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1,
-                                  color: SvColors.night,
+                        radius: 24,
+                        onTap: () => _openUpgrade(village),
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                alignment: Alignment.center,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Text(
+                                  '+',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1,
+                                    color: SvColors.night,
+                                  ),
                                 ),
                               ),
-                            ),
+                              // A payment awaiting approval or a pass not used yet: both are
+                              // otherwise only visible inside the sheet.
+                              if (ref
+                                  .read(purchaseServiceProvider)
+                                  .needsAttention(identity.installId))
+                                Positioned(
+                                  top: 7,
+                                  right: 7,
+                                  child: Container(
+                                    key: const ValueKey('expand-dot'),
+                                    width: 11,
+                                    height: 11,
+                                    decoration: BoxDecoration(
+                                      color: SvColors.glow,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: SvColors.night,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(width: 8),
+                    )
+                  else
+                    const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       village.isFull
@@ -2433,8 +2477,11 @@ class _UpgradeSheetState extends ConsumerState<_UpgradeSheet> {
   }
 
   Widget _districtName(String name) {
+    // Two lines at most: on a 320 px wide screen a third line overflowed the fixed-height card.
     final text = Text(
       name,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
       style: const TextStyle(
         fontWeight: FontWeight.w700,
         color: SvColors.night,

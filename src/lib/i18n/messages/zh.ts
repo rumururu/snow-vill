@@ -1,4 +1,5 @@
 import type { Messages } from "./types";
+import coach from "../coach/zh.json";
 
 export const zh: Messages = {
   // Common
@@ -368,4 +369,5 @@ export const zh: Messages = {
   "snowman.needHouse": "入住后就能一起滚",
   "snowman.failed": "没能滚动雪球，请稍后再试。",
   "snowman.mapLabel": "雪人（已滚{count}次）",
+  ...coach,
 };

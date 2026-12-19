@@ -215,5 +215,10 @@
   "snowmanRolled": "今天已经滚过了 · 明天再来吧",
   "snowmanNeedHouse": "入住后就能一起滚",
   "snowmanFailed": "没能滚动雪球，请稍后再试。",
-  "snowmanMapLabel": "雪人（已滚{count}次）"
+  "snowmanMapLabel": "雪人（已滚{count}次）",
+  "coachCreate": "点这里，创建我们的小镇",
+  "coachClaim": "点这里，在小镇建我的房子",
+  "coachInvite": "点这里，给朋友发送邀请链接",
+  "coachFrame": "点一下发光的房子，就能看到照片和留言",
+  "coachSkip": "跳过"
 }

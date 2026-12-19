@@ -764,4 +764,20 @@ class AppLocalizationsId extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return 'Manusia salju (digulingkan $count kali)';
   }
+
+  @override
+  String get coachCreate => 'Ketuk di sini untuk membuat desa kita';
+
+  @override
+  String get coachClaim => 'Ketuk di sini untuk membangun rumahmu di desa';
+
+  @override
+  String get coachInvite => 'Ketuk di sini untuk kirim link undangan ke teman';
+
+  @override
+  String get coachFrame =>
+      'Ketuk rumah yang bersinar. Foto dan pesan akan terbuka';
+
+  @override
+  String get coachSkip => 'Lewati';
 }

@@ -1,4 +1,5 @@
 import type { Messages } from "./types";
+import coach from "../coach/en.json";
 
 export const en: Messages = {
   // Common
@@ -377,4 +378,5 @@ export const en: Messages = {
   "snowman.needHouse": "Move in to help roll it",
   "snowman.failed": "Couldn't roll the snowball. Please try again in a moment.",
   "snowman.mapLabel": "Snowman (rolled {count} times)",
+  ...coach,
 };

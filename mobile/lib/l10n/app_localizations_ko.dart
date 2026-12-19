@@ -745,4 +745,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return '눈사람 (눈덩이 $count번 굴림)';
   }
+
+  @override
+  String get coachCreate => '여기를 눌러 우리 마을을 만들어요';
+
+  @override
+  String get coachClaim => '여기를 눌러 마을에 내 집을 지어요';
+
+  @override
+  String get coachInvite => '여기를 눌러 친구에게 초대 링크를 보내요';
+
+  @override
+  String get coachFrame => '빛나는 집을 눌러 보세요. 사진과 한마디가 열려요';
+
+  @override
+  String get coachSkip => '건너뛰기';
 }

@@ -781,4 +781,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return 'Boneco de neve (rolado $count vezes)';
   }
+
+  @override
+  String get coachCreate => 'Toque aqui para criar a sua vila';
+
+  @override
+  String get coachClaim => 'Toque aqui para construir sua casa na vila';
+
+  @override
+  String get coachInvite => 'Toque aqui para enviar o convite aos amigos';
+
+  @override
+  String get coachFrame => 'Toque na casa brilhante: foto e recado vão abrir';
+
+  @override
+  String get coachSkip => 'Pular';
 }

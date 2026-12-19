@@ -215,5 +215,10 @@
   "snowmanRolled": "Ya la rodaste hoy · Vuelve mañana",
   "snowmanNeedHouse": "Múdate para ayudar a rodarla",
   "snowmanFailed": "No se pudo rodar la bola. Inténtalo de nuevo en un momento.",
-  "snowmanMapLabel": "Muñeco de nieve (rodado {count} veces)"
+  "snowmanMapLabel": "Muñeco de nieve (rodado {count} veces)",
+  "coachCreate": "Toca aquí para crear nuestro pueblo",
+  "coachClaim": "Toca aquí para construir tu casa en el pueblo",
+  "coachInvite": "Toca aquí para enviar el enlace de invitación",
+  "coachFrame": "Toca la casa que brilla. Se abrirá la foto y el mensaje",
+  "coachSkip": "Omitir"
 }

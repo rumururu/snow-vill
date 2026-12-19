@@ -215,5 +215,10 @@
   "snowmanRolled": "You rolled it today · Come back tomorrow",
   "snowmanNeedHouse": "Move in to help roll it",
   "snowmanFailed": "Couldn't roll the snowball. Please try again in a moment.",
-  "snowmanMapLabel": "Snowman (rolled {count} times)"
+  "snowmanMapLabel": "Snowman (rolled {count} times)",
+  "coachCreate": "Tap here to create our village",
+  "coachClaim": "Tap here to build your house in the village",
+  "coachInvite": "Tap here to send friends an invite link",
+  "coachFrame": "Tap the glowing house to open a photo and message",
+  "coachSkip": "Skip"
 }

@@ -215,5 +215,10 @@
   "snowmanRolled": "今日は転がしました · また明日転がしてね",
   "snowmanNeedHouse": "入居すると一緒に転がせます",
   "snowmanFailed": "雪玉を転がせませんでした。しばらくしてからもう一度お試しください。",
-  "snowmanMapLabel": "雪だるま（{count}回転がした）"
+  "snowmanMapLabel": "雪だるま（{count}回転がした）",
+  "coachCreate": "ここをタップして、わたしたちの村をつくろう",
+  "coachClaim": "ここをタップして、村にわたしの家をたてよう",
+  "coachInvite": "ここをタップして、友だちに招待リンクを送ろう",
+  "coachFrame": "光る家をタップしてみてね。写真とひとことが開くよ",
+  "coachSkip": "スキップ"
 }

@@ -10,12 +10,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data/auth_service.dart';
+import 'data/identity_store.dart';
 import 'data/push_service.dart';
 import 'data/remote_api.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/create_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/village_screen.dart';
+import 'state/coach.dart';
 import 'state/providers.dart';
 import 'ui/common.dart';
 
@@ -28,6 +30,10 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
   }
   final prefs = await SharedPreferences.getInstance();
+  await CoachNotifier.settleForExistingUser(
+    prefs,
+    IdentityStore(prefs).load().villages.isNotEmpty,
+  );
   final auth = await _initAuth();
   await PushService.init();
   // A tapped "friend moved in" notification opens that village.

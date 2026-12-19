@@ -475,5 +475,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "coachCreate": "여기를 눌러 우리 마을을 만들어요",
+  "coachClaim": "여기를 눌러 마을에 내 집을 지어요",
+  "coachInvite": "여기를 눌러 친구에게 초대 링크를 보내요",
+  "coachFrame": "빛나는 집을 눌러 보세요. 사진과 한마디가 열려요",
+  "coachSkip": "건너뛰기"
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/models.dart';
+import '../ui/coach.dart';
 import 'geometry.dart';
 import 'village_events.dart';
 import 'weather.dart';
@@ -56,7 +57,11 @@ class VillageMapView extends StatefulWidget {
     this.interactive = true,
     this.edit,
     this.events,
+    this.coachSlot,
   });
+
+  /// First-visit guide: a glowing ring around this lot's house (tap it to open the frame); null = none.
+  final int? coachSlot;
 
   /// Event buttons, effects, deep night and the snowman (null = none, e.g. decorative maps).
   final MapEvents? events;
@@ -1036,6 +1041,27 @@ class _VillageMapViewState extends State<VillageMapView> {
           ),
         );
       }
+    }
+
+    if (widget.coachSlot case final slot?
+        when slot < g.lots.length && widget.edit == null) {
+      final lot = g.lots[slot];
+      final c = w(project(lot.i, lot.j, lot.z));
+      layers.add(
+        Positioned(
+          left: c.dx - tile * 0.95,
+          top: c.dy - tile * 1.9,
+          width: tile * 1.9,
+          height: tile * 2.25,
+          child: const IgnorePointer(
+            child: CoachPulse(
+              key: ValueKey('coach-house'),
+              shape: OvalBorder(),
+              scale: 2.5,
+            ),
+          ),
+        ),
+      );
     }
 
     if (events != null) layers.addAll(_effects(world, v, events));

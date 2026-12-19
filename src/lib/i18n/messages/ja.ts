@@ -1,4 +1,5 @@
 import type { Messages } from "./types";
+import coach from "../coach/ja.json";
 
 export const ja: Messages = {
   // Common
@@ -368,4 +369,5 @@ export const ja: Messages = {
   "snowman.needHouse": "入居すると一緒に転がせます",
   "snowman.failed": "雪玉を転がせませんでした。しばらくしてからもう一度お試しください。",
   "snowman.mapLabel": "雪だるま（{count}回転がした）",
+  ...coach,
 };

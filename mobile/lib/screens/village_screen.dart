@@ -20,7 +20,9 @@ import '../scene/geometry.dart' as geo;
 import '../scene/village_events.dart';
 import '../scene/village_scene.dart';
 import '../scene/weather.dart';
+import '../state/coach.dart';
 import '../state/providers.dart';
+import '../ui/coach.dart';
 import '../ui/common.dart';
 import 'account_sheet.dart';
 import 'snowman_sheet.dart';
@@ -348,6 +350,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
       return;
     }
     final r = result as ({House house, String? photoError});
+    ref.read(coachProvider.notifier).done(CoachStep.claim);
     _draft.reset();
     setState(() => _ignite = r.house.slot);
     Timer(
@@ -371,6 +374,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   }
 
   Future<void> _openFrame(Village v, House house) async {
+    ref.read(coachProvider.notifier).done(CoachStep.frame);
     final identity = ref.read(identityProvider);
     final result = await showModalBottomSheet<Object>(
       context: context,
@@ -419,6 +423,7 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
   }
 
   Future<void> _openInvite(Village v) async {
+    ref.read(coachProvider.notifier).done(CoachStep.invite);
     final l = AppLocalizations.of(context);
     final url = inviteUrl(v.id);
     final weather = switch (snowLevel(DateTime.now())) {
@@ -786,6 +791,20 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
           .where((h) => h.id == myHouseId)
           .firstOrNull;
       final lang = Localizations.localeOf(context).languageCode;
+      final coach = _look != null
+          ? null
+          : coachStepFor(
+              village,
+              hasHouse: myHouse != null,
+              canClaim: village
+                  .claimableSlots(_activeSeat(village)?.slot)
+                  .isNotEmpty,
+              done: ref.watch(coachProvider),
+            );
+      final coachSlot = coach == CoachStep.frame
+          ? coachHouseSlot(village, myHouseId, identity.blocked)
+          : null;
+      void skipCoach() => ref.read(coachProvider.notifier).skipAll();
       body = Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
         child: Column(
@@ -931,79 +950,96 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
             ],
             const SizedBox(height: 10),
             Expanded(
-              child: VillageMapView(
-                key: const ValueKey('village-scene'),
-                geometry: geometry,
-                // Blocked houses keep their house but lose name, message and photo on this device.
-                village: village.copyWith(
-                  houses: [
-                    for (final h in village.houses)
-                      identity.blocked.contains(h.id)
-                          ? h.copyWith(
-                              nickname: '',
-                              message: '',
-                              hasPhoto: false,
-                            )
-                          : h,
-                  ],
-                ),
-                myHouseId: myHouseId,
-                igniteSlot: _ignite,
-                freshIds: {
-                  for (final h in _news?.houses ?? const <House>[]) h.id,
-                },
-                onSlotTap: (slot) => _onSlot(village, slot),
-                events: MapEvents(
-                  deepNight: ref.watch(deepNightProvider),
-                  snowTaps: _snowTaps,
-                  bellTick: _bellTick,
-                  fireworksTick: _fireworksTick,
-                  knockSlot: _knockSlot,
-                  knockTick: _knockTick,
-                  knockText: l.knockBubble,
-                  snowmanStage: village.snowman.stage,
-                  snowmanBump: _snowmanBump,
-                  snowmanLabel: l.snowmanMapLabel(village.snowman.rolls),
-                  onSnowmanTap: () => _openSnowman(village),
-                  onHouseLongPress: (slot) => _knock(village, slot),
-                  buttons: _look == null
-                      ? _eventButtons(l, ref.watch(deepNightProvider))
-                      : const [],
-                ),
-                onDistrictTap: (d) => _openUpgrade(village, district: d),
-                slotLabel: (slot, h) => h != null
-                    ? (h.nickname.isEmpty
-                          ? l.blockedHouse
-                          : l.frameTitle(h.nickname))
-                    : village.seatAt(slot) != null
-                    ? '${slot + 1} · ${l.seatChip(village.seatAt(slot)!.name)}'
-                    : '${slot + 1} · ${l.makeMyHouse}',
-                seatLabel: l.seatChip,
-                districtLabel: (d) =>
-                    l.lockedDistrict(geometry.districts[d].name(lang)),
-                edit: switch (_look) {
-                  final look? => LookEdit(
-                    pathStyle: look.pathStyle,
-                    decor: look.decor,
-                    items: look.items,
-                    selectedItem: look.selected,
-                    onMove: (id, at) => setState(
-                      () =>
-                          _look = look.copyWith(decor: {...look.decor, id: at}),
-                    ),
-                    onMoveItem: (k, at) => setState(
-                      () => _look = look.copyWith(
-                        items: [
-                          for (final (n, it) in look.items.indexed)
-                            n == k ? VillageItem(it.kind, at) : it,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: VillageMapView(
+                      key: const ValueKey('village-scene'),
+                      coachSlot: coachSlot,
+                      geometry: geometry,
+                      // Blocked houses keep their house but lose name, message and photo on this device.
+                      village: village.copyWith(
+                        houses: [
+                          for (final h in village.houses)
+                            identity.blocked.contains(h.id)
+                                ? h.copyWith(
+                                    nickname: '',
+                                    message: '',
+                                    hasPhoto: false,
+                                  )
+                                : h,
                         ],
                       ),
+                      myHouseId: myHouseId,
+                      igniteSlot: _ignite,
+                      freshIds: {
+                        for (final h in _news?.houses ?? const <House>[]) h.id,
+                      },
+                      onSlotTap: (slot) => _onSlot(village, slot),
+                      events: MapEvents(
+                        deepNight: ref.watch(deepNightProvider),
+                        snowTaps: _snowTaps,
+                        bellTick: _bellTick,
+                        fireworksTick: _fireworksTick,
+                        knockSlot: _knockSlot,
+                        knockTick: _knockTick,
+                        knockText: l.knockBubble,
+                        snowmanStage: village.snowman.stage,
+                        snowmanBump: _snowmanBump,
+                        snowmanLabel: l.snowmanMapLabel(village.snowman.rolls),
+                        onSnowmanTap: () => _openSnowman(village),
+                        onHouseLongPress: (slot) => _knock(village, slot),
+                        buttons: _look == null
+                            ? _eventButtons(l, ref.watch(deepNightProvider))
+                            : const [],
+                      ),
+                      onDistrictTap: (d) => _openUpgrade(village, district: d),
+                      slotLabel: (slot, h) => h != null
+                          ? (h.nickname.isEmpty
+                                ? l.blockedHouse
+                                : l.frameTitle(h.nickname))
+                          : village.seatAt(slot) != null
+                          ? '${slot + 1} · ${l.seatChip(village.seatAt(slot)!.name)}'
+                          : '${slot + 1} · ${l.makeMyHouse}',
+                      seatLabel: l.seatChip,
+                      districtLabel: (d) =>
+                          l.lockedDistrict(geometry.districts[d].name(lang)),
+                      edit: switch (_look) {
+                        final look? => LookEdit(
+                          pathStyle: look.pathStyle,
+                          decor: look.decor,
+                          items: look.items,
+                          selectedItem: look.selected,
+                          onMove: (id, at) => setState(
+                            () => _look = look.copyWith(
+                              decor: {...look.decor, id: at},
+                            ),
+                          ),
+                          onMoveItem: (k, at) => setState(
+                            () => _look = look.copyWith(
+                              items: [
+                                for (final (n, it) in look.items.indexed)
+                                  n == k ? VillageItem(it.kind, at) : it,
+                              ],
+                            ),
+                          ),
+                          onSelectItem: (k) => setState(
+                            () => _look = look.copyWith(selected: k),
+                          ),
+                        ),
+                        null => null,
+                      },
                     ),
-                    onSelectItem: (k) =>
-                        setState(() => _look = look.copyWith(selected: k)),
                   ),
-                  null => null,
-                },
+                  // Opening a house: the ring is on the map, the line sits at the top (the bottom has the map buttons).
+                  if (coach == CoachStep.frame && coachSlot != null)
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      top: 8,
+                      child: CoachBubble(text: l.coachFrame, onSkip: skipCoach),
+                    ),
+                ],
               ),
             ),
             if (_look case final look?) ...[
@@ -1038,7 +1074,26 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                   padding: const EdgeInsets.all(8),
                   child: ErrorBox(l.errNetwork),
                 ),
-              const SizedBox(height: 10),
+              // A button below to tap next: the line sits right above it, the arrow on that button.
+              if (coach == CoachStep.claim || coach == CoachStep.invite)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
+                  child: CoachBubble(
+                    text: coach == CoachStep.claim
+                        ? l.coachClaim
+                        : l.coachInvite,
+                    arrowDown: true,
+                    // make-my-house (or grow) on the left, invite on the right; invite alone fills the row.
+                    arrowAt: coach == CoachStep.claim
+                        ? 0.25
+                        : village.isFull && !village.canUpgrade
+                        ? 0.5
+                        : 0.75,
+                    onSkip: skipCoach,
+                  ),
+                )
+              else
+                const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
@@ -1053,25 +1108,28 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                                   textAlign: TextAlign.center,
                                 ),
                               )
-                            : FilledButton(
-                                key: const ValueKey('make-house'),
-                                onPressed: () {
-                                  final seat = _activeSeat(village);
-                                  final free = village.claimableSlots(
-                                    seat?.slot,
-                                  );
-                                  if (free.isEmpty) {
-                                    showToast(context, l.errVillageFull);
-                                  } else {
-                                    _openClaim(
-                                      village,
-                                      seat?.slot ?? free.first,
+                            : CoachRing(
+                                active: coach == CoachStep.claim,
+                                child: FilledButton(
+                                  key: const ValueKey('make-house'),
+                                  onPressed: () {
+                                    final seat = _activeSeat(village);
+                                    final free = village.claimableSlots(
+                                      seat?.slot,
                                     );
-                                  }
-                                },
-                                child: Text(
-                                  l.makeMyHouse,
-                                  textAlign: TextAlign.center,
+                                    if (free.isEmpty) {
+                                      showToast(context, l.errVillageFull);
+                                    } else {
+                                      _openClaim(
+                                        village,
+                                        seat?.slot ?? free.first,
+                                      );
+                                    }
+                                  },
+                                  child: Text(
+                                    l.makeMyHouse,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
                       ),
@@ -1090,10 +1148,13 @@ class _VillageScreenState extends ConsumerState<VillageScreen> {
                     if (!village.isFull || village.canUpgrade)
                       const SizedBox(width: 8),
                     Expanded(
-                      child: FilledButton(
-                        key: const ValueKey('invite'),
-                        onPressed: () => _openInvite(village),
-                        child: Text(l.invite, textAlign: TextAlign.center),
+                      child: CoachRing(
+                        active: coach == CoachStep.invite,
+                        child: FilledButton(
+                          key: const ValueKey('invite'),
+                          onPressed: () => _openInvite(village),
+                          child: Text(l.invite, textAlign: TextAlign.center),
+                        ),
                       ),
                     ),
                   ],
@@ -3230,4 +3291,34 @@ class _ItemPalette extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The guide step for this village, or null: build my house first, then invite, then open a house.
+/// A step that cannot be done here (no free lot, no house yet) is passed over, not marked done.
+@visibleForTesting
+CoachStep? coachStepFor(
+  Village v, {
+  required bool hasHouse,
+  required bool canClaim,
+  required Set<CoachStep> done,
+}) {
+  if (v.locked) return null;
+  final claimPending = !hasHouse && canClaim && !done.contains(CoachStep.claim);
+  if (claimPending) return CoachStep.claim;
+  if (hasHouse && !done.contains(CoachStep.invite)) return CoachStep.invite;
+  if (v.houses.isNotEmpty && !done.contains(CoachStep.frame)) {
+    return CoachStep.frame;
+  }
+  return null;
+}
+
+/// The house the frame step rings: a neighbor's if there is one (their photo is the point), else my own.
+@visibleForTesting
+int? coachHouseSlot(Village v, String? myHouseId, Set<String> blocked) {
+  final shown = [
+    for (final h in v.houses)
+      if (!blocked.contains(h.id)) h,
+  ];
+  final other = shown.where((h) => h.id != myHouseId).firstOrNull;
+  return (other ?? shown.firstOrNull)?.slot;
 }

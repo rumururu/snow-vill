@@ -789,4 +789,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return 'Снеговик (покатили $count)';
   }
+
+  @override
+  String get coachCreate => 'Нажмите здесь, чтобы создать деревню';
+
+  @override
+  String get coachClaim => 'Нажмите здесь, чтобы построить свой дом';
+
+  @override
+  String get coachInvite => 'Нажмите здесь и отправьте друзьям ссылку';
+
+  @override
+  String get coachFrame =>
+      'Нажмите на светящийся дом: откроются фото и сообщение';
+
+  @override
+  String get coachSkip => 'Пропустить';
 }

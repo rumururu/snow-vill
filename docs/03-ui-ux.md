@@ -24,6 +24,9 @@ Sheet titled '{nickname}의 작은 집', warm cream frame and 1:1 photo or fallb
 ## S06 complete/share
 Title '우리 마을이 완성됐어요!', finished illuminated scene, photo-free 1080×1350 card, share/download actions, option to create another village. Sharing is allowed before 8/8 completion.
 
+## First-visit guide (web + app)
+One ring at a time on the real screen around the thing to tap next, with a one-line bubble and 「건너뛰기」 (skip ends the whole guide). Steps, in order: landing/home with no village → 「새 마을 만들기」; village without my house → 「내 집 만들기」; my house built → 「친구 초대」 (web: only while the invite button is shown); a house on the map (a neighbor's first, never a blocked one) → tap it to open its frame. A step ends when the person does it; a step that cannot be done on that screen is passed over. The ring stays on for the whole step (no short blink) and does not pulse under reduced motion. Kept per device (app `snowvill.coach.v1`, web localStorage `snow-village:coach:v1`); people who already had villages before the guide shipped start with it finished. Code: `src/lib/coach.ts`, `src/components/ui/CoachBubble.tsx`, `mobile/lib/state/coach.dart`, `mobile/lib/ui/coach.dart`. Web strings live in `src/lib/i18n/coach/<lang>.json` so the company app-translate tool (`--only strings --strings-dir src/lib/i18n/coach`) can translate them.
+
 ## Scene geometry
 World coordinates 1024×1024, 8 slots in rear-left/rear-right/left-upper/right-upper/left-lower/right-lower/front-left/front-right positions; center tree. Render rear to front; art anchor = ground-center; clickable hit regions min 44 CSS px. Fixed camera for MVP; no zoom/pan. Use original vector mockup assets/mockups/village-concept.svg only as design guidance, not as exact production art.
 

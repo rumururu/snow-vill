@@ -215,5 +215,10 @@
   "snowmanRolled": "Você já rolou hoje · Volte amanhã",
   "snowmanNeedHouse": "Mude-se para ajudar a rolar",
   "snowmanFailed": "Não foi possível rolar a bola. Tente de novo em instantes.",
-  "snowmanMapLabel": "Boneco de neve (rolado {count} vezes)"
+  "snowmanMapLabel": "Boneco de neve (rolado {count} vezes)",
+  "coachCreate": "Toque aqui para criar a sua vila",
+  "coachClaim": "Toque aqui para construir sua casa na vila",
+  "coachInvite": "Toque aqui para enviar o convite aos amigos",
+  "coachFrame": "Toque na casa brilhante: foto e recado vão abrir",
+  "coachSkip": "Pular"
 }

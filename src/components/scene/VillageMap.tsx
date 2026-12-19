@@ -50,6 +50,8 @@ interface Props {
   today?: Date;
   /** Event buttons (snow, night, seasonal). Off for the read-only maps. */
   events?: boolean;
+  /** First-visit guide: a glowing ring around this lot's house (tap it to open the frame); null = none. */
+  coachSlot?: number | null;
 }
 
 const NIGHT_KEY = "snow-village:night:v1";
@@ -67,7 +69,7 @@ const pts = (p: Point[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).
 
 const giftLabel = (name: string, n: number) => (n === 0 ? name : `${name} 🎁${n > 1 ? n : ""}`);
 
-export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, freshIds, onSelectSlot, onSelectDistrict, className, fill = false, edit, onSelectSnowman, snowmanRollKey, knockRef, today, events = false }: Props) {
+export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, freshIds, onSelectSlot, onSelectDistrict, className, fill = false, edit, onSelectSnowman, snowmanRollKey, knockRef, today, events = false, coachSlot = null }: Props) {
   const t = useT();
   // ---- event buttons (MapEvents) ----
   // Deep night: remembered per browser; the static page renders evening and switches once it runs in the browser.
@@ -452,6 +454,31 @@ export function VillageMap({ village, myHouseId, blocked, igniteSlot = null, fre
                 />
               );
             })}
+          {coachSlot !== null && (() => {
+            const lot = LOTS.find((l) => l.slot === coachSlot);
+            const house = lot ? houseAt(village, lot.slot) : undefined;
+            if (!lot || !house) return null;
+            const v = houseView(house.style, house.direction);
+            const hull = spriteHull(v.sprite, lot.at[0], lot.at[1], HOUSE_TILES, v.mirror, lot.z);
+            const xs = hull.map((q) => q.x);
+            const ys = hull.map((q) => q.y);
+            const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+            return (
+              <ellipse
+                data-testid="coach-house"
+                cx={(x0 + x1) / 2}
+                cy={(y0 + y1) / 2}
+                rx={(x1 - x0) / 2 + 14}
+                ry={(y1 - y0) / 2 + 14}
+                fill="none"
+                stroke="#E7B66B"
+                strokeWidth={14}
+                pointerEvents="none"
+                className="sv-coach-house"
+                style={{ filter: "drop-shadow(0 0 10px rgb(231 182 107 / 1))" }}
+              />
+            );
+          })()}
           {onSelectSnowman && (() => {
             const c = project(SNOWMAN_AT[0], SNOWMAN_AT[1], SNOWMAN_AT[2]);
             return (

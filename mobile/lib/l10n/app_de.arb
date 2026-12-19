@@ -215,5 +215,10 @@
   "snowmanRolled": "Heute schon gerollt · Komm morgen wieder",
   "snowmanNeedHouse": "Zieh ein, um mitzurollen",
   "snowmanFailed": "Die Kugel konnte nicht gerollt werden. Bitte gleich noch einmal versuchen.",
-  "snowmanMapLabel": "Schneemann ({count} Mal gerollt)"
+  "snowmanMapLabel": "Schneemann ({count} Mal gerollt)",
+  "coachCreate": "Tippe hier, um euer Dorf zu erstellen",
+  "coachClaim": "Tippe hier, um dein Haus zu bauen",
+  "coachInvite": "Tippe hier, um Freunde einzuladen",
+  "coachFrame": "Tippe auf das leuchtende Haus. Foto und Nachricht öffnen sich",
+  "coachSkip": "Überspringen"
 }

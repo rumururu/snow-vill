@@ -741,4 +741,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return '雪人（已滚$count次）';
   }
+
+  @override
+  String get coachCreate => '点这里，创建我们的小镇';
+
+  @override
+  String get coachClaim => '点这里，在小镇建我的房子';
+
+  @override
+  String get coachInvite => '点这里，给朋友发送邀请链接';
+
+  @override
+  String get coachFrame => '点一下发光的房子，就能看到照片和留言';
+
+  @override
+  String get coachSkip => '跳过';
 }

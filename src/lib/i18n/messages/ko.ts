@@ -1,4 +1,5 @@
 import type { Message } from "./types";
+import coach from "../coach/ko.json";
 
 /**
  * Korean — the source dictionary. Every other language is typed against these keys.
@@ -372,4 +373,6 @@ export const ko = {
   "snowman.needHouse": "입주하면 같이 굴릴 수 있어요",
   "snowman.failed": "눈덩이를 굴리지 못했어요. 잠시 후 다시 해 주세요.",
   "snowman.mapLabel": "눈사람 (눈덩이 {count}번 굴림)",
+  // First-visit guide (src/lib/i18n/coach/*.json, translated with the company app-translate tool).
+  ...coach,
 } satisfies Record<string, Message>;

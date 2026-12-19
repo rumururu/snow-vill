@@ -7,7 +7,9 @@ import '../data/models.dart';
 import '../data/remote_api.dart' show AccountVillage;
 import '../l10n/app_localizations.dart';
 import '../scene/village_scene.dart';
+import '../state/coach.dart';
 import '../state/providers.dart';
+import '../ui/coach.dart';
 import '../ui/common.dart';
 import 'account_sheet.dart';
 
@@ -59,6 +61,10 @@ class HomeScreen extends ConsumerWidget {
         if (!identity.villages.any((k) => k.id == a.id))
           (id: a.id, name: a.name, account: a),
     ];
+    // First visit with no village yet: ring the create button.
+    final coachCreate =
+        villages.isEmpty &&
+        !ref.watch(coachProvider).contains(CoachStep.create);
 
     return Scaffold(
       body: SafeArea(
@@ -121,10 +127,25 @@ class HomeScreen extends ConsumerWidget {
               error: (_, _) => const SizedBox.shrink(),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              key: const ValueKey('create-village'),
-              onPressed: () => context.push('/create'),
-              child: Text(l.createVillage),
+            if (coachCreate) ...[
+              CoachBubble(
+                text: l.coachCreate,
+                arrowDown: true,
+                arrowAt: 0.5,
+                onSkip: () => ref.read(coachProvider.notifier).skipAll(),
+              ),
+              const SizedBox(height: 6),
+            ],
+            CoachRing(
+              active: coachCreate,
+              child: FilledButton(
+                key: const ValueKey('create-village'),
+                onPressed: () {
+                  ref.read(coachProvider.notifier).done(CoachStep.create);
+                  context.push('/create');
+                },
+                child: Text(l.createVillage),
+              ),
             ),
             const SizedBox(height: 10),
             OutlinedButton(

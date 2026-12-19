@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useT } from "@/lib/i18n/I18nProvider";
+import { coachDone, coachSkipAll, useCoachDone } from "@/lib/coach";
+import { CoachBubble } from "@/components/ui/CoachBubble";
+import { myVillageList } from "@/store/villageStore";
+import { useVillageState } from "@/store/VillageStoreProvider";
 import { AccountButton } from "@/components/account/AccountButton";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { MyVillages } from "@/components/landing/MyVillages";
@@ -14,6 +18,10 @@ import { SAMPLE_VILLAGE_ID } from "@/lib/village";
 export default function LandingPage() {
   const t = useT();
   const online = Boolean(remoteConfig());
+  const state = useVillageState();
+  const done = useCoachDone();
+  // First visit with no village yet: ring the create button.
+  const coachCreate = state.hydrated && !done.has("create") && myVillageList(state).length === 0;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-2">
@@ -49,9 +57,12 @@ export default function LandingPage() {
       </ol>
 
       <div className="mt-6 space-y-3">
+        {coachCreate && <CoachBubble text={t("coach.create")} arrow="down" arrowAt={0.5} onSkip={coachSkipAll} className="-mb-1" />}
         <Link
           href="/create"
-          className="flex min-h-14 items-center justify-center rounded-2xl bg-night text-lg font-bold text-ivory shadow-md"
+          onClick={() => coachDone("create")}
+          data-testid="landing-create"
+          className={`flex min-h-14 items-center justify-center rounded-2xl bg-night text-lg font-bold text-ivory shadow-md ${coachCreate ? "sv-coach-ring" : ""}`}
         >
           {t("landing.cta")}
         </Link>

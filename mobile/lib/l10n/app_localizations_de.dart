@@ -790,4 +790,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return 'Schneemann ($count Mal gerollt)';
   }
+
+  @override
+  String get coachCreate => 'Tippe hier, um euer Dorf zu erstellen';
+
+  @override
+  String get coachClaim => 'Tippe hier, um dein Haus zu bauen';
+
+  @override
+  String get coachInvite => 'Tippe hier, um Freunde einzuladen';
+
+  @override
+  String get coachFrame =>
+      'Tippe auf das leuchtende Haus. Foto und Nachricht öffnen sich';
+
+  @override
+  String get coachSkip => 'Überspringen';
 }

@@ -215,5 +215,10 @@
   "snowmanRolled": "Kamu sudah menggulingkan hari ini · Datang lagi besok",
   "snowmanNeedHouse": "Pindah ke sini untuk ikut menggulingkan",
   "snowmanFailed": "Bola salju tidak bisa digulingkan. Coba lagi sebentar lagi.",
-  "snowmanMapLabel": "Manusia salju (digulingkan {count} kali)"
+  "snowmanMapLabel": "Manusia salju (digulingkan {count} kali)",
+  "coachCreate": "Ketuk di sini untuk membuat desa kita",
+  "coachClaim": "Ketuk di sini untuk membangun rumahmu di desa",
+  "coachInvite": "Ketuk di sini untuk kirim link undangan ke teman",
+  "coachFrame": "Ketuk rumah yang bersinar. Foto dan pesan akan terbuka",
+  "coachSkip": "Lewati"
 }

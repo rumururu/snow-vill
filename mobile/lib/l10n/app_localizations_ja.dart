@@ -744,4 +744,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String snowmanMapLabel(int count) {
     return '雪だるま（$count回転がした）';
   }
+
+  @override
+  String get coachCreate => 'ここをタップして、わたしたちの村をつくろう';
+
+  @override
+  String get coachClaim => 'ここをタップして、村にわたしの家をたてよう';
+
+  @override
+  String get coachInvite => 'ここをタップして、友だちに招待リンクを送ろう';
+
+  @override
+  String get coachFrame => '光る家をタップしてみてね。写真とひとことが開くよ';
+
+  @override
+  String get coachSkip => 'スキップ';
 }

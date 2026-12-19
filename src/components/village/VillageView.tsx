@@ -20,6 +20,8 @@ import { SnowmanSheet } from "./SnowmanSheet";
 import { LockedVillage, MembersSheet } from "./PrivateVillage";
 import { SignInSheet } from "@/components/account/SignInSheet";
 import { useT } from "@/lib/i18n/I18nProvider";
+import { coachDone, coachHouseSlot, coachSkipAll, coachStepFor, useCoachDone } from "@/lib/coach";
+import { CoachBubble } from "@/components/ui/CoachBubble";
 import { useVillageState, useVillageStore } from "@/store/VillageStoreProvider";
 
 /** "하늘님, 바다님이 새로 입주했어요" / "내 집 앞에 새 선물 2개" (blocked neighbors are counted, not named). */
@@ -93,6 +95,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   const isPrivate = village?.visibility === "private";
   const remoteOwner = isOwner && !simulated && !village?.isSample && !village?.locked;
   const pendingCount = (state.members[villageId] ?? []).filter((m) => m.status === "pending").length;
+  const coachDoneSteps = useCoachDone();
 
   function notify(message: string) {
     setToast(message);
@@ -222,11 +225,23 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   if (activeSeat) free.sort((a, b) => (a === activeSeat.slot ? -1 : b === activeSeat.slot ? 1 : a - b));
   const upgradable = full && canUpgrade(village);
   const milestone = nextMilestone(village.houses.length, village.capacity);
+  // First-visit guide: the one thing to tap next (hidden while decorating).
+  const coach = look ? null : coachStepFor(village, { hasHouse: Boolean(myHouse), canClaim: free.length > 0, canInvite: !full, done: coachDoneSteps });
+  const coachSlot = coach === "frame" ? coachHouseSlot(village, myHouseId, state.blocked) : null;
+
+  function openFrame(id: string) {
+    coachDone("frame");
+    setFrameHouseId(id);
+  }
+  function openInvite() {
+    coachDone("invite");
+    setInviteOpen(true);
+  }
 
   function openSlot(slot: number) {
     const house = houseAt(village!, slot);
     if (house) {
-      setFrameHouseId(house.id);
+      openFrame(house.id);
       return;
     }
     if (lockedSlots(village!).includes(slot)) {
@@ -236,7 +251,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
     const kept = seatAt(village!, slot);
     if (kept && slot !== activeSeat?.slot) {
       // The owner manages kept lots from the invite sheet; everyone else is told whose lot it is.
-      if (isOwner && !simulated) setInviteOpen(true);
+      if (isOwner && !simulated) openInvite();
       else notify(t("seat.reservedFor", { name: kept.name }));
       return;
     }
@@ -249,6 +264,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
   }
 
   function onClaimed(house: House, photoError?: string) {
+    coachDone("claim");
     setClaimSlot(null);
     setIgniteSlot(house.slot);
     notify(
@@ -400,8 +416,10 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
         )}
 
         <main className="flex flex-1 flex-col gap-1 px-1">
+          <div className="relative flex min-h-[360px] flex-1 flex-col">
           <VillageMap
             village={village}
+            coachSlot={coachSlot}
             myHouseId={myHouseId}
             blocked={state.blocked}
             igniteSlot={igniteSlot}
@@ -428,6 +446,11 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
             fill
             className="min-h-[360px] flex-1 rounded-3xl"
           />
+          {/* Opening a house: the ring is on the map; the line sits at the top (the bottom has the map buttons). */}
+          {coach === "frame" && coachSlot !== null && (
+            <CoachBubble text={t("coach.frame")} onSkip={coachSkipAll} className="absolute inset-x-2 top-2 z-10" />
+          )}
+          </div>
           {milestone && (
             <p className="mx-4 mb-1 rounded-xl bg-glow/25 px-3 py-1.5 text-center text-xs font-semibold text-night" data-testid="milestone">
               {t("view.milestone", { count: milestone.remaining, label: t(milestone.label) })}
@@ -473,6 +496,16 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
           aria-label={t("view.actions")}
           className="sticky bottom-0 grid grid-cols-2 gap-2 bg-gradient-to-t from-sky via-sky to-sky/0 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
+          {/* A button below to tap next: the line sits right above it, the arrow on that button. */}
+          {(coach === "claim" || coach === "invite") && (
+            <CoachBubble
+              text={t(coach === "claim" ? "coach.claim" : "coach.invite")}
+              arrow="down"
+              arrowAt={coach === "claim" ? 0.25 : 0.75}
+              onSkip={coachSkipAll}
+              className="col-span-2 -mb-1"
+            />
+          )}
           {full ? (
             <>
               {!isPrivate && (
@@ -499,7 +532,7 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
               {myHouse ? (
                 <button
                   type="button"
-                  onClick={() => setFrameHouseId(myHouse.id)}
+                  onClick={() => openFrame(myHouse.id)}
                   className="min-h-12 rounded-2xl bg-white font-semibold text-night shadow-sm"
                 >
                   {t("view.myHouse")}
@@ -508,15 +541,17 @@ export function VillageView({ villageId, isNew = false, seatCode = null }: { vil
                 <button
                   type="button"
                   onClick={() => (free.length > 0 ? openSlot(free[0]) : notify(t("view.noEmptyHouse")))}
-                  className="min-h-12 rounded-2xl bg-night font-bold text-ivory shadow-sm"
+                  data-testid="claim-button"
+                  className={`min-h-12 rounded-2xl bg-night font-bold text-ivory shadow-sm ${coach === "claim" ? "sv-coach-ring" : ""}`}
                 >
                   {t("common.claim")}
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => setInviteOpen(true)}
-                className={`min-h-12 rounded-2xl font-bold shadow-sm ${myHouse ? "bg-night text-ivory" : "bg-white text-night"}`}
+                onClick={openInvite}
+                data-testid="invite-button"
+                className={`min-h-12 rounded-2xl font-bold shadow-sm ${myHouse ? "bg-night text-ivory" : "bg-white text-night"} ${coach === "invite" ? "sv-coach-ring" : ""}`}
               >
                 {t("view.invite")}
               </button>

@@ -1409,6 +1409,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'눈사람 (눈덩이 {count}번 굴림)'**
   String snowmanMapLabel(int count);
+
+  /// No description provided for @coachCreate.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기를 눌러 우리 마을을 만들어요'**
+  String get coachCreate;
+
+  /// No description provided for @coachClaim.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기를 눌러 마을에 내 집을 지어요'**
+  String get coachClaim;
+
+  /// No description provided for @coachInvite.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기를 눌러 친구에게 초대 링크를 보내요'**
+  String get coachInvite;
+
+  /// No description provided for @coachFrame.
+  ///
+  /// In ko, this message translates to:
+  /// **'빛나는 집을 눌러 보세요. 사진과 한마디가 열려요'**
+  String get coachFrame;
+
+  /// No description provided for @coachSkip.
+  ///
+  /// In ko, this message translates to:
+  /// **'건너뛰기'**
+  String get coachSkip;
 }
 
 class _AppLocalizationsDelegate
